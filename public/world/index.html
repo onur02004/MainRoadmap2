@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#101715" />
+    <title>The Commons — MainRoadmap</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/world/world.css" />
+
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        }
+      }
+    </script>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/js/socket/socket-client.js"></script>
+    <script type="module" src="/world/world.js"></script>
+  </head>
+  <body>
+    <main class="world-shell">
+      <div id="world-canvas" class="world-canvas"></div>
+
+      <header class="topbar">
+        <a class="brand" href="/">
+          <span class="brand-mark">M</span>
+          <span
+            ><strong>MAINROADMAP</strong><small>COMMUNITY SPACE</small></span
+          >
+        </a>
+        <div class="topbar-center">
+          <span class="live-dot"></span
+          ><span id="connection-label">CONNECTING TO WORLD</span>
+        </div>
+        <a class="exit-link" href="/">Leave world <span>↗</span></a>
+      </header>
+
+      <section class="welcome">
+        <div class="eyebrow">A PLACE TO RUN INTO EACH OTHER</div>
+        <h1>The Commons<span>.</span></h1>
+        <p>Walk around, find people and start a conversation.</p>
+      </section>
+
+      <aside class="room-card glass">
+        <div class="card-eyebrow">YOU ARE IN</div>
+        <div class="room-title" id="room-name">The Commons</div>
+        <div class="room-subtitle">Headquarters · Ground floor</div>
+      </aside>
+
+      <aside class="people-card glass">
+        <div class="people-heading">
+          <div>
+            <div class="card-eyebrow">AROUND YOU</div>
+            <strong>People here</strong>
+          </div>
+          <span class="people-count" id="people-count">1</span>
+        </div>
+        <div class="people-list" id="people-list">
+          <div class="people-empty">Looking for people…</div>
+        </div>
+      </aside>
+
+      <div class="bottom-hud">
+        <div class="movement-hint glass">
+          <span class="key">W</span><span class="key">A</span
+          ><span class="key">S</span><span class="key">D</span>
+          <span class="hint-label">TO MOVE</span>
+          <span class="hint-divider"></span>
+          <span class="key key-wide">SHIFT</span
+          ><span class="hint-label">TO RUN</span>
+        </div>
+        <div class="world-status glass">
+          <span class="live-dot"></span
+          ><span id="world-status-text">Entering the space</span>
+        </div>
+      </div>
+
+      <div class="toast" id="world-toast" role="status"></div>
+      <div class="loading-screen" id="loading-screen">
+        <div class="loading-mark">M</div>
+        <div class="loading-title">Preparing your space</div>
+        <div class="loading-subtitle">Building The Commons…</div>
+        <div class="loading-track"><span></span></div>
+      </div>
+      <div class="error-screen hidden" id="error-screen">
+        <div class="error-icon">!</div>
+        <h2>Couldn't connect to the world</h2>
+        <p id="error-message">Please refresh and try again.</p>
+        <a href="/">Back to MainRoadmap</a>
+      </div>
+    </main>
+  </body>
+</html>

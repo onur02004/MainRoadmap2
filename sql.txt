@@ -416,3 +416,99 @@ CREATE TABLE IF NOT EXISTS user_login_events (
 
 CREATE INDEX IF NOT EXISTS idx_user_login_events_logged_in_at
 ON user_login_events(logged_in_at DESC);
+
+
+
+
+
+
+INSERT INTO game_catalog (
+    game_key,
+    name,
+    short_name,
+    tagline,
+    description,
+    instructions,
+    category,
+    difficulty,
+    min_players,
+    max_players,
+    player_modes,
+    estimated_duration,
+    icon,
+    accent_color,
+    route,
+    status,
+    is_active,
+    is_featured,
+    sort_order,
+    rules,
+    config
+)
+VALUES (
+    'whowould',
+    'Sence Kim?',
+    'Sence Kim',
+    'Arkadaşlarını ne kadar iyi tanıyorsun?',
+    'Absürt sorular, arkadaşların ve bolca kahkaha.',
+    'Soruyu oku, arkadaşlarından birini seç ve sonuçları bekle.',
+    'party',
+    'easy',
+    2,
+    12,
+    '["multiplayer"]'::jsonb,
+    10,
+    '🎭',
+    '#ec4899',
+    '/games/whowould/',
+    'active',
+    TRUE,
+    TRUE,
+    3,
+    '{"rounds":5,"minPlayers":2,"maxPlayers":12}'::jsonb,
+    '{"mode":"multiplayer","voting":"anonymous"}'::jsonb
+)
+ON CONFLICT (game_key)
+DO UPDATE SET
+    name = EXCLUDED.name,
+    tagline = EXCLUDED.tagline,
+    min_players = EXCLUDED.min_players,
+    max_players = EXCLUDED.max_players,
+    route = EXCLUDED.route,
+    status = 'active',
+    is_active = TRUE,
+    accent_color = EXCLUDED.accent_color,
+    updated_at = NOW();
+
+
+
+INSERT INTO game_catalog (
+  game_key, name, short_name, tagline, description, instructions,
+  category, difficulty, min_players, max_players, player_modes,
+  estimated_duration, icon, accent_color, route, status, is_active,
+  is_featured, sort_order, rules, config
+)
+VALUES (
+  'whowould', 'Sence Kim?', 'Sence Kim',
+  'Arkadaşlarını ne kadar iyi tanıyorsun?',
+  'Absürt sorular, arkadaşların ve bolca kahkaha.',
+  'Soruyu oku, arkadaşlarından birini seç ve sonuçları bekle.',
+  'party', 'easy', 2, 12, '["multiplayer"]'::jsonb,
+  10, '🎭', '#ec4899', '/games/whowould/', 'active', TRUE,
+  TRUE, 3,
+  '{"rounds":5,"minPlayers":2,"maxPlayers":12}'::jsonb,
+  '{"mode":"multiplayer","voting":"anonymous"}'::jsonb
+)
+ON CONFLICT (game_key) DO UPDATE SET
+  name = EXCLUDED.name,
+  short_name = EXCLUDED.short_name,
+  tagline = EXCLUDED.tagline,
+  description = EXCLUDED.description,
+  instructions = EXCLUDED.instructions,
+  min_players = EXCLUDED.min_players,
+  max_players = EXCLUDED.max_players,
+  route = EXCLUDED.route,
+  status = 'active',
+  is_active = TRUE,
+  accent_color = EXCLUDED.accent_color,
+  updated_at = NOW();

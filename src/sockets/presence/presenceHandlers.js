@@ -14,7 +14,8 @@ const PAGES = {
   songshare: true,
   games: true,
   hockey: true,
-  login: true
+  login: true,
+  world: true
 };
 
 const ACTIVITIES = {
@@ -24,7 +25,8 @@ const ACTIVITIES = {
   browsing_games: true,
   playing_game: true,
   in_lobby: true,
-  transferring_file: true
+  transferring_file: true,
+  socializing: true
 };
 
 export const registerPresenceHandlers = (io, socket) => {

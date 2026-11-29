@@ -1,0 +1,448 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#100b1b">
+
+  <title>Sence Kim? · 330nur</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="./style.css">
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/socket/socket-client.js"></script>
+  <script src="./game.js" defer></script>
+</head>
+
+<body>
+
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+  <div class="noise"></div>
+
+  <header class="topbar">
+    <a href="/games" class="back-link">
+      <span>←</span> GAMES
+    </a>
+
+    <a href="/" class="brand">
+      <span class="brand-symbol">✳</span>
+      330nur
+    </a>
+
+    <div class="top-right">
+      <span class="live-indicator"></span>
+      <span>PARTY MODE</span>
+    </div>
+  </header>
+
+  <main class="app">
+
+    <!-- INTRO -->
+
+    <section class="hero" id="hero">
+
+      <div class="hero-decoration decoration-one">✳</div>
+      <div class="hero-decoration decoration-two">✦</div>
+      <div class="hero-decoration decoration-three">✧</div>
+
+      <div class="hero-tag">
+        <span>✦</span> THE FRIENDSHIP TEST
+      </div>
+
+      <h1>
+        Sence<br>
+        <span>Kim?</span>
+      </h1>
+
+      <p class="hero-description">
+        Arkadaşlarını ne kadar iyi tanıyorsun?
+        Biraz kaos, biraz ihanet, bolca kahkaha.
+      </p>
+
+      <div class="hero-emoji">🤨 🤝 💀</div>
+
+      <button class="primary-button hero-button" id="enterButton">
+        OYUNA BAŞLA
+        <span>↗</span>
+      </button>
+
+      <div class="hero-footer">
+        <span>2–12 PLAYERS</span>
+        <span>·</span>
+        <span>5 ROUNDS</span>
+        <span>·</span>
+        <span>MAXIMUM CHAOS</span>
+      </div>
+
+    </section>
+
+
+    <!-- HOME / ROOM SETUP -->
+
+    <section class="screen" id="homeScreen" hidden>
+
+      <div class="section-intro">
+        <div class="eyebrow">LET'S GET TOGETHER</div>
+        <h2>Nasıl oynuyoruz?</h2>
+        <p>Bir oda oluştur veya arkadaşının odasına katıl.</p>
+      </div>
+
+      <div class="mode-grid">
+
+        <button class="mode-card create-card" id="createRoomButton">
+          <div class="mode-art pink-art">
+            <span>✳</span>
+            <i>+</i>
+          </div>
+
+          <div class="mode-copy">
+            <span class="mode-label">HOST A GAME</span>
+            <h3>Oda oluştur</h3>
+            <p>Arkadaşlarını topla, kaosu başlat.</p>
+          </div>
+
+          <span class="mode-arrow">↗</span>
+        </button>
+
+        <div class="mode-card join-card">
+
+          <div class="mode-art purple-art">
+            <span>⌘</span>
+          </div>
+
+          <div class="mode-copy">
+            <span class="mode-label">JOIN A GAME</span>
+            <h3>Odaya katıl</h3>
+            <p>Arkadaşının verdiği kodu gir.</p>
+
+            <div class="join-input">
+              <input
+                id="roomCodeInput"
+                maxlength="6"
+                placeholder="ABC123"
+                autocomplete="off"
+                aria-label="Oda kodu"
+              >
+              <button id="joinRoomButton">KATIL →</button>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="how-to">
+        <div class="how-icon">👀</div>
+        <div>
+          <strong>Nasıl oynanıyor?</strong>
+          <p>Bir soru gelir. Arkadaşlarından birini seçersin. Herkes oy verince sonuçlar açıklanır.</p>
+        </div>
+      </div>
+
+    </section>
+
+
+    <!-- LOBBY -->
+
+    <section class="screen" id="lobbyScreen" hidden>
+
+      <div class="lobby-header">
+        <div>
+          <div class="eyebrow">YOUR PRIVATE PARTY</div>
+          <h2>Arkadaşlarını bekliyoruz<span>.</span></h2>
+        </div>
+
+        <div class="room-code-box">
+          <small>ROOM CODE</small>
+          <strong id="roomCode">------</strong>
+          <button id="copyCodeButton">COPY ↗</button>
+        </div>
+      </div>
+
+      <div class="lobby-panel">
+
+        <div class="lobby-panel-header">
+          <div>
+            <span class="eyebrow">THE SQUAD</span>
+            <h3>Oyuncular</h3>
+          </div>
+
+          <div class="player-count">
+            <strong id="playerCount">1</strong>
+            <span>/ 12</span>
+          </div>
+        </div>
+
+        <div class="player-grid" id="lobbyPlayers"></div>
+
+        <div class="lobby-bottom">
+          <div class="waiting-text">
+            <span class="pulse-dot"></span>
+            <span id="waitingText">Arkadaşlar bekleniyor...</span>
+          </div>
+
+          <button class="primary-button" id="startGameButton" disabled>
+            OYUNU BAŞLAT <span>→</span>
+          </button>
+        </div>
+
+      </div>
+
+      <p class="lobby-hint">
+        En az 2 kişi gerekiyor. Oda kodunu arkadaşlarına gönder!
+      </p>
+
+    </section>
+
+
+    <!-- GAME -->
+
+    <section class="screen game-screen" id="gameScreen" hidden>
+
+      <div class="game-top">
+
+        <div class="round-info">
+          <span class="eyebrow">THE FRIENDSHIP TEST</span>
+          <div class="round-number">
+            ROUND <strong id="roundNumber">01</strong>
+            <span>/ 05</span>
+          </div>
+        </div>
+
+        <div class="round-progress" id="roundProgress"></div>
+
+        <div class="game-player-count">
+          <span>👥</span>
+          <strong id="gamePlayerCount">0</strong>
+          <small>PLAYING</small>
+        </div>
+
+      </div>
+
+
+      <div class="question-card">
+
+        <div class="question-top">
+          <span class="question-tag">
+            <span>✦</span> ROUND QUESTION
+          </span>
+
+          <span class="question-sparkle">✳</span>
+        </div>
+
+        <h2 id="questionText">
+          Kim bir zombi istilasında ilk 10 dakikada elenir?
+        </h2>
+
+        <p class="question-hint">
+          Birini seç. Sonra arkadaşlarının ne düşündüğünü gör!
+        </p>
+
+      </div>
+
+
+      <div class="vote-section" id="voteSection">
+
+        <div class="vote-heading">
+          <div>
+            <span class="eyebrow">MAKE YOUR CHOICE</span>
+            <h3>Kim bu? <span>👀</span></h3>
+          </div>
+
+          <div class="vote-counter" id="candidateCounter">
+            01 / 05
+          </div>
+        </div>
+
+
+        <div class="swipe-area">
+
+          <button class="slider-arrow previous-arrow" id="previousButton" aria-label="Önceki oyuncu">
+            ‹
+          </button>
+
+          <div class="candidate-card" id="candidateCard">
+
+            <div class="candidate-glow"></div>
+
+            <div class="candidate-photo" id="candidatePhoto">
+              <span>?</span>
+            </div>
+
+            <div class="candidate-overlay"></div>
+
+            <div class="candidate-badge">YOUR SUSPECT</div>
+
+            <div class="candidate-info">
+              <span class="candidate-small">THE CANDIDATE</span>
+              <h2 id="candidateName">Player Name</h2>
+              <p>Bu kişi kesinlikle yapar mı? 🤨</p>
+            </div>
+
+            <div class="candidate-number" id="candidateNumber">01</div>
+
+          </div>
+
+          <button class="slider-arrow next-arrow" id="nextButton" aria-label="Sonraki oyuncu">
+            ›
+          </button>
+
+        </div>
+
+        <div class="swipe-hint">
+          <span>←</span>
+          <span>KAYDIRARAK ARKADAŞLARINI KEŞFET</span>
+          <span>→</span>
+        </div>
+
+        <div class="vote-actions">
+
+          <button class="skip-button" id="skipButton">
+            <span>←</span> GERİ
+          </button>
+
+          <button class="vote-button" id="voteButton">
+            <span>BU KİŞİ! 💀</span>
+            <span class="vote-arrow">↗</span>
+          </button>
+
+          <button class="skip-button" id="nextSkipButton">
+            İLERİ <span>→</span>
+          </button>
+
+        </div>
+
+      </div>
+
+
+      <!-- WAITING AFTER VOTE -->
+
+      <div class="voted-panel" id="votedPanel" hidden>
+
+        <div class="voted-animation">🗳️</div>
+
+        <h3>Oyununu verdin!</h3>
+
+        <p>
+          Şimdi diğer arkadaşlarının kimi seçeceğini bekliyoruz.
+          Bakalım kim suçlu çıkacak...
+        </p>
+
+        <div class="vote-progress">
+          <div class="vote-progress-track">
+            <div id="voteProgressBar"></div>
+          </div>
+
+          <div class="vote-progress-label">
+            <strong id="voteProgressText">1 / 5</strong>
+            <span>VOTES SUBMITTED</span>
+          </div>
+        </div>
+
+        <div class="voted-players" id="votedPlayers"></div>
+
+      </div>
+
+    </section>
+
+
+    <!-- RESULTS -->
+
+    <section class="screen results-screen" id="resultsScreen" hidden>
+
+      <div class="result-celebration" id="resultCelebration"></div>
+
+      <div class="result-heading">
+        <span class="eyebrow">THE PEOPLE HAVE SPOKEN</span>
+
+        <div class="result-emoji">🏆</div>
+
+        <h2 id="resultTitle">THE MOST SUSPECTED</h2>
+
+        <p id="resultQuestion"></p>
+      </div>
+
+      <div class="winner-card" id="winnerCard">
+
+        <div class="winner-crown">👑</div>
+
+        <div class="winner-photo" id="winnerPhoto"></div>
+
+        <div class="winner-info">
+          <span>THE MAIN CHARACTER</span>
+          <h2 id="winnerName">Player</h2>
+          <div class="winner-votes">
+            <strong id="winnerVotes">0</strong>
+            <span>VOTES</span>
+          </div>
+        </div>
+
+        <div class="winner-confetti">✦ ✧ ✳</div>
+
+      </div>
+
+      <div class="ranking-section">
+        <div class="ranking-header">
+          <div>
+            <span class="eyebrow">THE VERDICT</span>
+            <h3>Oy sıralaması</h3>
+          </div>
+          <span>ROUND RESULTS</span>
+        </div>
+
+        <div class="ranking-list" id="rankingList"></div>
+      </div>
+
+      <div class="results-bottom">
+        <div class="next-round-info" id="nextRoundInfo">
+          <span>✳</span>
+          <div>
+            <strong>Ready for more chaos?</strong>
+            <small>Bir sonraki turda görüşürüz.</small>
+          </div>
+        </div>
+
+        <button class="primary-button" id="nextRoundButton">
+          SONRAKİ TUR <span>→</span>
+        </button>
+      </div>
+
+    </section>
+
+
+    <!-- FINAL -->
+
+    <section class="screen final-screen" id="finalScreen" hidden>
+
+      <div class="final-icon">🏆</div>
+
+      <span class="eyebrow">THAT WAS PERSONAL</span>
+
+      <h2>Arkadaşlık<br><span>testi bitti.</span></h2>
+
+      <p>Artık birbiriniz hakkında bilmeniz gereken her şeyi biliyorsunuz. Muhtemelen.</p>
+
+      <div class="final-ranking" id="finalRanking"></div>
+
+      <button class="primary-button" id="backHomeButton">
+        YENİDEN OYNA ↗
+      </button>
+
+    </section>
+
+  </main>
+
+
+  <!-- TOAST -->
+
+  <div class="toast" id="toast"></div>
+
+</body>
+</html>

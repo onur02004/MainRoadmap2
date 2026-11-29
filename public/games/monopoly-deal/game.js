@@ -1,0 +1,798 @@
+import { cardCatalog, renderCard } from './card-renderer.js';
+
+(() => {
+  const $ = selector => document.querySelector(selector);
+  const socket = window.mainSocket;
+  const state = { room: null, selected: null, roomCode: null };
+  const playable = cardCatalog.filter(card => card.type !== 'quick-start');
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+  const colorNames = {
+    'dark-blue':'Dark Blue', brown:'Brown', utility:'Utility', green:'Green',
+    yellow:'Yellow', red:'Red', orange:'Orange', pink:'Pink',
+    'light-blue':'Light Blue', railroad:'Railroad'
+  };
+  const setSizes = {
+    'dark-blue': 2, brown: 2, utility: 2, green: 3,
+    yellow: 3, red: 3, orange: 3, pink: 3,
+    'light-blue': 3, railroad: 4
+  };
+  const rentTablesByColor = {
+    'dark-blue': [3, 8],
+    brown: [1, 2],
+    utility: [1, 2],
+    green: [2, 4, 7],
+    yellow: [2, 4, 6],
+    red: [2, 3, 6],
+    orange: [1, 3, 5],
+    pink: [1, 2, 4],
+    'light-blue': [1, 2, 3],
+    railroad: [1, 2, 3, 4]
+  };
+  const ALL_COLORS = [
+    'brown','light-blue','pink','orange','red',
+    'yellow','green','dark-blue','railroad','utility'
+  ];
+
+  function toast(message) {
+    const el = $('#toast'); el.textContent = message; el.classList.add('show');
+    clearTimeout(toast.timer); toast.timer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+  function feedback(message) { $('#lobbyFeedback').textContent = message; }
+  function send(event, payload = {}) {
+    if (!socket?.connected) { toast('Sunucuya bağlanılıyor…'); return; }
+    socket.emit(event, payload);
+  }
+  function showScreen(name) {
+    $('#lobbyScreen').hidden = name !== 'lobby';
+    $('#waitingScreen').hidden = name !== 'waiting';
+    $('#gameScreen').hidden = name !== 'game';
+  }
+  function renderRooms(rooms = []) {
+    $('#roomCount').textContent = `${rooms.length} MASA`;
+    $('#roomsList').innerHTML = rooms.length ? rooms.map(room => `
+      <div class="room-row"><div><strong>${esc(room.code)}</strong><small>${room.playerCount}/${room.maxPlayers} oyuncu · ${room.players.map(p => esc(p.name)).join(', ')}</small></div>
+      <button type="button" data-join-room="${esc(room.code)}">Katıl ↗</button></div>`).join('') : '<div class="empty-state">Şu an açık masa yok.</div>';
+  }
+  function renderWaiting(room) {
+    state.room = room; state.roomCode = room.code; showScreen('waiting');
+    $('#roomCodeDisplay').textContent = room.code;
+    $('#waitingPlayers').innerHTML = room.players.map((player, index) => `
+      <div class="waiting-player"><span class="seat">KOLTUK 0${index + 1}${player.isHost ? ' · HOST' : ''}</span>
+      <strong>${esc(player.name)}</strong><small>${player.connected ? '● Bağlı' : '○ Yeniden bağlanıyor'}</small></div>`).join('') +
+      Array.from({length: Math.max(0, room.maxPlayers - room.players.length)}, (_, i) =>
+        `<div class="waiting-player"><span class="seat">KOLTUK 0${room.players.length + i + 1}</span><strong>Boş koltuk</strong><small>Oyuncu bekleniyor</small></div>`).join('');
+    const isHost = room.hostId === room.you;
+    $('#startGame').hidden = !isHost;
+    $('#startGame').disabled = room.players.length < 2;
+    $('#waitingHint').textContent = room.players.length < 2 ? 'Başlamak için en az 2 oyuncu gerekli.' : `${room.players.length} oyuncu hazır. En fazla 5 kişi oynayabilirsiniz.`;
+  }
+
+  function cardData(instance) {
+    const definition = playable.find(card => card.id === instance.id);
+    return definition ? {...definition, ...instance} : instance;
+  }
+
+  function getTableFor(room, playerId) {
+    return (room?.table || []).find(entry => entry.playerId === playerId) || {bank:[], properties:[]};
+  }
+
+  function formatRentLadder(rentValues, activeIndex = -1, setSize = rentValues.length) {
+    if (!rentValues || !rentValues.length) return '';
+    return `<div class="inspector-ladder">${rentValues.map((amt, idx) => {
+      const isFull = idx === rentValues.length - 1;
+      const isCurrent = idx === activeIndex;
+      const label = isFull ? `Full (${setSize})` : `${idx + 1} card${idx === 0 ? '' : 's'}`;
+      return `<div class="ladder-step ${isCurrent ? 'is-active' : ''} ${isFull ? 'is-full' : ''}">
+        <span>${label}</span>
+        <strong>M${amt}</strong>
+      </div>`;
+    }).join('')}</div>`;
+  }
+
+  function buildInspectorHTML(definition, context = {}) {
+    const room = state.room || {};
+    const ownerId = context.ownerId || room.you;
+    const ownerBoard = getTableFor(room, ownerId);
+    const ownerProps = ownerBoard.properties || [];
+    const ownerBank = ownerBoard.bank || [];
+
+    const allTableCards = (room.table || []).flatMap(entry => [...(entry.bank || []), ...(entry.properties || [])]);
+    const openedSame = allTableCards.filter(item => item.id === definition.id);
+    const discardedSame = (room.discardPile || []).filter(item => item.id === definition.id);
+    const openedCount = openedSame.length + discardedSame.length;
+    const deckRemaining = Number(room.drawPileCounts?.[definition.id] ?? 0);
+    const deckTotal = Number(definition.count || 0);
+    const value = Number(definition.value ?? definition.price ?? definition.bankValue ?? 0);
+
+    const typeLabels = {
+      money: 'MONEY CARD',
+      property: 'PROPERTY DEED',
+      'property-wild': 'WILD PROPERTY',
+      rent: 'RENT ACTION',
+      action: 'ACTION CARD'
+    };
+    const typeLabel = typeLabels[definition.type] || 'CARD';
+
+    let statsHTML = '';
+    let comboHTML = '';
+
+    if (definition.type === 'money') {
+      const bankTotal = ownerBank.reduce((s, c) => s + Number(c.value ?? c.bankValue ?? 0), 0);
+      statsHTML = `
+        <div class="insp-row"><span>Bank Value</span><b>M${value}</b></div>
+        <div class="insp-row"><span>Owner Bank Total</span><b>M${bankTotal}</b></div>
+        <div class="insp-row"><span>Played / Left in Deck</span><b>${openedCount} / ${deckRemaining}</b></div>
+      `;
+    } else if (definition.type === 'property') {
+      const color = definition.color;
+      const cName = colorNames[color] || color;
+      const sameColorOwned = ownerProps.filter(p => (p.assignedColor || p.color || p.colors?.[0]) === color);
+      const countOwned = sameColorOwned.length;
+      const rentValues = definition.rent || rentTablesByColor[color] || [];
+      const size = definition.setSize || setSizes[color] || rentValues.length;
+      const ifInHand = context.source === 'hand';
+      const projectedCount = ifInHand ? countOwned + 1 : countOwned;
+      const currentRent = countOwned > 0 ? (rentValues[Math.min(countOwned, rentValues.length) - 1] || 0) : 0;
+      const projectedRent = projectedCount > 0 ? (rentValues[Math.min(projectedCount, rentValues.length) - 1] || 0) : 0;
+
+      statsHTML = `
+        <div class="insp-row"><span>Color Group</span><b>${esc(cName)} (${countOwned}/${size} owned)</b></div>
+        <div class="insp-row"><span>Bank / Trade Value</span><b>M${value}</b></div>
+        ${ifInHand
+          ? `<div class="insp-row highlight"><span>Rent if Played Now</span><b>M${projectedRent} (${Math.min(projectedCount, size)}/${size})</b></div>`
+          : `<div class="insp-row highlight"><span>Active Set Rent</span><b>M${currentRent} (${Math.min(countOwned, size)}/${size})</b></div>`
+        }
+      `;
+      const activeIdx = Math.min(projectedCount, rentValues.length) - 1;
+      comboHTML = `
+        <div class="insp-section-title">${ifInHand ? 'COMBINED RENT WITH YOUR SET' : 'SET RENT PROGRESSION'}</div>
+        ${formatRentLadder(rentValues, activeIdx, size)}
+      `;
+    } else if (definition.type === 'property-wild') {
+      const colors = definition.multicolor ? ALL_COLORS : (definition.colors || []);
+      const assigned = definition.assignedColor;
+      statsHTML = `
+        <div class="insp-row"><span>Monetary Value</span><b>${value ? `M${value}` : 'None (M0)'}</b></div>
+        ${assigned ? `<div class="insp-row highlight"><span>Active Color</span><b>${esc(colorNames[assigned] || assigned)}</b></div>` : ''}
+        <div class="insp-row"><span>Played / Left in Deck</span><b>${openedCount} / ${deckRemaining}</b></div>
+      `;
+
+      if (definition.multicolor) {
+        // Show top matching sets on the player's board for multicolor wild
+        const matchingSets = ALL_COLORS.map(c => {
+          const owned = ownerProps.filter(p => (p.assignedColor || p.color || p.colors?.[0]) === c && p.instanceId !== definition.instanceId).length;
+          const rList = rentTablesByColor[c] || [];
+          const sz = setSizes[c] || rList.length;
+          const nextCount = owned + 1;
+          const nextRent = rList[Math.min(nextCount, rList.length) - 1] || 0;
+          return { color: c, owned, nextCount, sz, nextRent };
+        }).filter(item => item.owned > 0);
+
+        comboHTML = `<div class="insp-section-title">ALL-COLOR WILD COMBINATIONS</div>` +
+          (matchingSets.length
+            ? matchingSets.map(m => `<div class="insp-row highlight"><span>+ ${esc(colorNames[m.color])} (${m.owned}→${Math.min(m.nextCount, m.sz)}/${m.sz})</span><b>M${m.nextRent} rent</b></div>`).join('')
+            : `<p class="insp-desc">Joins any of the 10 property sets. Can switch colors freely on your turn.</p>`);
+      } else {
+        comboHTML = `<div class="insp-section-title">COMBINED RENT BY COLOR</div>` +
+          colors.map(c => {
+            const cName = colorNames[c] || c;
+            const ownedOther = ownerProps.filter(p => (p.assignedColor || p.color || p.colors?.[0]) === c && p.instanceId !== definition.instanceId).length;
+            const rList = definition.rentByColor?.[c] || rentTablesByColor[c] || [];
+            const sz = definition.setSizeByColor?.[c] || setSizes[c] || rList.length;
+            const totalWithThis = ownedOther + 1;
+            const nextRent = rList[Math.min(totalWithThis, rList.length) - 1] || 0;
+            return `<div class="insp-color-block">
+              <div class="insp-row highlight"><span>As ${esc(cName)} (${ownedOther}→${Math.min(totalWithThis, sz)}/${sz})</span><b>M${nextRent}</b></div>
+              ${formatRentLadder(rList, Math.min(totalWithThis, rList.length) - 1, sz)}
+            </div>`;
+          }).join('');
+      }
+    } else if (definition.type === 'rent') {
+      const colors = definition.multicolor ? ALL_COLORS : (definition.colors || []);
+      const matchingSets = colors.map(c => {
+        const count = ownerProps.filter(p => (p.assignedColor || p.color || p.colors?.[0]) === c).length;
+        const rList = rentTablesByColor[c] || [];
+        const sz = setSizes[c] || rList.length;
+        const rent = count > 0 ? (rList[Math.min(count, rList.length) - 1] || 0) : 0;
+        return { color: c, count, sz, rent };
+      }).filter(item => item.count > 0);
+
+      statsHTML = `
+        <div class="insp-row"><span>Bank Value</span><b>M${value}</b></div>
+        <div class="insp-row"><span>Eligible Colors</span><b>${definition.multicolor ? 'All 10 Colors' : colors.map(c => colorNames[c] || c).join(' / ')}</b></div>
+        <div class="insp-row"><span>Played / Left in Deck</span><b>${openedCount} / ${deckRemaining}</b></div>
+      `;
+      comboHTML = `<div class="insp-section-title">YOUR ELIGIBLE RENT OUTPUT</div>` +
+        (matchingSets.length
+          ? matchingSets.map(m => `<div class="insp-row highlight"><span>${esc(colorNames[m.color])} (${Math.min(m.count, m.sz)}/${m.sz})</span><b>Charge M${m.rent}</b></div>`).join('')
+          : `<p class="insp-desc">No matching properties on your board yet (plays to Bank as M${value}).</p>`);
+    } else {
+      const desc = definition.description || definition.effect || definition.subtitle || '';
+      statsHTML = `
+        <div class="insp-row"><span>Bank Value</span><b>M${value}</b></div>
+        <div class="insp-row"><span>Played / Left in Deck</span><b>${openedCount} / ${deckRemaining}</b></div>
+      `;
+      comboHTML = desc ? `<p class="insp-desc">${esc(desc)}</p>` : '';
+    }
+
+    const previewDef = { ...definition };
+    if (previewDef.type === 'property-wild' && previewDef.assignedColor) {
+      previewDef.color = previewDef.assignedColor;
+    }
+
+    return `
+      <div class="inspector-card-art">${renderCard(previewDef)}</div>
+      <div class="inspector-details">
+        <div class="inspector-header">
+          <span class="inspector-badge">${typeLabel}</span>
+          <strong class="inspector-title">${esc(definition.title || 'Card')}</strong>
+        </div>
+        <div class="inspector-stats">${statsHTML}</div>
+        ${comboHTML}
+        <div class="inspector-footer">Deck total: ${deckTotal || '—'} copies</div>
+      </div>
+    `;
+  }
+
+  // Unified Floating Card Inspector Portal (Issue #2 & #6)
+  // Renders inside #cardInspectorPortal attached directly to <body> so it is never
+  // clipped by overflow containers and never blends into background text.
+  let inspectorTimer = null;
+  let activeInspectorHost = null;
+
+  function hideCardInspector() {
+    clearTimeout(inspectorTimer);
+    activeInspectorHost = null;
+    const portal = $('#cardInspectorPortal');
+    if (!portal) return;
+    portal.classList.remove('is-visible');
+    portal.setAttribute('aria-hidden', 'true');
+  }
+
+  function showCardInspector(hostEl, definition, context = {}) {
+    const portal = $('#cardInspectorPortal');
+    if (!portal || !hostEl || !definition) return;
+
+    portal.innerHTML = buildInspectorHTML(definition, context);
+    syncCardCanvases();
+    portal.style.left = '0px';
+    portal.style.top = '0px';
+    portal.classList.add('is-measuring');
+    portal.classList.add('is-visible');
+    portal.setAttribute('aria-hidden', 'false');
+
+    const rect = hostEl.getBoundingClientRect();
+    const box = portal.getBoundingClientRect();
+    const margin = 14;
+
+    let left = rect.left + rect.width / 2 - box.width / 2;
+    left = Math.max(margin, Math.min(window.innerWidth - box.width - margin, left));
+
+    let top = rect.top - box.height - 14;
+    if (top < margin) {
+      top = Math.min(window.innerHeight - box.height - margin, rect.bottom + 14);
+    }
+    top = Math.max(margin, top);
+
+    portal.style.left = `${Math.round(left)}px`;
+    portal.style.top = `${Math.round(top)}px`;
+    portal.classList.remove('is-measuring');
+    activeInspectorHost = hostEl;
+  }
+
+  function scheduleCardInspector(hostEl, definition, context = {}, delay = 180) {
+    clearTimeout(inspectorTimer);
+    inspectorTimer = setTimeout(() => {
+      if (!document.body.contains(hostEl)) return;
+      showCardInspector(hostEl, definition, context);
+    }, delay);
+  }
+
+  function bankMarkup(cards, ownerId) {
+    if (!cards?.length) return '<span class="bank-empty">Henüz para yok</span>';
+    return cards.map(card => `
+      <div class="public-money-card"
+           data-card-json="${esc(JSON.stringify({ id: card.id, instanceId: card.instanceId, value: card.value, bankValue: card.bankValue }))}"
+           data-owner-id="${esc(ownerId)}"
+           tabindex="0"
+           aria-label="${esc(card.title)} kartını incele">
+        ${renderCard(cardData(card))}
+      </div>`).join('');
+  }
+
+  function propertyMarkup(cards, ownerId, isYou = false) {
+    if (!cards?.length) return '<span class="property-empty">Henüz arsa yok</span>';
+    const groups = new Map();
+    cards.forEach(card => {
+      const color = card.assignedColor || card.color || (card.colors?.[0]) || 'wild';
+      if (!groups.has(color)) groups.set(color, { color, cards: [] });
+      groups.get(color).cards.push(card);
+    });
+    return [...groups.values()].map(group => {
+      const setSize = setSizes[group.color] || 3;
+      const isComplete = group.cards.length >= setSize;
+      return `
+      <div class="public-property-set ${isComplete ? 'is-complete-set' : ''}" data-color="${esc(group.color)}">
+        ${group.cards.map(card => {
+          const isWild = card.type === 'property-wild';
+          const canSwitchWild = isYou && isWild;
+          const activeColor = card.assignedColor || card.color || card.colors?.[0];
+          return `<div class="public-property-card ${isWild ? 'is-wild-deed' : ''} ${canSwitchWild ? 'can-switch-wild' : ''}"
+               data-instance-id="${esc(card.instanceId)}"
+               data-card-json="${esc(JSON.stringify({ id: card.id, instanceId: card.instanceId, assignedColor: card.assignedColor, colors: card.colors, multicolor: card.multicolor }))}"
+               data-owner-id="${esc(ownerId)}"
+               tabindex="0"
+               aria-label="${esc(card.title)} kartını incele">
+            ${renderCard(cardData({ ...card, color: activeColor }))}
+            ${isWild && card.assignedColor ? `<span class="wild-assigned-chip band-${esc(card.assignedColor)}">${esc(card.assignedColor.replace('-', ' '))}${canSwitchWild ? ' ↻' : ''}</span>` : ''}
+          </div>`;
+        }).join('')}
+      </div>`;
+    }).join('');
+  }
+
+  function hiddenHandMarkup(count) {
+    const total = Math.max(0, Math.min(12, Number(count) || 0));
+    return `<div class="opponent-hand" aria-label="Kapalı kartlar: ${total}">${total ? Array.from({length:total},(_,i)=>`<span class="opponent-card-back" style="--card-index:${i};--card-total:${total}" aria-hidden="true"><i>✦</i></span>`).join('') : '<span class="empty-hand">EL BOŞ</span>'}</div>`;
+  }
+
+  function playerMarkup(player, room, isYou = false) {
+    const assets = getTableFor(room, player.id);
+    const bank = assets.bank || [];
+    const properties = assets.properties || [];
+    const bankTotal = bank.reduce((sum, card) => sum + Number(card.value ?? card.bankValue ?? card.price ?? 0), 0);
+    const current = player.id === room.currentPlayerId;
+    const ownedAssetCount = bank.length + properties.length;
+
+    const headBadge = isYou
+      ? `<span class="you-tag">SEN</span>`
+      : `<span class="card-pill">${player.cardCount} KART</span>`;
+    const turnPill = current ? `<span class="active-turn-pill">SIRA ONDA</span>` : '';
+
+    return `<article class="player-board ${current ? 'is-current' : ''} ${isYou ? 'is-you' : ''} ${isYou && ownedAssetCount === 0 ? 'is-empty-own-board' : ''}" ${isYou ? `style="--asset-count:${ownedAssetCount};--bank-count:${bank.length};--property-count:${properties.length}" data-asset-count="${ownedAssetCount}"` : ''}>
+      ${isYou ? `
+      <div class="player-assets own-assets-board ${bank.length ? 'has-bank' : ''} ${properties.length ? 'has-properties' : ''}">
+        ${properties.length ? `<section class="asset-block own-properties-block">
+          <div class="asset-label">TAPULAR <b>· ${properties.length}</b></div>
+          <div class="property-sets">${propertyMarkup(properties, player.id, true)}</div>
+        </section>` : ''}
+        ${bank.length ? `<section class="asset-block own-bank-block">
+          <div class="asset-label">PARALAR <b>· M${bankTotal}</b></div>
+          <div class="bank-cards">${bankMarkup(bank, player.id)}</div>
+        </section>` : ''}
+      </div>` : `
+      <div class="player-head">
+        <div class="player-avatar"><span>${esc((player.name || '?').slice(0,1).toUpperCase())}</span>${player.avatarUrl ? `<img src="${esc(player.avatarUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true">` : ''}</div>
+        <div class="player-name-wrap">
+          <strong class="player-name">${esc(player.name)} ${headBadge} ${turnPill}</strong>
+          <div class="player-meta">${player.connected ? 'ÇEVRİM İÇİ' : 'BAĞLANTI KOPTU'}${player.isHost ? ' · HOST' : ''}</div>
+        </div>
+      </div>
+      <div class="opponent-board-grid">
+        <section class="opponent-zone opponent-bank-zone">
+          <div class="opponent-zone-heading"><span class="asset-label">BANKA <b>· M${bankTotal}</b></span><button type="button" class="asset-expand-button" data-expand-assets="bank" data-owner-id="${esc(player.id)}" aria-label="${esc(player.name)} banka kartlarını büyüt">⤢</button></div>
+          <div class="bank-cards">${bankMarkup(bank, player.id)}</div>
+        </section>
+        <section class="opponent-zone opponent-hand-zone">
+          <div class="opponent-zone-heading"><span class="asset-label">KAPALI EL · ${player.cardCount}</span></div>
+          ${hiddenHandMarkup(player.cardCount)}
+        </section>
+        <section class="opponent-zone opponent-properties-zone">
+          <div class="opponent-zone-heading"><span class="asset-label">AÇIK ARSALAR</span><button type="button" class="asset-expand-button" data-expand-assets="properties" data-owner-id="${esc(player.id)}" aria-label="${esc(player.name)} arsalarını büyüt">⤢</button></div>
+          <div class="property-sets">${propertyMarkup(properties, player.id, false)}</div>
+        </section>
+      </div>`}
+    </article>`;
+  }
+
+  function renderOpponents(room) {
+    const others = room.players.filter(player => player.id !== room.you);
+    const count = room.players.length;
+    let seatMap;
+    if (count === 2) seatMap = ['#slotTopCenter'];
+    else if (count === 3) seatMap = ['#slotTopLeft','#slotTopRight'];
+    else if (count === 4) seatMap = ['#slotTopCenter','#slotLeft','#slotRight'];
+    else seatMap = ['#slotTopLeft','#slotTopRight','#slotLeft','#slotRight'];
+    ['#slotTopCenter','#slotTopLeft','#slotTopRight','#slotLeft','#slotRight'].forEach(selector => {
+      const slot = $(selector);
+      slot.innerHTML = '';
+      slot.className = `table-player-slot ${selector === '#slotTopCenter' ? 'slot-top-center' : selector === '#slotTopLeft' ? 'slot-top-left' : selector === '#slotTopRight' ? 'slot-top-right' : selector === '#slotLeft' ? 'slot-left' : 'slot-right'}`;
+    });
+    seatMap.forEach((selector, index) => {
+      const slot = $(selector);
+      const player = others[index];
+      if (player) {
+        slot.innerHTML = playerMarkup(player, room, false);
+        slot.classList.add('seat-count-' + count, 'seat-index-' + index);
+      }
+    });
+    const me = room.players.find(player => player.id === room.you);
+    $('#slotYou').innerHTML = me ? playerMarkup(me, room, true) : '';
+    $('#tableSurface')?.setAttribute('data-player-count', String(count));
+  }
+
+  function renderHand(hand) {
+    hideCardInspector();
+    $('#handCount').textContent = hand.length;
+    const cardsContainer = $('#handCards');
+    cardsContainer.innerHTML = hand.map((instance, idx) => {
+      const card = cardData(instance);
+      const isSelected = state.selected === instance.instanceId;
+      return `<div class="hand-card ${isSelected ? 'selected' : ''}" data-instance-id="${esc(instance.instanceId)}" style="--hand-index:${idx}" role="button" tabindex="0" aria-pressed="${isSelected}">${renderCard(card)}</div>`;
+    }).join('');
+    syncCardCanvases();
+
+    // Toggle overflowing class so few cards stay strictly centered while 8+ cards scroll cleanly
+    requestAnimationFrame(() => {
+      if (!cardsContainer) return;
+      const isOverflowing = cardsContainer.scrollWidth > cardsContainer.clientWidth + 4;
+      cardsContainer.classList.toggle('is-overflowing', isOverflowing);
+    });
+
+    const room = state.room;
+    const me = room?.players?.find(player => player.id === room.you);
+    const isMyTurn = room?.currentPlayerId === room?.you;
+    const selected = hand.find(card => card.instanceId === state.selected);
+    const ownedProperties = me ? getTableFor(room, me.id).properties || [] : [];
+    const hasRentMatch = selected?.type === 'rent' && ownedProperties.some(property => {
+      const ownedColor = property.assignedColor || property.color || null;
+      if (ownedColor && (selected.colors || []).includes(ownedColor)) return true;
+      return Array.isArray(property.colors) && property.colors.some(color => (selected.colors || []).includes(color));
+    });
+    const canPlayType = selected && ['money','property','property-wild','rent'].includes(selected.type);
+    const mustDiscard = hand.length > 7 && isMyTurn;
+    $('#selectedInfo').textContent = selected
+      ? (selected.type === 'property-wild' ? `${selected.title} · Renk seçerek veya direkt tapuya koy (sonra değiştirilebilir)`
+        : selected.type === 'rent'
+          ? (hasRentMatch ? `${selected.title} · Ortaya kira kartı olarak` : `${selected.title} · Eşleşen tapu yok, bankaya`)
+          : `${selected.title} · Kart seçildi`)
+      : (mustDiscard ? `${hand.length - 7} kart atmalısın` : 'Kart seç');
+    $('#playSelected').disabled = !isMyTurn || !canPlayType || (me?.movesLeft ?? 0) <= 0;
+    $('#playSelected').textContent = selected?.type === 'money' ? 'Bankaya koy'
+      : ['property','property-wild'].includes(selected?.type) ? 'Tapuya koy'
+      : selected?.type === 'rent' ? (hasRentMatch ? 'Kirayı ortaya koy' : 'Bankaya koy')
+      : 'Oyna';
+    $('#discardSelected').hidden = !mustDiscard;
+    $('#discardSelected').disabled = !mustDiscard || !selected || selected.type === 'property-wild';
+    $('#passTurn').disabled = !isMyTurn || mustDiscard;
+    $('#passTurn').textContent = mustDiscard ? 'Önce kart at' : 'Turunu bitir';
+  }
+
+  function renderDiscard(cards) {
+    const top = cards[cards.length - 1];
+    $('#discardCount').textContent = `${cards.length} kart`;
+    $('#discardPile').querySelector('.discard-empty')?.remove();
+    $('#discardPile').querySelector('.discard-top')?.remove();
+    if (top) {
+      const wrap = document.createElement('div'); wrap.className = 'discard-top';
+      wrap.innerHTML = renderCard(cardData(top));
+      $('#discardPile').insertBefore(wrap, $('#discardPile').querySelector('.pile-label'));
+    } else {
+      const empty = document.createElement('div'); empty.className = 'discard-empty'; empty.innerHTML = 'ATILAN<br>KART YOK';
+      $('#discardPile').insertBefore(empty, $('#discardPile').querySelector('.pile-label'));
+    }
+  }
+
+  let lastTurnPlayerId = null;
+  let turnAlertTimer = null;
+
+  function announceMyTurn() {
+    const alert = $('#turnAlert');
+    if (!alert) return;
+    alert.classList.remove('is-visible');
+    alert.setAttribute('aria-hidden', 'false');
+    void alert.offsetWidth;
+    alert.classList.add('is-visible');
+    clearTimeout(turnAlertTimer);
+    turnAlertTimer = setTimeout(() => {
+      alert.classList.remove('is-visible');
+      alert.setAttribute('aria-hidden', 'true');
+    }, 2800);
+  }
+
+  const cardCanvasObserver = typeof ResizeObserver !== 'undefined'
+    ? new ResizeObserver(entries => {
+        entries.forEach(entry => {
+          const card = entry.target;
+          const inner = card.querySelector(':scope > .card-inner');
+          if (!inner) return;
+          const scale = entry.contentRect.width / 180;
+          inner.style.transform = `scale(${scale})`;
+        });
+      })
+    : null;
+
+  function syncCardCanvases() {
+    if (!cardCanvasObserver) return;
+    document.querySelectorAll('.deal-card').forEach(card => {
+      if (card.dataset.canvasObserved === '1') return;
+      const inner = card.querySelector(':scope > .card-inner');
+      if (!inner) return;
+      card.dataset.canvasObserved = '1';
+      cardCanvasObserver.observe(card);
+    });
+  }
+
+  function renderGame(room) {
+    state.room = room; state.roomCode = room.code; showScreen('game');
+    $('#gameRoomCode').textContent = room.code;
+    $('#turnLabel').textContent = `${room.turnNumber}. TUR`;
+    const current = room.players.find(player => player.id === room.currentPlayerId);
+    const isMyTurn = current?.id === room.you;
+    if (current?.id !== lastTurnPlayerId) {
+      if (isMyTurn) announceMyTurn();
+      lastTurnPlayerId = current?.id ?? null;
+    }
+    const me = room.players.find(player => player.id === room.you);
+    const moves = isMyTurn ? (me?.movesLeft ?? 0) : (current?.movesLeft ?? 0);
+
+    // Clear Turn Indicator System (Issue #5)
+    $('#turnHeading').textContent = isMyTurn ? 'Sıra sende!' : `${current?.name || 'Oyuncu'} oynuyor`;
+    $('#tableMessage').textContent = room.message || 'İyi oyunlar!';
+
+    const banner = $('#turnBanner');
+    if (banner) {
+      banner.classList.toggle('is-my-turn', !!isMyTurn);
+      banner.classList.toggle('is-opponent-turn', !isMyTurn);
+    }
+    const bannerText = $('#turnBannerText');
+    if (bannerText) {
+      bannerText.textContent = isMyTurn
+        ? 'SENİN SIRAN'
+        : `SIRA: ${(current?.name || 'RAKİP').toUpperCase()}`;
+    }
+    const actionsInd = $('#turnActionsIndicator');
+    if (actionsInd) {
+      actionsInd.textContent = `${moves} HAMLE KALDI`;
+      actionsInd.classList.toggle('is-mine', !!isMyTurn);
+    }
+
+    const handDock = $('#handDock');
+    if (handDock) {
+      handDock.classList.toggle('is-my-turn', !!isMyTurn);
+    }
+
+    $('#drawCount').textContent = `${room.drawPileCount} kart`;
+    renderOpponents(room);
+    renderDiscard(room.discardPile || []);
+    if (state.selected && !room.hand.some(card => card.instanceId === state.selected)) state.selected = null;
+    renderHand(room.hand || []);
+    syncCardCanvases();
+    $('#handHelp').textContent = isMyTurn
+      ? (room.hand.length > 7
+          ? `Tur sonunda elini 7 karta düşürmelisin (${room.hand.length - 7} fazla kart).`
+          : 'En fazla 3 hamle yapabilir veya açık joker tapularının rengini ücretsiz değiştirebilirsin.')
+      : `${current?.name || 'Rakip'} hamlesini yapıyor…`;
+  }
+
+  function renderState(room) {
+    if (!room) return;
+    if (room.status === 'waiting') renderWaiting(room);
+    else renderGame(room);
+  }
+
+  let uiScale = 1;
+  function setUIScale(value) {
+    uiScale = Math.max(0.8, Math.min(2.0, Math.round(value * 100) / 100));
+    document.documentElement.style.setProperty('--ui-scale', uiScale);
+    document.documentElement.style.setProperty('--card-scale', uiScale);
+    document.body.classList.toggle('ui-large', uiScale > 1.01);
+    const label = $('#uiScaleValue');
+    if (label) label.textContent = `${Math.round(uiScale * 100)}%`;
+    try { localStorage.setItem('monopolyDealUIScale', String(uiScale)); } catch {}
+  }
+  let savedScale = 1;
+  try { savedScale = Number(localStorage.getItem('monopolyDealUIScale') || 1); } catch {}
+  setUIScale(Number.isFinite(savedScale) ? savedScale : 1);
+  $('#uiScaleDown')?.addEventListener('click', () => setUIScale(uiScale - 0.1));
+  $('#uiScaleUp')?.addEventListener('click', () => setUIScale(uiScale + 0.1));
+
+  $('#createRoom').addEventListener('click', () => send('monopoly:room:create'));
+  $('#joinRoom').addEventListener('click', () => send('monopoly:room:join', {code:$('#roomCode').value}));
+  $('#roomsList').addEventListener('click', event => {
+    const button = event.target.closest('[data-join-room]');
+    if (button) send('monopoly:room:join', {code:button.dataset.joinRoom});
+  });
+  $('#startGame').addEventListener('click', () => send('monopoly:room:start'));
+  $('#copyCode').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(state.roomCode); toast('Oda kodu kopyalandı.'); }
+    catch { toast(`Oda kodu: ${state.roomCode}`); }
+  });
+
+  // Hand card selection
+  $('#handCards').addEventListener('click', event => {
+    const card = event.target.closest('[data-instance-id]');
+    if (!card) return;
+    state.selected = state.selected === card.dataset.instanceId ? null : card.dataset.instanceId;
+    renderHand(state.room?.hand || []);
+  });
+  $('#handCards').addEventListener('keydown', event => {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    const card = event.target.closest('[data-instance-id]');
+    if (!card) return;
+    event.preventDefault();
+    state.selected = state.selected === card.dataset.instanceId ? null : card.dataset.instanceId;
+    renderHand(state.room?.hand || []);
+  });
+
+  // Hover inspection for hand cards (Issue #2)
+  $('#handCards').addEventListener('pointerover', event => {
+    if (event.pointerType === 'touch') return;
+    const cardEl = event.target.closest('.hand-card[data-instance-id]');
+    if (!cardEl || cardEl.contains(event.relatedTarget)) return;
+    const instanceId = cardEl.dataset.instanceId;
+    const instance = (state.room?.hand || []).find(c => c.instanceId === instanceId);
+    if (!instance) return;
+    scheduleCardInspector(cardEl, cardData(instance), { source: 'hand', ownerId: state.room?.you }, 180);
+  });
+  $('#handCards').addEventListener('pointerout', event => {
+    const cardEl = event.target.closest('.hand-card[data-instance-id]');
+    if (!cardEl || cardEl.contains(event.relatedTarget)) return;
+    hideCardInspector();
+  });
+
+  // Hover inspection for opened table cards (Issue #6)
+  document.addEventListener('pointerover', event => {
+    if (event.pointerType === 'touch') return;
+    const host = event.target.closest('.public-money-card, .public-property-card');
+    if (!host || host.contains(event.relatedTarget)) return;
+    try {
+      const raw = JSON.parse(host.dataset.cardJson || '{}');
+      const ownerId = host.dataset.ownerId || state.room?.you;
+      if (!raw.id) return;
+      scheduleCardInspector(host, cardData(raw), { source: 'table', ownerId }, 90);
+    } catch {}
+  });
+  document.addEventListener('pointerout', event => {
+    const host = event.target.closest('.public-money-card, .public-property-card');
+    if (!host || host.contains(event.relatedTarget)) return;
+    hideCardInspector();
+  });
+
+  window.addEventListener('scroll', hideCardInspector, true);
+  window.addEventListener('resize', hideCardInspector);
+
+  // Wild card color chooser & color switching for open wild cards (Issue #6)
+  function openWildColorChooser(card, mode = 'play') {
+    const modal = $('#wildColorModal');
+    const options = card.multicolor
+      ? ALL_COLORS
+      : (card.colors || []);
+    $('#wildModalKicker').textContent = mode === 'switch' ? 'SWITCH WILD COLOR (FREE)' : 'WILD PROPERTY';
+    $('#wildColorTitle').textContent = mode === 'switch' ? 'Switch property color' : 'Choose a property color';
+    $('#wildModalDesc').textContent = mode === 'switch'
+      ? 'Move this wild card to another valid property set on your board (0 moves).'
+      : 'Choose a color or skip to place it immediately. You can switch colors anytime on your turn.';
+
+    const optionButtons = options.map(color => {
+      const isCurrent = mode === 'switch' && card.assignedColor === color;
+      return `<button type="button" class="wild-color-option band-${color} ${isCurrent ? 'is-active-color' : ''}" data-color="${color}" ${isCurrent ? 'disabled' : ''}>${colorNames[color] || color}${isCurrent ? ' (Active)' : ''}</button>`;
+    }).join('');
+
+    const quickPlayBtn = mode === 'play'
+      ? `<button type="button" class="wild-color-option wild-quick-place" data-color="__auto__">Place now (Auto-color)</button>`
+      : '';
+
+    $('#wildColorOptions').innerHTML = optionButtons + quickPlayBtn;
+    modal.hidden = false;
+    modal.dataset.instanceId = card.instanceId;
+    modal.dataset.mode = mode;
+  }
+
+  // Click on your open wild property card on the board to switch its color anytime during your turn
+  document.addEventListener('click', event => {
+    const wildEl = event.target.closest('#slotYou .public-property-card.can-switch-wild');
+    if (!wildEl) return;
+    const room = state.room;
+    if (!room || room.currentPlayerId !== room.you) {
+      toast('Joker tapu rengini yalnızca kendi turunda değiştirebilirsin.');
+      return;
+    }
+    const instanceId = wildEl.dataset.instanceId;
+    const myTable = getTableFor(room, room.you);
+    const card = (myTable.properties || []).find(p => p.instanceId === instanceId);
+    if (!card) return;
+    hideCardInspector();
+    openWildColorChooser(cardData(card), 'switch');
+  });
+
+  $('#wildColorOptions').addEventListener('click', event => {
+    const button = event.target.closest('[data-color]');
+    if (!button) return;
+    const modal = $('#wildColorModal');
+    const instanceId = modal.dataset.instanceId;
+    const mode = modal.dataset.mode || 'play';
+    const selectedColor = button.dataset.color;
+
+    if (mode === 'switch') {
+      send('monopoly:property:switch-color', { instanceId, assignedColor: selectedColor });
+    } else {
+      const payload = { instanceId };
+      if (selectedColor && selectedColor !== '__auto__') {
+        payload.assignedColor = selectedColor;
+      }
+      send('monopoly:turn:play', payload);
+    }
+    modal.hidden = true;
+  });
+  $('#closeWildColor').addEventListener('click', () => { $('#wildColorModal').hidden = true; });
+
+  // Opponent asset expansion modal — public cards only; the player's hand remains hidden.
+  const assetModal = $('#opponentAssetsModal');
+  function closeOpponentAssets() {
+    if (!assetModal) return;
+    assetModal.hidden = true;
+    assetModal.querySelector('.opponent-assets-content').innerHTML = '';
+  }
+  document.addEventListener('click', event => {
+    const trigger = event.target.closest('[data-expand-assets]');
+    if (trigger) {
+      const ownerId = trigger.dataset.ownerId;
+      const kind = trigger.dataset.expandAssets;
+      const player = state.room?.players?.find(item => item.id === ownerId);
+      if (!player) return;
+      const assets = getTableFor(state.room, ownerId);
+      const cards = kind === 'bank' ? (assets.bank || []) : (assets.properties || []);
+      const title = kind === 'bank' ? 'BANKA KARTLARI' : 'AÇIK ARSALAR';
+      assetModal.querySelector('.opponent-assets-title').textContent = `${player.name} · ${title}`;
+      assetModal.querySelector('.opponent-assets-content').innerHTML = cards.length
+        ? cards.map(card => `<div class="expanded-asset-card">${renderCard(cardData({ ...card, color: card.assignedColor || card.color || card.colors?.[0] }))}<span>${esc(card.title || 'Kart')}</span></div>`).join('')
+        : '<p class="opponent-assets-empty">Henüz kart yok.</p>';
+      assetModal.hidden = false;
+      // Modal cards are inserted after the regular board render; observe them too
+      // so their fixed 180x252 artwork canvas is scaled as one intact unit.
+      syncCardCanvases();
+      requestAnimationFrame(syncCardCanvases);
+      return;
+    }
+    if (event.target.closest('[data-close-opponent-assets]') || event.target === assetModal) closeOpponentAssets();
+  });
+  document.addEventListener('keydown', event => { if (event.key === 'Escape') closeOpponentAssets(); });
+
+  $('#drawPile').addEventListener('click', () => toast('Kart çekme otomatik olarak turun başında gerçekleşir.'));
+  $('#playSelected').addEventListener('click', () => {
+    if (!state.selected) return;
+    const selected = (state.room?.hand || []).find(card => card.instanceId === state.selected);
+    if (selected?.type === 'property-wild') {
+      openWildColorChooser(cardData(selected), 'play');
+      return;
+    }
+    send('monopoly:turn:play', { instanceId: state.selected });
+  });
+  $('#discardSelected').addEventListener('click', () => {
+    if (!state.selected) return;
+    send('monopoly:turn:discard', { instanceId: state.selected });
+  });
+  $('#passTurn').addEventListener('click', () => send('monopoly:turn:pass'));
+
+  if (!socket) feedback('Socket.IO bağlantısı bulunamadı. Oturum açıp sayfayı yenile.');
+  else {
+    socket.on('connect', () => {
+      $('#connectionDot').parentElement.classList.add('online');
+      $('#connectionText').textContent = 'Bağlı';
+      const code = sessionStorage.getItem('monopolyDealRoom');
+      if (code) send('monopoly:room:resume', { code });
+      send('monopoly:rooms:list:request');
+    });
+    socket.on('disconnect', () => {
+      $('#connectionDot').parentElement.classList.remove('online');
+      $('#connectionText').textContent = 'Yeniden bağlanıyor';
+    });
+    socket.on('monopoly:rooms:list', renderRooms);
+    socket.on('monopoly:room:created', data => {
+      state.roomCode = data.code; sessionStorage.setItem('monopolyDealRoom', data.code);
+      toast(`Masa oluşturuldu: ${data.code}`);
+    });
+    socket.on('monopoly:room:joined', data => {
+      state.roomCode = data.code; sessionStorage.setItem('monopolyDealRoom', data.code);
+      toast('Masaya katıldın.');
+    });
+    socket.on('monopoly:room:resumed', data => {
+      state.roomCode = data.code; sessionStorage.setItem('monopolyDealRoom', data.code);
+    });
+    socket.on('monopoly:state', renderState);
+    socket.on('monopoly:error', data => {
+      feedback(data.message || 'Bir hata oluştu.'); toast(data.message || 'Bir hata oluştu.');
+    });
+  }
+})();

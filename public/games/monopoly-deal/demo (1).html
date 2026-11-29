@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Monopoly Deal — Card Lab</title>
+  <link rel="stylesheet" href="./styles/cards.css">
+</head>
+<body>
+  <main class="demo-shell">
+    <section class="hero">
+      <div>
+        <div class="eyebrow">MAINROADMAP · GAME MODULE / 001</div>
+        <h1>Monopoly Deal<br>Card Lab.</h1>
+        <p>Classic Monopoly Deal-inspired card faces: colored property deeds, reversible wild properties, framed action cards, and circular rent emblems. Browse every card family.</p>
+      </div>
+      <div class="deck-total"><strong id="total-count">110</strong><span>CARDS IN LIST</span></div>
+    </section>
+    <section class="summary" id="summary"></section>
+    <nav class="toolbar" id="filters" aria-label="Filter card families"></nav>
+    <div class="result-line" id="result-line"></div>
+    <section class="card-grid" id="card-grid"></section>
+    <aside class="note">
+      <strong>Implementation note:</strong> This is the visual/card-data layer only. It does not implement turn logic, payments, rent calculation, or multiplayer state yet. Property/rent monetary values are not included because they were not part of the supplied card-count list. Quick Start cards are included in the 110-card reference total, but are marked as reference cards rather than playable draw-pile cards.
+    </aside>
+  </main>
+  <script type="module">
+    import { cardCatalog, deckSummary, renderCardGrid } from "./card-renderer.js";
+    const grid = document.querySelector("#card-grid");
+    const filters = document.querySelector("#filters");
+    const summary = document.querySelector("#summary");
+    const resultLine = document.querySelector("#result-line");
+    const categories = [
+      ["all","All cards"],["money","Money"],["property","Property"],
+      ["property-wild","Property wild"],["rent","Rent"],["action","Action"],["quick-start","Quick start"]
+    ];
+    let active = "all";
+
+    document.querySelector("#total-count").textContent = Object.values(deckSummary).reduce((a,b)=>a+b,0);
+    summary.innerHTML = Object.entries(deckSummary).map(([name,count]) =>
+      `<div class="summary-item"><strong>${count}</strong><span>${name}</span></div>`
+    ).join("");
+
+    filters.innerHTML = categories.map(([id,label]) =>
+      `<button class="filter ${id==="all"?"active":""}" data-filter="${id}">${label}</button>`
+    ).join("");
+
+    function update() {
+      const cards = active === "all" ? cardCatalog : cardCatalog.filter(c => c.type === active);
+      renderCardGrid(grid, cards);
+      const copies = cards.reduce((sum,c)=>sum+c.count,0);
+      resultLine.textContent = `${cards.length} VARIANTS · ${copies} COPIES`;
+      filters.querySelectorAll("button").forEach(button => button.classList.toggle("active", button.dataset.filter === active));
+    }
+    filters.addEventListener("click", event => {
+      const button = event.target.closest("button[data-filter]");
+      if (!button) return;
+      active = button.dataset.filter;
+      update();
+    });
+    update();
+  </script>
+</body>
+</html>

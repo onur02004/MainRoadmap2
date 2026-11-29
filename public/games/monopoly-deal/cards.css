@@ -1,0 +1,140 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500;600;700&family=Libre+Baskerville:wght@400;700&family=Manrope:wght@400;500;600;700;800;900&display=swap');
+:root{color-scheme:dark;--bg:#0b0e13;--panel:#151b24;--muted:#9ba6b6;--line:#293342;--text:#f4f6fb}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% -18%,#263346 0,transparent 52%),var(--bg);color:var(--text);font-family:Manrope,system-ui,sans-serif}
+.demo-shell{max-width:1480px;margin:auto;padding:40px clamp(18px,4vw,60px) 76px}
+.hero{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:28px}
+.eyebrow{font:600 10px 'DM Mono',monospace;letter-spacing:.2em;color:#aab8cd;text-transform:uppercase}
+h1{font-size:clamp(36px,5vw,62px);letter-spacing:-.07em;line-height:.98;margin:12px 0}
+.hero p{margin:0;color:var(--muted);max-width:640px;line-height:1.65;font-size:14px}
+.deck-total{border:1px solid #35445b;background:#141e2c;border-radius:17px;padding:13px 20px;min-width:120px;text-align:center}
+.deck-total strong{display:block;font-size:32px;letter-spacing:-.07em}.deck-total span{font:600 9px 'DM Mono',monospace;color:#aebbd0;letter-spacing:.16em}
+.summary{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:27px 0 30px}
+.summary-item{background:rgba(19,26,37,.9);border:1px solid var(--line);border-radius:13px;padding:13px 15px}
+.summary-item strong{display:block;font-size:22px}.summary-item span{font-size:11px;color:var(--muted)}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:20px 0 18px}
+.filter{border:1px solid var(--line);background:#141c29;color:#b8c2d1;border-radius:999px;padding:9px 14px;font:700 11px Manrope;cursor:pointer}
+.filter:hover,.filter.active{background:#edf2fa;color:#111923;border-color:#edf2fa}
+.result-line{margin-left:auto;color:#a5b1c2;font:600 10px 'DM Mono',monospace;letter-spacing:.08em}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:20px}
+.deal-card{aspect-ratio:2.5/3.5;min-width:0;border-radius:8px;padding:5px;background:#e8e6d9;color:#20251d;box-shadow:0 12px 28px #0006;transition:transform .2s,box-shadow .2s}
+.deal-card:hover{transform:translateY(-6px) rotate(-.4deg);box-shadow:0 22px 40px #0008}
+.card-inner{height:100%;border:1px solid #65705e;outline:1px solid #aeb39d;outline-offset:-5px;background:#f0f0e5;display:flex;flex-direction:column;overflow:hidden}
+.card-art{flex:1;min-height:0;position:relative;overflow:hidden}
+.card-meta{height:42px;min-height:42px;padding:5px 8px;background:#e9eadf;border-top:1px solid #aab09d;display:flex;flex-direction:column;justify-content:center;gap:2px;color:#30382c}
+.card-meta strong{font:700 10px Manrope;line-height:1}
+.card-meta span,.card-meta small{font:600 6px 'DM Mono',monospace;letter-spacing:.04em;color:#69715f;text-transform:uppercase;line-height:1.1}
+
+/* Shared classic deed colors */
+.band-dark-blue{background:#173b7d;color:#fff}.band-brown{background:#95613f;color:#fff}.band-utility{background:#d7d0b9;color:#252b23}.band-green{background:#328653;color:#fff}.band-yellow{background:#e8cf35;color:#252b23}.band-red{background:#d84a43;color:#fff}.band-orange{background:#e88e38;color:#252b23}.band-pink{background:#d98aac;color:#252b23}.band-light-blue{background:#9acbda;color:#252b23}.band-railroad{background:#29312c;color:#fff}
+
+/* Property deed */
+.property-card-art{height:100%;padding:7px;background:#f7f6ec}
+.property-face{height:100%;border:1px solid #6c7464;background:#f8f7ed;display:flex;flex-direction:column;padding:7px 8px;color:#30382d}
+.property-head{height:39px;min-height:39px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #7e8675;text-align:center;padding:3px 30px}
+.property-head strong{font:900 9px 'DM Mono',monospace;line-height:1.1}
+.property-head small{font:600 5px 'DM Mono',monospace;letter-spacing:.06em;margin-top:2px}
+.corner-value{position:absolute;width:26px;height:26px;left:4px;top:4px;border:1px solid #68705f;border-radius:50%;background:#f5f4e8;color:#273024;display:grid;place-items:center;font:800 7px 'DM Mono',monospace}
+.property-rent{flex:1;min-height:0;padding:9px 2px 3px;display:flex;flex-direction:column}
+.rent-title{text-align:right;font:900 14px 'DM Mono',monospace;line-height:1.1;margin-bottom:4px;color:#30382d}
+.rent-caption{font:600 5px 'DM Mono',monospace;color:#6b7265;text-align:left;margin-bottom:5px}
+.rent-row{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:3px;min-height:22px;border-bottom:1px solid #d5d7ca;color:#353d30;font:700 6px 'DM Mono',monospace}
+.rent-houses{font-size:9px;color:#68745d;letter-spacing:-2px;white-space:nowrap;overflow:hidden}
+.rent-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rent-row strong{font:900 8px 'DM Mono',monospace}
+.rent-row.complete{background:#e8ebdd}
+.property-face .rent-row{min-height:23px}
+.property-face .rent-row strong{font-size:9px}
+
+/* Two-way wild property: colored deed labels at opposite ends, shared rent ladder once */
+.two-sided-wild{height:100%;display:flex;flex-direction:column;background:#f7f6ec;padding:7px 8px}
+.wild-end{height:27%;min-height:0;position:relative;display:flex;align-items:stretch}
+.wild-end.upside-down{transform:rotate(180deg)}
+.deed-band{width:100%;height:100%;border:1px solid #6e7667;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;padding:4px 28px}
+.deed-band b{font:900 10px 'DM Mono',monospace;line-height:1.05}
+.deed-band small{font:600 5px 'DM Mono',monospace;margin-top:3px}
+.wild-end .corner-value{z-index:2}
+.wild-rent{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;padding:2px 5px}
+.wild-rent .rent-title{font-size:13px;margin:0 0 2px}
+.wild-rent .rent-caption{font-size:5px;margin-bottom:3px}
+.wild-rent .rent-row{min-height:18px;grid-template-columns:28px 1fr auto;font-size:6px}
+.wild-rent .rent-row strong{font-size:8px}
+.multicolor-wild{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:9px 8px;background:#f7f6ec;color:#30382d;text-align:center}
+.rainbow-stripe{height:15px;min-height:15px;width:100%;border:1px solid #6c7464;background:linear-gradient(90deg,#95613f 0 10%,#9acbda 10% 20%,#d98aac 20% 30%,#e88e38 30% 40%,#d84a43 40% 50%,#e8cf35 50% 60%,#328653 60% 70%,#173b7d 70% 80%,#29312c 80% 90%,#d7d0b9 90%)}
+.wild-title{width:100%;border:1px solid #7e8675;padding:7px 2px;font:900 9px 'DM Mono',monospace}
+.wild-illustration{flex:1;display:grid;place-items:center;font-size:80px;color:#394332}
+.multicolor-wild p{font:600 8px Manrope;line-height:1.3;margin:4px 2px 8px;max-width:95%}
+
+/* Action cards follow the supplied cream-paper / fine ornamental frame / central oval layout */
+.action-card-art{height:100%;margin:7px;border:1px solid #69745f;outline:1px solid #aab29c;outline-offset:-5px;position:relative;display:flex;flex-direction:column;align-items:center;padding:15px 10px 9px;color:#30382d}
+.action-card-art:before{content:"";position:absolute;inset:7px;border:1px solid #aab29c;pointer-events:none}
+.action-card-art:after{content:"";position:absolute;inset:11px;border:1px dotted #b7beaa;pointer-events:none}
+.theme-sage{background:#e4e9d8}.theme-lavender{background:#e4d7e5}.theme-blue{background:#d8e6e5}.theme-peach{background:#efe0cb}.theme-butter{background:#f0eac9}
+.action-label{font:800 8px 'DM Mono',monospace;letter-spacing:.08em;margin:4px 0 18px;z-index:1}
+.action-oval{width:88%;min-height:84px;border:3px solid #3c4635;border-radius:50%;background:#f8f8ed;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;font:900 14px Manrope;line-height:1.08;letter-spacing:-.04em;z-index:1}
+.action-oval .house-icon{font-size:38px;color:#21864a}.action-oval .hotel-icon{font-size:36px;color:#c94738}.action-oval .go-icon{font-size:25px}.action-oval .go-icon i{color:#c53d35;font-style:normal}.action-oval .cake-icon{font-size:28px}
+.action-copy{font:600 6px Manrope;line-height:1.35;text-align:center;margin:15px 2px 0;max-width:95%;z-index:1}
+.corner-top{left:2px;top:2px}.corner-bottom{left:auto;right:2px;top:auto;bottom:2px;transform:rotate(180deg)}
+
+/* Rent cards use the multicolor circular RENT emblem from the reference */
+.rent-card-art{height:100%;margin:7px;border:1px solid #69745f;outline:1px solid #aab29c;outline-offset:-5px;background:#e5e9d9;position:relative;display:flex;flex-direction:column;align-items:center;padding:15px 9px;color:#30382d}
+.rent-emblem{width:112px;height:112px;position:relative;display:grid;place-items:center;margin-top:17px}
+.rent-wheel{position:absolute;inset:0;border:5px solid #303c32;border-radius:50%;overflow:hidden;display:flex;background:#f8f8ed}
+.rent-slice{flex:1}
+.slice-dark-blue{background:#173b7d}.slice-green{background:#328653}.slice-yellow{background:#e8cf35}.slice-red{background:#d84a43}.slice-pink{background:#d98aac}.slice-orange{background:#e88e38}.slice-light-blue{background:#9acbda}.slice-brown{background:#95613f}.slice-railroad{background:#29312c}.slice-utility{background:#d7d0b9}
+.rent-wheel.rainbow-wheel{background:conic-gradient(#173b7d 0 45deg,#328653 45deg 90deg,#e8cf35 90deg 135deg,#d84a43 135deg 180deg,#d98aac 180deg 225deg,#e88e38 225deg 270deg,#9acbda 270deg 315deg,#95613f 315deg)}
+.rent-emblem strong{position:relative;background:#f8f8ed;border:2px solid #303c32;border-radius:50%;width:73px;height:58px;display:grid;place-items:center;font:900 17px Manrope}
+.rent-card-caption{font:900 9px 'DM Mono',monospace;margin-top:12px}
+.rent-card-art .action-copy{margin-top:7px}
+
+/* Money and quick-start references */
+.money-card-art{height:100%;padding:12px;background:#e0e8d7;display:grid;place-items:center}
+.money-frame{width:100%;height:100%;border:3px double #6f8064;outline:1px dotted #89947b;outline-offset:-7px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#3d5a3e;background:repeating-linear-gradient(45deg,#e1e8d5,#e1e8d5 7px,#dbe4ce 7px,#dbe4ce 14px);position:relative}
+.money-frame strong{font:900 56px Manrope;letter-spacing:-.08em}.money-frame>span{font:800 7px 'DM Mono',monospace;letter-spacing:.16em}.money-corner{position:absolute;top:9px;left:9px;font:800 8px 'DM Mono',monospace}.money-ornament{font-size:24px;opacity:.5}.money-bottom{position:absolute;bottom:10px;font:700 7px 'DM Mono',monospace}
+.quick-card-art{height:100%;padding:10px;background:#e3e8da;display:grid;place-items:center}
+.quick-frame{height:100%;width:100%;border:1px solid #737d68;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#30382d;padding:15px}
+.quick-frame strong{font:900 30px Manrope;line-height:1}.quick-frame span{font:700 8px 'DM Mono',monospace;margin-top:12px}.quick-frame p{font-size:8px;line-height:1.4}
+.note{margin-top:30px;border:1px solid var(--line);background:#111823;border-radius:14px;padding:15px 17px;color:var(--muted);font-size:12px;line-height:1.6}
+@media(max-width:800px){.summary{grid-template-columns:repeat(3,minmax(0,1fr))}.hero{align-items:start;flex-direction:column}.deck-total{display:flex;align-items:center;gap:12px}.deck-total strong{font-size:22px}}
+@media(max-width:480px){.demo-shell{padding:24px 14px 48px}.card-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.summary{gap:7px}.summary-item{padding:10px}.result-line{width:100%;margin:4px 0 0}.deal-card{padding:4px}.card-meta{height:38px;min-height:38px}}
+
+/* Wild property comparison area: both orientations' rent ladders are visible side by side. */
+.wild-rent-comparison{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1px 1fr;gap:5px;padding:4px 5px;background:#f7f6ec}
+.wild-rent-side{min-width:0;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.wild-rent-heading{min-height:18px;padding:3px 2px;text-align:center;border:1px solid #8a907e;font:900 7px 'DM Mono',monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wild-rent-side .rent-caption{text-align:center;font-size:4.5px;line-height:1.15;margin:4px 0}
+.wild-rent-side .rent-row{grid-template-columns:13px 1fr auto;gap:1px;min-height:19px;font-size:4.5px}
+.wild-rent-side .rent-houses{font-size:6px;letter-spacing:-2px}
+.wild-rent-side .rent-label{white-space:normal;line-height:1.05}
+.wild-rent-side .rent-row strong{font-size:6px}
+.wild-rent-divider{background:#b6bbaa;align-self:stretch}
+.type-property-wild .card-meta small{display:none}
+
+/* v9 refinements: larger monetary values and cleaner two-color wild cards */
+.corner-value{
+  width:36px;height:36px;left:4px;top:4px;
+  font:900 11px 'DM Mono',monospace;
+  border:1.6px solid #394536;
+  box-shadow:0 0 0 2px #f7f6ec;
+}
+.corner-top{left:3px;top:3px}
+.corner-bottom{right:3px;bottom:3px}
+.property-head{padding-left:44px}
+.property-head .corner-value{width:39px;height:39px;font-size:12px}
+.wild-end .corner-value{width:43px;height:43px;font-size:13px;left:5px;top:5px}
+.two-sided-wild{height:100%;display:flex;flex-direction:column;padding:7px 8px;background:#f7f6ec}
+.wild-primary-end{height:24%;min-height:0;position:relative;display:flex;align-items:stretch}
+.wild-primary-end .deed-band{padding-left:55px}
+.wild-primary-end .deed-band b{font-size:12px}
+.wild-primary-end .deed-band small{font-size:6px;margin-top:3px}
+.wild-rent-comparison{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1px 1fr;gap:7px;padding:8px 3px 4px;background:#f7f6ec}
+.wild-rent-side{min-width:0;display:flex;flex-direction:column;justify-content:space-evenly;overflow:hidden}
+.wild-rent-heading{min-height:25px;padding:5px 2px;font-size:9px}
+.wild-rent-side .rent-caption{text-align:center;font-size:6px;line-height:1.2;margin:6px 0}
+.wild-rent-side .rent-row{grid-template-columns:20px 1fr auto;gap:2px;min-height:28px;font-size:6px}
+.wild-rent-side .rent-houses{font-size:9px;letter-spacing:-2px}
+.wild-rent-side .rent-label{white-space:normal;line-height:1.1;font-size:6px}
+.wild-rent-side .rent-row strong{font-size:10px;font-weight:900}
+.wild-rent-divider{background:#aeb5a5}
+.action-card-art .corner-value{width:34px;height:34px;font-size:11px}
+.rent-card-art .corner-value{width:36px;height:36px;font-size:11px}

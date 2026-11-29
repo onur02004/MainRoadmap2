@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#17251e">
+  <title>Monopoly Deal · MainRoadmap</title>
+  <link rel="stylesheet" href="./cards.css">
+  <link rel="stylesheet" href="./game.css">
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/socket/socket-client.js"></script>
+  <script type="module" src="./game.js"></script>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <a class="back-link" href="/games/">← <span>Games</span></a>
+      <div class="connection"><i id="connectionDot"></i><span id="connectionText">Bağlanıyor</span></div>
+    </header>
+
+    <section class="lobby-screen" id="lobbyScreen">
+      <div class="lobby-copy">
+        <div class="kicker">ARKADAŞLARINLA · 2–5 OYUNCU</div>
+        <h1>Masaya otur.<br><em>Şansını dene.</em></h1>
+        <p>Mülkleri topla, bankanı büyüt, rakiplerinden kira al. İlk üç tam mülk setini kuran kazanır.</p>
+      </div>
+      <div class="lobby-panel">
+        <div class="panel-heading"><span>YENİ MASA</span><small>01 / OYNA</small></div>
+        <button class="create-button" id="createRoom">＋ Yeni oyun oluştur</button>
+        <div class="join-row"><input id="roomCode" maxlength="6" autocomplete="off" placeholder="ODA KODU" aria-label="Oda kodu"><button id="joinRoom">Katıl ↗</button></div>
+        <p class="feedback" id="lobbyFeedback">Yeni bir masa aç veya arkadaşının kodunu gir.</p>
+      </div>
+      <section class="open-rooms">
+        <div class="section-title"><span>AÇIK MASALAR</span><small id="roomCount">0 MASA</small></div>
+        <div id="roomsList" class="rooms-list"><div class="empty-state">Şu an açık masa yok.</div></div>
+      </section>
+      <p class="fine-print">UNO tarzı canlı masa görünümü: rakiplerin kapalı elleri, açık bankaları ve arsaları herkes tarafından görülebilir.</p>
+    </section>
+
+    <section class="waiting-screen" id="waitingScreen" hidden>
+      <div class="waiting-heading"><div><div class="kicker">OYUN MASASI</div><h1>Arkadaşlarını bekle.</h1></div><div class="room-code-box"><small>ODA KODU</small><strong id="roomCodeDisplay">------</strong><button id="copyCode">Kopyala</button></div></div>
+      <div class="waiting-table" id="waitingPlayers"></div>
+      <div class="waiting-footer"><p id="waitingHint">En az 2 oyuncu gerekli.</p><button class="start-button" id="startGame" disabled>Oyunu başlat <span>→</span></button></div>
+    </section>
+
+    <section class="game-screen" id="gameScreen" hidden>
+      <div class="ui-scale-controls" aria-label="Arayüz boyutu">
+        <button id="uiScaleDown" type="button" aria-label="Küçült">−</button>
+        <span id="uiScaleValue">100%</span>
+        <button id="uiScaleUp" type="button" aria-label="Büyüt">+</button>
+      </div>
+      <div class="turn-alert" id="turnAlert" role="status" aria-live="polite" aria-hidden="true">
+        <span class="turn-alert-orb">✦</span><span><strong>Sıra sende!</strong><small>Hamlelerini yapabilirsin.</small></span>
+      </div>
+      <header class="game-heading">
+        <div class="game-title-wrap"><div class="kicker">MONOPOLY DEAL <span id="gameRoomCode"></span></div><h1 id="turnHeading">Oyun başladı.</h1></div>
+        <div class="turn-stamp"><span class="turn-dot"></span><span id="turnLabel">1. TUR</span></div>
+      </header>
+
+      <section class="table-surface" id="tableSurface" aria-label="Oyun masası">
+        <div class="table-grain"></div>
+        <div class="table-player-slot slot-top-center" id="slotTopCenter"></div>
+        <div class="table-player-slot slot-top-left" id="slotTopLeft"></div>
+        <div class="table-player-slot slot-top-right" id="slotTopRight"></div>
+        <div class="table-player-slot slot-left" id="slotLeft"></div>
+        <div class="table-player-slot slot-right" id="slotRight"></div>
+
+        <div class="center-play">
+          <div class="turn-banner" id="turnBanner">
+            <span class="turn-banner-dot"></span>
+            <span class="turn-banner-text" id="turnBannerText">Sıra bekleniyor...</span>
+            <span class="turn-banner-moves" id="turnActionsIndicator">3 HAMLE</span>
+          </div>
+          <div class="center-status"><span class="live-dot"></span><span id="tableMessage">Kartlar dağıtıldı. İyi oyunlar!</span></div>
+          <div class="center-piles">
+            <button class="pile draw-pile" id="drawPile" type="button" aria-label="Çekim destesi">
+              <span class="card-back"><b>MONOPOLY</b><strong>DEAL</strong><i>✦</i></span>
+              <span class="pile-label">ÇEKİM DESTESİ</span><small id="drawCount">106 kart</small>
+            </button>
+            <div class="pile discard-pile" id="discardPile">
+              <div class="discard-empty">ATILAN<br>KART YOK</div>
+              <span class="pile-label">ATILANLAR</span><small id="discardCount">0 kart</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-player-slot slot-you" id="slotYou"></div>
+      </section>
+
+      <section class="hand-dock" id="handDock">
+        <div class="hand-dock-heading"><div><span class="kicker">ELİN</span><span id="handCount" hidden>0</span></div><div class="hand-help" id="handHelp"></div></div>
+        <div class="hand-cards-viewport">
+          <div class="hand-cards" id="handCards"></div>
+        </div>
+        <div class="hand-actions">
+          <div class="selected-info" id="selectedInfo"></div>
+          <button class="discard-button" id="discardSelected" hidden disabled>Kartı at</button>
+          <button class="play-button" id="playSelected" disabled>Oyna</button>
+          <button class="pass-button" id="passTurn" disabled>Turunu bitir</button>
+        </div>
+      </section>
+    </section>
+  </main>
+  <div class="card-inspector-portal" id="cardInspectorPortal" aria-hidden="true"></div>
+  <div class="wild-color-modal" id="wildColorModal" hidden>
+    <div class="wild-color-dialog" role="dialog" aria-modal="true" aria-labelledby="wildColorTitle">
+      <button class="wild-color-close" id="closeWildColor" type="button" aria-label="Close">×</button>
+      <small id="wildModalKicker">WILD PROPERTY</small>
+      <h2 id="wildColorTitle">Choose a property color</h2>
+      <p id="wildModalDesc">Choose which property group this card should join. You can switch its color anytime on your turn.</p>
+      <div id="wildColorOptions" class="wild-color-options"></div>
+    </div>
+  </div>
+  <div class="opponent-assets-modal" id="opponentAssetsModal" hidden>
+    <section class="opponent-assets-dialog" role="dialog" aria-modal="true" aria-labelledby="opponentAssetsTitle">
+      <header><h2 class="opponent-assets-title" id="opponentAssetsTitle">OPPONENT ASSETS</h2><button type="button" data-close-opponent-assets aria-label="Close">×</button></header>
+      <div class="opponent-assets-content"></div>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

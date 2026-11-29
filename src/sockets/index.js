@@ -11,6 +11,9 @@ import { registerHockeyHandlers } from './games/hockeyHandlers.js';
 import { registerRoadtripHandlers } from './games/roadtripHandlers.js';
 import { registerOkeyHandlers } from './games/okeyHandlers.js';
 import { registerDeviceHandlers } from './devices/deviceHandlers.js';
+import { registerWhoWouldHandlers } from './games/whoWouldHandlers.js';
+import { registerWorldHandlers } from './world/worldHandlers.js';
+import { registerMonopolyDealHandlers } from './games/monopolyDealHandlers.js';
 
 let ioInstance = null;
 
@@ -36,6 +39,9 @@ export const initializeSocket = (httpServer) => {
     registerPresenceHandlers(io, socket);
     registerGameHandlers(io, socket);
     registerDeviceHandlers(io, socket);
+    registerWhoWouldHandlers(io, socket);
+    registerWorldHandlers(io, socket);
+    registerMonopolyDealHandlers(io, socket);
   });
 
   startPresenceMonitor(io);

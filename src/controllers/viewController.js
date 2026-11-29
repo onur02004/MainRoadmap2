@@ -38,3 +38,12 @@ export const getAdmin = (req, res) => {
   logger.detail('VIEW', `Serving admin page for user: ${req.user ? req.user.user_name : 'idk'}`);
   res.sendFile(path.join(publicPath, '/admin/admin.html'));
 };
+
+export const getWorld = (req, res) => {
+  logger.detail(
+    'VIEW',
+    `Serving social world for user: ${req.user?.user_name || 'unknown'}`
+  );
+
+  res.sendFile(path.join(publicPath, 'world/index.html'));
+};

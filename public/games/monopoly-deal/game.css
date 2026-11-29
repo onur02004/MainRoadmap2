@@ -1,0 +1,2590 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700;800&family=Nunito:wght@600;700;800;900&display=swap');
+:root{color-scheme:dark;--ink:#17251e;--felt:#28533f;--felt-light:#32664d;--paper:#f1eddf;--muted:#a9b9aa;--line:#ffffff20;--gold:#f2d47f;--orange:#f19a55;--white:#f8f4e8}
+*{box-sizing:border-box}html{min-height:100%;background:var(--ink)}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 10%,#344b3b 0,#1d3025 58%,#15221b 100%);color:var(--white);font-family:'DM Sans',sans-serif}button,input{font:inherit}button{cursor:pointer}[hidden]{display:none!important}
+.app-shell{width:min(1540px,100%);margin:0 auto;padding:0 28px 30px}.topbar{height:66px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;border-bottom:1px solid var(--line)}
+.back-link{color:#c6d0c3;text-decoration:none;font-size:12px}.brand{display:flex;align-items:center;gap:10px;font:800 11px 'DM Mono',monospace;letter-spacing:.13em}.brand b{color:var(--gold)}.brand-mark{width:28px;height:28px;border:2px solid #e6ca82;border-radius:50%;display:grid;place-items:center;color:var(--gold);font:800 17px 'Nunito',sans-serif}
+.connection{justify-self:end;display:flex;align-items:center;gap:8px;color:#b9c8b8;font:500 10px 'DM Mono',monospace}.connection i{width:7px;height:7px;border-radius:50%;background:#c78d57}.connection.online i{background:#8bd39a;box-shadow:0 0 0 4px #8bd39a22}
+.kicker,.panel-heading,.section-title,.turn-stamp{font:800 9px 'DM Mono',monospace;letter-spacing:.15em;color:#aabbaa;text-transform:uppercase}
+.lobby-screen{max-width:850px;margin:0 auto;padding:68px 0 20px;display:grid;grid-template-columns:1.1fr .9fr;gap:34px 55px}.lobby-copy{align-self:center}.lobby-copy h1,.waiting-heading h1{font:900 clamp(40px,5vw,66px)/.98 'Nunito',sans-serif;letter-spacing:-.05em;margin:15px 0 17px}.lobby-copy h1 em{color:var(--gold);font-style:normal}.lobby-copy p{max-width:400px;color:#bac8b9;font-size:14px;line-height:1.7}
+.lobby-panel{align-self:center;padding:24px;background:#eee9d9;color:#27372c;border-radius:13px;box-shadow:0 18px 50px #08100b55}.panel-heading{display:flex;justify-content:space-between;color:#697867;margin-bottom:19px}.create-button{width:100%;border:0;background:#2c6548;color:#fff;padding:15px 17px;text-align:left;font-weight:800;font-size:13px;border-radius:8px}.create-button:hover{background:#367b56}.join-row{display:flex;gap:7px;margin-top:10px}.join-row input{min-width:0;flex:1;background:#faf7ed;border:1px solid #c9c7b9;padding:12px;color:#26342b;letter-spacing:.15em;font:700 12px 'DM Mono',monospace;border-radius:7px}.join-row button{border:1px solid #aeb4a5;background:transparent;color:#26342b;padding:0 14px;font-weight:800;font-size:11px;border-radius:7px}.feedback{font-size:10px;color:#747d70;line-height:1.5;margin:13px 0 0;min-height:15px}.open-rooms{grid-column:1/-1;border-top:1px solid var(--line);padding-top:19px}.section-title{display:flex;justify-content:space-between;margin-bottom:10px}.rooms-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.room-row{border:1px solid var(--line);padding:11px 13px;display:flex;justify-content:space-between;align-items:center;gap:12px;border-radius:8px}.room-row strong{font:700 13px 'DM Mono',monospace}.room-row small{display:block;color:#aeb8a9;font-size:10px;margin-top:4px}.room-row button{border:1px solid #8e9b8a;background:transparent;color:var(--white);padding:7px 10px;font-size:10px;border-radius:6px}.empty-state{color:#aab5a8;font-size:12px;padding:12px 0}.fine-print{grid-column:1/-1;color:#819083;font:10px 'DM Mono',monospace}
+.waiting-screen{max-width:900px;margin:0 auto;padding:65px 0}.waiting-heading{display:flex;justify-content:space-between;align-items:end;gap:20px}.waiting-heading h1{font-size:48px}.room-code-box{border:1px solid var(--line);padding:12px 16px;display:grid;gap:4px;min-width:150px;border-radius:9px}.room-code-box small{font:700 8px 'DM Mono',monospace;color:#9dad9d;letter-spacing:.15em}.room-code-box strong{font:700 22px 'DM Mono',monospace;letter-spacing:.16em}.room-code-box button{justify-self:start;background:none;border:0;color:var(--gold);font-size:10px;padding:0}.waiting-table{margin-top:32px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.waiting-player{min-height:130px;border:1px solid var(--line);padding:15px;display:flex;flex-direction:column;justify-content:space-between;background:#ffffff06;border-radius:10px}.waiting-player .seat{font:700 9px 'DM Mono',monospace;color:#92a18f}.waiting-player strong{font:800 14px 'Nunito',sans-serif}.waiting-player small{font-size:9px;color:#a8b4a6}.waiting-footer{display:flex;align-items:center;justify-content:space-between;margin-top:24px}.waiting-footer p{font-size:12px;color:#b7c1b4}.start-button{border:0;background:var(--gold);color:#26352b;padding:13px 18px;font-weight:900;font-size:12px;border-radius:8px}.start-button:disabled{opacity:.35;cursor:not-allowed}
+.game-screen{padding:22px 0 12px}.game-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.game-heading h1{font:900 clamp(24px,3vw,34px)/1.1 'Nunito',sans-serif;letter-spacing:-.04em;margin:5px 0 0}.game-heading .kicker span{color:var(--gold);margin-left:7px}.turn-stamp{border:1px solid #c4d2b54d;padding:9px 12px;display:flex;align-items:center;gap:8px;color:var(--gold);border-radius:20px}.turn-dot,.live-dot{width:7px;height:7px;border-radius:50%;background:#e8c86d;box-shadow:0 0 0 4px #e8c86d20}
+.table-surface{height:clamp(410px,58vh,650px);min-height:410px;position:relative;overflow:hidden;border:8px solid #604b34;border-radius:44px;background:radial-gradient(ellipse at 50% 48%,#367452 0,#286143 57%,#205238 100%);box-shadow:inset 0 0 0 2px #a88a5b,inset 0 0 0 9px #1a402d,0 16px 36px #07130d70}
+.table-surface:before{content:"";position:absolute;inset:17px;border:1px solid #d5e0c21c;border-radius:32px;pointer-events:none}.table-grain{position:absolute;inset:0;opacity:.13;background-image:radial-gradient(#dce8d4 0.6px,transparent .6px);background-size:7px 7px;pointer-events:none}
+.table-player-slot{position:absolute;z-index:2;max-width:34%;min-width:180px}.slot-top-left{top:26px;left:34px}.slot-top-right{top:26px;right:34px}.slot-left{left:28px;top:50%;transform:translateY(-50%)}.slot-right{right:28px;top:50%;transform:translateY(-50%)}.slot-you{left:50%;bottom:18px;transform:translateX(-50%);width:min(520px,58%);max-width:58%}
+.player-board{position:relative;padding:10px 12px 11px;background:#172b20eF;border:1px solid #d4dfc45c;border-radius:12px;box-shadow:0 5px 14px #0a1a10a6;min-width:0;backdrop-filter:blur(5px)}.player-board.is-current{border:2px solid #f1d27d;box-shadow:0 0 0 3px #f1d27d26,0 7px 18px #09170f99}.player-board.is-you{background:#192c22f5}
+.player-head{display:flex;align-items:center;gap:8px;min-width:0}.player-avatar{width:29px;height:29px;border-radius:50%;background:#d9c58f;color:#294332;display:grid;place-items:center;font:900 13px 'Nunito',sans-serif;flex:none}.player-name-wrap{min-width:0;flex:1}.player-name{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:800 11px 'Nunito',sans-serif;color:#f8f4e8}.player-meta{font:8px 'DM Mono',monospace;color:#a9bca9;margin-top:2px}.hand-count{flex:none;padding:5px 7px;border-radius:6px;background:#f1e7c9;color:#263b2d;font:900 10px 'DM Mono',monospace}.player-board.is-current .hand-count{background:#f1d27d}
+.player-assets{display:grid;grid-template-columns:minmax(74px,.62fr) minmax(0,1.8fr);gap:8px;margin-top:9px}.asset-label{font:800 7px 'DM Mono',monospace;letter-spacing:.1em;color:#b6c8b1;margin-bottom:5px}.bank-cards,.property-sets{display:flex;gap:4px;align-items:flex-start;flex-wrap:wrap;min-height:39px}.bank-card{width:31px;height:39px;border-radius:4px;background:linear-gradient(145deg,#f9f1d9,#d8d0b9);border:1px solid #fff9d8;color:#304735;display:flex;flex-direction:column;justify-content:space-between;padding:3px 4px;box-shadow:1px 2px 2px #07150c66;font:900 9px 'DM Mono',monospace}.bank-card small{font:700 5px 'DM Mono',monospace;opacity:.72}.bank-total{font:900 9px 'DM Mono',monospace;color:#f2d47f;margin-top:4px}.bank-empty,.property-empty{font:8px 'DM Mono',monospace;color:#8da18d;padding:5px 0}
+.property-set{display:flex;gap:2px;padding:3px;border-radius:6px;background:#0e2017a8;border:1px solid #ffffff20;min-height:38px;align-items:center}.property-tile{width:25px;height:31px;border-radius:3px;display:flex;align-items:center;justify-content:center;text-align:center;padding:2px;color:#1c3024;font:900 6px 'DM Mono',monospace;box-shadow:1px 2px 2px #07150c55;line-height:1.1}.property-tile.wild{background:linear-gradient(135deg,#efcc65 0 50%,#a7c7c0 50%);color:#26392d}.property-set-count{font:700 7px 'DM Mono',monospace;color:#e5e5ce;padding:0 3px}
+.center-play{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:min(310px,33%);z-index:1;display:flex;flex-direction:column;align-items:center;gap:13px}.center-status{display:flex;align-items:center;gap:7px;color:#e4edda;font:700 9px 'DM Mono',monospace;text-align:center;max-width:100%;line-height:1.35}.center-status .live-dot{width:6px;height:6px;flex:none}.center-piles{display:flex;align-items:center;gap:23px}.pile{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:83px}.draw-pile{background:none;border:0;color:inherit;padding:0}.card-back{width:67px;height:96px;border:3px solid #f5e8c8;border-radius:9px;background:repeating-linear-gradient(45deg,#d9e3ce 0 5px,#244e37 5px 10px);box-shadow:3px 5px 0 #112d1d;display:flex;flex-direction:column;justify-content:center;align-items:center;outline:1px solid #f6e5bb;color:#f8e9c5;transform:rotate(-5deg);transition:transform .15s}.card-back b{font:900 7px 'DM Mono',monospace}.card-back strong{font:900 13px 'Nunito',sans-serif;letter-spacing:.04em}.card-back i{font-style:normal;font-size:20px;color:#f1d27d}.draw-pile:hover .card-back{transform:translateY(-5px) rotate(-2deg)}.pile-label{font:900 7px 'DM Mono',monospace;letter-spacing:.09em;color:#e2ead9}.pile small{font:8px 'DM Mono',monospace;color:#b8cbb7}.discard-empty{width:67px;height:96px;border:1px dashed #d6e5cb8c;border-radius:9px;display:grid;place-items:center;text-align:center;color:#d4e0ce;font:800 8px 'DM Mono',monospace;line-height:1.4}.discard-top{width:67px;height:96px;overflow:hidden;border-radius:8px;transform:rotate(4deg);box-shadow:3px 5px 0 #112d1d}.discard-top .deal-card{width:100%;min-width:0;height:100%;aspect-ratio:auto;padding:2px}.discard-top .card-meta{display:none}.center-hint{font:800 7px 'DM Mono',monospace;letter-spacing:.2em;color:#a8c0a7}
+.hand-dock{margin:14px auto 0;padding:12px 16px 10px;max-width:100%;background:#ede8d9;color:#29372d;border:1px solid #c7c3b2;border-radius:15px;box-shadow:0 9px 23px #07130d44}.hand-dock-heading{display:flex;align-items:center;justify-content:space-between}.hand-dock-heading>div:first-child{display:flex;align-items:center;gap:12px}.hand-dock-heading .kicker{color:#6b7868}.hand-dock-heading strong{font:900 10px 'DM Mono',monospace;color:#304635}.hand-help{color:#727c6e;font-size:9px}.hand-cards{display:flex;align-items:flex-end;justify-content:center;gap:clamp(4px,1vw,12px);overflow-x:auto;padding:12px 5px 8px;min-height:157px;scroll-snap-type:x proximity}.hand-card{width:clamp(76px,8vw,106px);min-width:clamp(76px,8vw,106px);aspect-ratio:2.5/3.5;position:relative;cursor:pointer;scroll-snap-align:start;transition:transform .16s;filter:drop-shadow(0 3px 4px #1a251c35)}.hand-card:hover{transform:translateY(-7px) rotate(-1deg)}.hand-card.selected{transform:translateY(-12px);filter:drop-shadow(0 7px 5px #1a251c45)}.hand-card .deal-card{height:100%;width:100%;min-width:0;aspect-ratio:auto;padding:3px;border-radius:7px}.hand-card .card-meta{display:none}.hand-card .property-card-art,.hand-card .action-card-art,.hand-card .rent-card-art,.hand-card .money-card-art,.hand-card .quick-card-art{height:100%}.hand-card .action-card-art{margin:4px;padding:8px 5px}.hand-card .action-label{font-size:6px;margin:2px 0 9px}.hand-card .action-oval{min-height:52px;font-size:9px;border-width:2px}.hand-card .action-copy{font-size:4.5px;margin-top:8px}.hand-card .property-card-art{padding:4px}.hand-card .property-face{padding:4px}.hand-card .property-head{height:28px;min-height:28px;padding-left:27px;padding-right:3px}.hand-card .property-head strong{font-size:6px}.hand-card .property-head .corner-value{width:22px;height:22px;font-size:7px}.hand-card .property-rent{padding-top:5px}.hand-card .rent-title{font-size:9px}.hand-card .rent-caption{font-size:3.5px}.hand-card .rent-row{min-height:13px;grid-template-columns:16px 1fr auto;font-size:4px}.hand-card .rent-row strong{font-size:5px}.hand-card .two-sided-wild{padding:4px}.hand-card .wild-primary-end{height:22%}.hand-card .wild-primary-end .deed-band b{font-size:6px}.hand-card .wild-primary-end .deed-band small{font-size:3px}.hand-card .wild-end .corner-value{width:22px;height:22px;font-size:7px}.hand-card .wild-rent-comparison{gap:3px;padding:3px 1px}.hand-card .wild-rent-heading{min-height:14px;font-size:5px}.hand-card .wild-rent-side .rent-caption{font-size:3px;margin:2px 0}.hand-card .wild-rent-side .rent-row{grid-template-columns:9px 1fr auto;min-height:11px;font-size:3px}.hand-card .wild-rent-side .rent-houses{font-size:4px}.hand-card .wild-rent-side .rent-row strong{font-size:4px}
+.hand-actions{border-top:1px solid #c9c6b8;padding-top:8px;display:flex;justify-content:space-between;align-items:center}.selected-info{font-size:9px;color:#657263}.play-button{border:0;background:#2e6848;color:#f4f0e4;padding:10px 18px;font-weight:900;font-size:10px;border-radius:7px}.play-button:disabled{opacity:.35;cursor:not-allowed}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#eee8d8;color:#26342b;padding:11px 16px;box-shadow:0 7px 25px #0005;font-size:12px;transition:.2s;z-index:30;border-radius:8px}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:850px){.app-shell{padding:0 14px 22px}.topbar{height:58px}.back-link span{display:none}.game-screen{padding-top:15px}.table-surface{height:clamp(500px,68vh,680px);border-width:6px;border-radius:30px}.table-surface:before{inset:10px;border-radius:23px}.table-player-slot{min-width:0;max-width:44%}.slot-top-left{top:16px;left:13px}.slot-top-right{top:16px;right:13px}.slot-left{left:12px;top:42%;transform:translateY(-50%)}.slot-right{right:12px;top:42%;transform:translateY(-50%)}.slot-you{bottom:12px;width:62%;max-width:62%}.player-board{padding:8px}.player-assets{grid-template-columns:1fr;gap:6px;margin-top:7px}.asset-label{font-size:6px;margin-bottom:3px}.bank-cards,.property-sets{min-height:26px}.bank-card{width:26px;height:32px;font-size:8px}.property-tile{width:20px;height:25px;font-size:5px}.center-play{top:48%;width:30%;gap:8px}.center-piles{gap:10px}.pile{min-width:65px}.card-back,.discard-empty{width:54px;height:78px}.discard-top{width:54px;height:78px}.card-back strong{font-size:10px}.card-back i{font-size:16px}.pile-label{font-size:6px}.pile small{font-size:7px}.center-status{font-size:7px}.center-hint{font-size:6px}.hand-dock{padding:10px 10px 8px;margin-top:10px;border-radius:12px}.hand-cards{justify-content:flex-start;min-height:137px;gap:7px}.hand-card{width:82px;min-width:82px}.hand-help{max-width:130px;text-align:right;line-height:1.3}}
+@media(max-width:520px){.app-shell{padding-left:9px;padding-right:9px}.game-heading{margin-bottom:9px}.game-heading h1{font-size:23px}.game-heading .kicker{font-size:7px}.turn-stamp{font-size:7px;padding:7px 9px}.table-surface{height:570px;min-height:570px;border-radius:23px;border-width:5px}.table-surface:before{inset:7px;border-radius:17px}.table-player-slot{max-width:47%;width:47%}.slot-top-left{top:12px;left:8px}.slot-top-right{top:12px;right:8px}.slot-left{top:41%;left:7px;transform:translateY(-50%)}.slot-right{top:41%;right:7px;transform:translateY(-50%)}.slot-you{left:50%;bottom:9px;transform:translateX(-50%);width:74%;max-width:74%}.player-board{padding:6px;border-radius:9px}.player-avatar{width:22px;height:22px;font-size:10px}.player-name{font-size:9px}.player-meta{font-size:6px}.hand-count{font-size:8px;padding:4px 5px}.player-assets{gap:5px;margin-top:5px}.asset-label{font-size:5px;letter-spacing:.06em}.bank-card{width:22px;height:27px;padding:2px;font-size:7px}.bank-card small{font-size:4px}.bank-total{font-size:7px}.property-set{min-height:28px;padding:2px;gap:1px}.property-tile{width:16px;height:21px;font-size:4px}.property-set-count{font-size:6px}.center-play{top:47%;width:30%;gap:7px}.center-piles{gap:7px}.pile{min-width:53px}.card-back,.discard-empty{width:43px;height:65px;border-radius:6px}.discard-top{width:43px;height:65px}.card-back b{font-size:5px}.card-back strong{font-size:8px}.card-back i{font-size:13px}.pile-label{font-size:5px;letter-spacing:.04em}.pile small{font-size:6px}.center-status{font-size:6px;max-width:150px}.center-hint{font-size:5px}.hand-dock{margin-top:8px;padding:9px 8px 7px}.hand-dock-heading .kicker{font-size:7px}.hand-dock-heading strong{font-size:8px}.hand-help{font-size:8px;max-width:115px}.hand-cards{min-height:126px;padding-top:10px;gap:6px}.hand-card{width:74px;min-width:74px}.hand-actions{padding-top:6px}.selected-info{font-size:8px}.play-button{padding:9px 13px;font-size:9px}.lobby-screen{padding:40px 0 20px;grid-template-columns:1fr;gap:20px}.lobby-copy h1{font-size:48px}.lobby-copy p{font-size:12px}.lobby-panel{padding:17px}.rooms-list{grid-template-columns:1fr}.waiting-screen{padding:35px 0}.waiting-heading{align-items:start;flex-direction:column}.waiting-heading h1{font-size:37px}.waiting-table{grid-template-columns:repeat(2,minmax(0,1fr))}.waiting-player{min-height:90px}.waiting-footer{align-items:start;flex-direction:column}}
+
+/* Public tabletop: opponents' hands are represented by face-down cards, never a count. */
+.player-board{padding:10px 11px 12px}
+.player-head{padding-bottom:6px;border-bottom:1px solid #ffffff20}
+.hand-count{display:none!important}
+.hidden-hand-area{margin-top:7px;min-width:0}
+.hidden-hand-area>.asset-label{display:block;margin-bottom:4px}
+.opponent-hand{display:flex;align-items:center;min-height:42px;padding:2px 3px 4px;overflow:hidden;isolation:isolate}
+.opponent-card-back{position:relative;display:grid;place-items:center;flex:none;width:25px;height:36px;margin-left:-9px;border:1.5px solid #f4e8c8;border-radius:4px;background:repeating-linear-gradient(135deg,#e5d7b4 0 3px,#315d43 3px 6px);box-shadow:1px 2px 3px #07150c99;transform:translateY(calc((var(--card-index) % 2)*1px));z-index:var(--card-index)}
+.opponent-card-back:first-child{margin-left:0}
+.opponent-card-back:before{content:"";position:absolute;inset:3px;border:1px solid #f0d99c;border-radius:2px;opacity:.85}
+.opponent-card-back i{font-style:normal;color:#f5df9e;font-size:12px;text-shadow:0 1px 2px #122719}
+.player-assets{grid-template-columns:minmax(80px,.75fr) minmax(0,2fr);gap:9px;margin-top:8px}
+.bank-cards,.property-sets{align-items:flex-start;gap:5px;max-height:92px;overflow:auto;padding:2px 1px 5px}
+.public-money-card,.public-property-card{width:39px;min-width:39px;height:56px;flex:none;filter:drop-shadow(1px 2px 2px #07150c99)}
+.public-money-card .deal-card,.public-property-card .deal-card{width:100%;height:100%;min-width:0;aspect-ratio:auto;padding:1px;border-radius:4px;overflow:hidden}
+.public-money-card .card-meta,.public-property-card .card-meta{display:none}
+.public-money-card .money-card-art,.public-property-card .property-card-art,.public-property-card .two-sided-wild,.public-property-card .multicolor-wild{height:100%;min-height:0}
+.public-property-set{display:flex;gap:3px;padding:3px;border:1px solid #ffffff24;border-radius:6px;background:#10251a99;align-items:flex-start;flex:none}
+.asset-label b{color:#f2d47f;font-weight:900}
+.bank-empty,.property-empty{font-size:8px;color:#a6b8a2}
+.slot-top-left,.slot-top-right{top:22px;max-width:37%;width:37%}
+.slot-left,.slot-right{top:51%;max-width:35%;width:35%}
+.slot-you{width:min(520px,60%)}
+@media(max-width:850px){
+ .player-assets{grid-template-columns:1fr;gap:6px}
+ .opponent-card-back{width:21px;height:30px;margin-left:-8px}
+ .opponent-hand{min-height:35px}
+ .public-money-card,.public-property-card{width:31px;min-width:31px;height:45px}
+ .bank-cards,.property-sets{max-height:65px}
+ .slot-top-left,.slot-top-right{top:14px;max-width:45%;width:45%}
+ .slot-left,.slot-right{top:48%;max-width:42%;width:42%}
+}
+@media(max-width:520px){
+ .player-head{padding-bottom:4px}
+ .opponent-card-back{width:17px;height:25px;margin-left:-7px;border-radius:3px}
+ .opponent-card-back i{font-size:8px}
+ .opponent-hand{min-height:29px;padding-bottom:2px}
+ .public-money-card,.public-property-card{width:24px;min-width:24px;height:35px}
+ .public-property-set{gap:1px;padding:2px}
+ .bank-cards,.property-sets{max-height:49px;gap:3px}
+ .asset-label{font-size:5px}
+ .slot-top-left,.slot-top-right{top:10px;max-width:47%;width:47%}
+ .slot-left,.slot-right{top:45%;max-width:43%;width:43%}
+ .slot-you{width:74%;max-width:74%}
+}
+
+/* V4 — UNO-inspired arcade tabletop, based on the user's visual reference */
+:root{--arcade-red:#a80d12;--arcade-orange:#ff8a19;--arcade-gold:#ffd45c}
+html,body{height:100%;overflow-x:hidden}body{background:radial-gradient(ellipse at 50% 43%,#ffd66a 0,#ff9a27 20%,#ef4a13 43%,#a90c16 72%,#5a0713 100%);color:#fff}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.34;background:repeating-conic-gradient(from 7deg at 50% 46%,#ffb32a00 0deg 8deg,#ffcf4b22 8.3deg 8.8deg,#ffb32a00 9deg 17deg),radial-gradient(ellipse at 50% 50%,transparent 35%,#3b000b99 100%)}
+.app-shell{position:relative;z-index:1;width:100%;max-width:none;padding:0 18px}.topbar{height:42px;border:0;position:absolute;top:0;left:18px;right:18px;z-index:10;grid-template-columns:1fr auto 1fr;opacity:.9}.back-link{color:#ffe8b6}.brand{font-size:10px;text-shadow:0 2px 4px #64000b}.brand-mark{width:24px;height:24px;border-color:#ffe28c;color:#ffe28c}.connection{color:#ffe5ba}
+.game-screen{padding:42px 0 0;min-height:100vh;display:flex;flex-direction:column;gap:0}.game-heading{margin:0 auto 6px;width:min(1100px,100%);height:34px;align-items:center;text-shadow:0 2px 4px #71000a;position:relative;z-index:2}.game-heading h1{font:900 19px/1 'Nunito',sans-serif;letter-spacing:-.02em;margin:3px 0}.game-heading .kicker{color:#ffe8b8;font-size:8px}.turn-stamp{border:1px solid #ffdc8c66;background:#8c061c66;color:#fff0c8;padding:7px 12px;border-radius:20px}
+.table-surface{flex:1;min-height:440px;height:auto;max-height:calc(100vh - 235px);width:min(1250px,100%);margin:0 auto;position:relative;overflow:hidden;border:3px solid #ffcc5d;border-radius:42% / 17%;background:radial-gradient(ellipse at 50% 48%,#ffdc76 0,#ffad36 25%,#ed641b 52%,#b51c20 82%,#7d0b1c 100%);box-shadow:0 0 0 5px #790b1b,0 0 0 8px #f7a43a,0 18px 40px #4c000b88,inset 0 0 55px #72001288}
+.table-surface:before{content:"";position:absolute;inset:15px;border:2px solid #ffe6a277;border-radius:42% / 17%;box-shadow:inset 0 0 35px #8e0b1b66;pointer-events:none}.table-surface:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.28;background:repeating-conic-gradient(from 0deg at 50% 49%,#fff5b900 0 14deg,#fff5b933 14.5deg 15deg,#fff5b900 15.5deg 30deg);mask-image:radial-gradient(ellipse at center,#000 0 43%,transparent 78%)}.table-grain{display:none}.table-player-slot{z-index:3;min-width:0}
+.slot-top-left{top:7%;left:3%;width:26%;max-width:290px}.slot-top-right{top:7%;right:3%;width:26%;max-width:290px}.slot-left{top:44%;left:1.5%;width:27%;max-width:300px;transform:translateY(-50%)}.slot-right{top:44%;right:1.5%;width:27%;max-width:300px;transform:translateY(-50%)}.slot-you{bottom:4%;left:50%;transform:translateX(-50%);width:32%;max-width:370px}
+.player-board{padding:7px 9px 8px;border:1px solid #ffe3a7aa;border-radius:12px;background:linear-gradient(145deg,#8e1220ef,#4d0b19ef);box-shadow:0 6px 14px #57000b88,inset 0 1px #ffffff38;backdrop-filter:blur(4px)}.player-board.is-current{border:2px solid #fff08a;box-shadow:0 0 0 3px #ffcf3870,0 0 22px #ffe46d99,0 7px 16px #50000b99}
+.player-head{border:0;padding:0 0 4px;gap:6px}.player-avatar{width:29px;height:29px;border:2px solid #ffe4a0;border-radius:7px;background:linear-gradient(145deg,#ffe6a2,#e9a43c);color:#641020;font:900 14px 'Nunito',sans-serif;box-shadow:0 2px 5px #41000a88}.player-name{font:900 11px 'Nunito',sans-serif;color:#fff7dd}.player-meta{font:700 7px 'DM Mono',monospace;color:#ffdca0}
+.hidden-hand-area{margin:0 0 4px}.hidden-hand-area>.asset-label{display:none}.opponent-hand{min-height:49px;overflow:visible;padding:2px 4px 5px;justify-content:flex-start}.opponent-card-back{width:29px;height:43px;margin-left:-13px;border:2px solid #fff2c8;border-radius:5px;background:linear-gradient(145deg,#f8d84b 0 8%,#c9152c 8% 48%,#7b0920 48% 100%);box-shadow:1px 3px 5px #3a000a99;transform:rotate(calc((var(--card-index) - 3)*2deg)) translateY(calc((var(--card-index) % 2)*2px))}.opponent-card-back:first-child{margin-left:0}.opponent-card-back:before{inset:4px;border:1px solid #fff1ad;border-radius:3px}.opponent-card-back i{width:19px;height:25px;display:grid;place-items:center;border:1px solid #fff1a7;border-radius:50%;background:#f7d54b;color:#9e1023;font:900 7px 'Nunito',sans-serif;font-style:normal}
+.player-assets{grid-template-columns:minmax(0,.8fr) minmax(0,2fr);gap:7px;margin-top:3px}.asset-label{font:800 6px 'DM Mono',monospace;letter-spacing:.08em;color:#ffe2a2;margin-bottom:3px}.asset-label b{color:#fff3a4}.bank-cards,.property-sets{max-height:69px;min-height:25px;gap:3px;overflow:auto}.public-money-card,.public-property-card{width:31px;min-width:31px;height:44px;filter:drop-shadow(1px 2px 3px #3b000a)}.public-money-card .deal-card,.public-property-card .deal-card{border-radius:3px}.public-property-set{gap:2px;padding:2px;border:1px solid #ffe6a255;border-radius:4px;background:#3c0714aa}.bank-empty,.property-empty{font-size:7px;color:#ffd8a1}
+.center-play{z-index:2;top:48%;left:50%;transform:translate(-50%,-50%);width:260px;gap:10px;text-align:center}.center-status{display:inline-flex;justify-content:center;max-width:250px;padding:6px 12px;border:1px solid #fff0b977;border-radius:30px;background:#8c1020a8;color:#fff5d8;font:800 8px 'DM Mono',monospace;box-shadow:0 3px 8px #7c0a1888}.live-dot{background:#ffef8a;box-shadow:0 0 8px #fff3a1}.center-piles{gap:26px;align-items:center;justify-content:center}.pile{min-width:80px;color:#fff2cf}.card-back,.discard-empty,.discard-top{width:65px;height:94px;border:2px solid #fff0c0;border-radius:7px;box-shadow:0 6px 12px #56000c99}.card-back{background:repeating-linear-gradient(45deg,#a50e29 0 5px,#e62b35 5px 10px,#a50e29 10px 15px);display:flex;flex-direction:column;align-items:center;justify-content:center;outline:1px solid #ffdf79;outline-offset:-6px}.card-back b{font:900 7px 'DM Mono',monospace;color:#fff4c9}.card-back strong{font:900 13px 'Nunito',sans-serif;color:#ffe77e;text-shadow:1px 2px #720b1a}.card-back i{font-style:normal;color:#fff1b7;font-size:20px}.discard-empty{background:#ffffff24;border:2px dashed #fff0b5;color:#fff0c9;display:grid;place-items:center;font:800 8px 'DM Mono',monospace}.discard-top{position:relative;overflow:hidden}.discard-top .deal-card{width:100%;height:100%;min-width:0;padding:1px}.pile-label{color:#fff1c8;font-size:7px;text-shadow:0 1px 3px #69000e}.pile small{color:#ffe1a0;font-size:8px}.center-hint{display:none}
+.hand-dock{width:min(1060px,100%);margin:0 auto;padding:6px 14px 10px;border:0;border-radius:0;background:linear-gradient(180deg,#8d101b00,#720b18aa);box-shadow:none;color:#fff7df;position:relative;z-index:5}.hand-dock-heading{display:flex;align-items:center;justify-content:space-between;margin:0 auto;max-width:750px}.hand-dock-heading .kicker{color:#ffe2a2}.hand-dock-heading strong{font:900 9px 'DM Mono',monospace;color:#fff2cb}.hand-help{color:#ffe4b2;font-size:9px}.hand-cards{min-height:158px;padding:10px 16px 7px;overflow-x:auto;overflow-y:visible;justify-content:center;gap:0;scrollbar-width:thin;scrollbar-color:#ffd56a66 transparent}.hand-card{width:clamp(72px,7vw,100px);min-width:clamp(72px,7vw,100px);margin-left:clamp(-18px,-1.3vw,-8px);filter:drop-shadow(0 5px 5px #4c000b88);transition:transform .16s,margin .16s}.hand-card:first-child{margin-left:0}.hand-card:hover,.hand-card.selected{z-index:20;transform:translateY(-16px) rotate(0deg)}.hand-card.selected{filter:drop-shadow(0 0 9px #fff19a) drop-shadow(0 5px 5px #4c000b88)}.hand-card .deal-card{border:2px solid #fff4d6;box-shadow:0 3px 9px #50000a88}.hand-actions{max-width:750px;margin:0 auto;border:0;padding-top:3px}.selected-info{color:#ffe6b8;font-size:9px}.play-button{background:linear-gradient(#ffe77a,#f7b632);color:#771021;border:1px solid #fff1b1;border-radius:20px;padding:9px 21px;box-shadow:0 3px 8px #4a000a88;font-weight:900}.play-button:disabled{opacity:.55}
+@media(max-width:850px){.app-shell{padding:0 8px}.game-screen{padding-top:38px}.game-heading{height:30px}.table-surface{max-height:none;height:auto;min-height:470px;border-radius:25px}.table-surface:before{border-radius:20px}.slot-top-left{top:5%;left:2%;width:34%}.slot-top-right{top:5%;right:2%;width:34%}.slot-left{top:42%;left:1%;width:34%}.slot-right{top:42%;right:1%;width:34%}.slot-you{bottom:2%;width:42%}.player-board{padding:6px}.opponent-card-back{width:23px;height:34px;margin-left:-10px}.opponent-hand{min-height:39px}.player-assets{grid-template-columns:1fr;gap:4px}.bank-cards,.property-sets{max-height:43px}.public-money-card,.public-property-card{width:25px;min-width:25px;height:36px}.center-play{width:185px;top:49%}.card-back,.discard-empty,.discard-top{width:49px;height:72px}.center-piles{gap:15px}.hand-cards{min-height:135px}.hand-card{width:77px;min-width:77px;margin-left:-12px}}
+@media(max-width:520px){.topbar{left:8px;right:8px;height:34px}.brand{font-size:8px}.brand-mark{width:20px;height:20px}.connection{font-size:8px}.game-screen{padding-top:34px;min-height:100svh}.game-heading{margin-bottom:3px;height:27px}.game-heading h1{font-size:16px}.game-heading .kicker{font-size:6px}.turn-stamp{font-size:6px;padding:5px 8px}.table-surface{min-height:430px;height:calc(100svh - 222px);max-height:600px;border-width:2px;border-radius:18px}.table-surface:before{inset:7px;border-radius:14px}.slot-top-left{top:4%;left:2%;width:39%}.slot-top-right{top:4%;right:2%;width:39%}.slot-left{top:42%;left:1%;width:39%}.slot-right{top:42%;right:1%;width:39%}.slot-you{bottom:2%;width:49%}.player-board{padding:4px 5px;border-radius:8px}.player-head{gap:4px;padding-bottom:2px}.player-avatar{width:22px;height:22px;font-size:10px;border-radius:5px}.player-name{font-size:8px}.player-meta{font-size:5px}.opponent-hand{min-height:30px;padding:1px 2px 3px}.opponent-card-back{width:18px;height:27px;margin-left:-8px;border-width:1px;border-radius:3px}.opponent-card-back:before{inset:2px}.opponent-card-back i{width:12px;height:17px;font-size:5px}.player-assets{gap:3px;margin-top:2px}.asset-label{font-size:5px;margin-bottom:2px}.bank-cards,.property-sets{max-height:31px;min-height:18px;gap:2px}.public-money-card,.public-property-card{width:19px;min-width:19px;height:27px}.public-property-set{gap:1px;padding:1px}.center-play{top:49%;width:132px;gap:5px}.center-status{font-size:6px;padding:4px 7px;max-width:132px}.center-piles{gap:9px}.card-back,.discard-empty,.discard-top{width:39px;height:57px;border-radius:5px}.card-back b{font-size:5px}.card-back strong{font-size:9px}.card-back i{font-size:14px}.pile-label{font-size:5px}.pile small{font-size:6px}.hand-dock{padding:2px 2px 7px}.hand-dock-heading{padding:0 6px}.hand-dock-heading .kicker,.hand-dock-heading strong{font-size:6px}.hand-help{font-size:7px}.hand-cards{min-height:116px;padding:8px 8px 5px;justify-content:flex-start}.hand-card{width:69px;min-width:69px;margin-left:-14px}.hand-card:first-child{margin-left:0}.hand-actions{padding:2px 6px 0}.selected-info{font-size:7px}.play-button{font-size:8px;padding:7px 14px}}
+
+/* ==========================================================
+   V5 TABLE LAYOUT — player-count-aware, 3D hidden card fans
+   ========================================================== */
+.table-surface{
+  perspective:1400px;
+  transform-style:preserve-3d;
+  overflow:visible;
+}
+.table-player-slot{position:absolute;z-index:5;transform-style:preserve-3d;min-width:0}
+.slot-top-center{top:3%;left:50%;width:min(36%,410px);transform:translateX(-50%)}
+.slot-top-left{top:5%;left:4%;width:30%;max-width:350px}
+.slot-top-right{top:5%;right:4%;width:30%;max-width:350px}
+.slot-left{top:47%;left:2%;width:29%;max-width:330px;transform:translateY(-50%)}
+.slot-right{top:47%;right:2%;width:29%;max-width:330px;transform:translateY(-50%)}
+.player-board{
+  position:relative;
+  border:1px solid rgba(255,255,255,.58);
+  border-radius:13px;
+  padding:9px 10px 8px;
+  background:linear-gradient(150deg,rgba(31,35,54,.96),rgba(12,17,31,.94));
+  box-shadow:0 12px 24px rgba(17,8,15,.34),inset 0 1px rgba(255,255,255,.16);
+  backdrop-filter:blur(8px);
+}
+.player-board:after{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(120deg,rgba(255,255,255,.09),transparent 42%);
+}
+.player-board.is-current{border:2px solid #ffe38b;box-shadow:0 0 0 3px #ffd45b44,0 0 25px #ffe08c77,0 12px 24px #11080f55}
+.player-head{position:relative;z-index:2;display:flex;align-items:center;gap:8px;margin-bottom:3px;padding-bottom:5px;border-bottom:1px solid rgba(255,255,255,.13)}
+.player-avatar{width:29px;height:29px;flex:0 0 29px;border-radius:8px;background:linear-gradient(145deg,#ffe9a7,#d79a42);color:#281a20;border:1px solid #fff0c4;display:grid;place-items:center;font-weight:900}
+.player-name{font-size:11px;font-weight:900;color:#fff}.player-meta{font-size:7px;letter-spacing:.08em;color:#d4d7e3}
+.hidden-hand-area{position:relative;z-index:2;margin:2px 0 7px;min-height:67px;display:flex;align-items:center;justify-content:center}
+.hidden-hand-area>.asset-label{display:none}
+.opponent-hand{height:65px;min-height:65px;width:100%;display:flex;align-items:flex-end;justify-content:center;position:relative;overflow:visible;padding:0 4px 3px;perspective:700px;transform-style:preserve-3d}
+.opponent-card-back{
+  --fan:calc(var(--card-index) - (var(--card-total) - 1)/2);
+  position:relative;display:block;flex:0 0 39px;width:39px;height:58px;
+  margin-left:-10px;border:2px solid #fff1ca;border-radius:6px;
+  background:linear-gradient(145deg,#fff1a5 0 5%,#d8273b 5% 48%,#8f1029 48% 100%);
+  box-shadow:0 7px 10px rgba(0,0,0,.4),inset 0 0 0 1px rgba(255,255,255,.25);
+  transform:translateY(2px) rotateZ(calc(var(--fan)*5deg)) rotateX(15deg);
+  transform-origin:50% 100%;
+}
+.opponent-card-back:first-child{margin-left:0}
+.opponent-card-back:before{content:"";position:absolute;inset:4px;border:1px solid rgba(255,239,173,.9);border-radius:3px;background:repeating-linear-gradient(45deg,transparent 0 5px,rgba(255,238,165,.13) 5px 6px)}
+.opponent-card-back i{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%) rotate(-12deg);width:24px;height:31px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#ffe98a,#e6a92c);border:1px solid #fff1b1;color:#9e1028;font-size:12px;font-style:normal;font-weight:900;box-shadow:0 2px 4px #520d1a}
+.empty-hand{font-size:8px;letter-spacing:.16em;color:#aeb6c9;border:1px dashed #7e879b;border-radius:5px;padding:8px 14px}
+.player-assets{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.5fr);gap:8px;margin-top:3px}
+.asset-block{min-width:0}.asset-label{font-size:7px;font-weight:900;letter-spacing:.1em;color:#b9c1d1;margin-bottom:4px}.asset-label b{color:#ffe28d}
+.bank-cards,.property-sets{display:flex;align-items:flex-end;gap:3px;min-height:49px;max-height:76px;overflow-x:auto;overflow-y:hidden;padding:2px 1px 5px;scrollbar-width:thin}
+.public-money-card,.public-property-card{width:33px;min-width:33px;height:47px;filter:drop-shadow(0 3px 4px #0008);transform:perspective(300px) rotateX(4deg);}
+.public-money-card .deal-card,.public-property-card .deal-card{width:100%;height:100%;min-width:0;border-radius:4px}
+.public-property-set{display:flex;gap:2px;align-items:flex-end;padding:2px 3px;border-radius:5px;border:1px solid #ffffff2c;background:#ffffff0b}
+.bank-empty,.property-empty{font-size:8px;color:#8993a8;align-self:center;white-space:nowrap}
+
+/* Two players: rival is directly across the table, with a broad, readable fan. */
+#tableSurface[data-player-count="2"] .slot-top-center .player-board{transform:rotateX(-4deg) scale(1.02)}
+#tableSurface[data-player-count="2"] .slot-top-center .opponent-hand{height:75px}
+#tableSurface[data-player-count="2"] .slot-top-center .opponent-card-back{flex-basis:47px;width:47px;height:69px;margin-left:-7px;transform:translateY(2px) rotateZ(calc(var(--fan)*4deg)) rotateX(19deg)}
+#tableSurface[data-player-count="2"] .slot-top-center .hidden-hand-area{min-height:78px}
+
+/* Three players: the two opponents sit in the upper corners, turned inward. */
+#tableSurface[data-player-count="3"] .slot-top-left{transform:perspective(850px) rotateY(13deg) rotateZ(-2deg)}
+#tableSurface[data-player-count="3"] .slot-top-right{transform:perspective(850px) rotateY(-13deg) rotateZ(2deg)}
+#tableSurface[data-player-count="3"] .slot-top-left .opponent-card-back{transform:translateY(2px) rotateZ(calc(var(--fan)*5deg)) rotateY(12deg) rotateX(22deg)}
+#tableSurface[data-player-count="3"] .slot-top-right .opponent-card-back{transform:translateY(2px) rotateZ(calc(var(--fan)*5deg)) rotateY(-12deg) rotateX(22deg)}
+
+/* Four players: one across the table and one on each flank. */
+#tableSurface[data-player-count="4"] .slot-top-center{width:31%;top:2%}
+#tableSurface[data-player-count="4"] .slot-left{left:1%;width:27%;transform:translateY(-50%) perspective(800px) rotateY(17deg) rotateZ(-4deg)}
+#tableSurface[data-player-count="4"] .slot-right{right:1%;width:27%;transform:translateY(-50%) perspective(800px) rotateY(-17deg) rotateZ(4deg)}
+#tableSurface[data-player-count="4"] .slot-left .opponent-card-back{transform:translateY(2px) rotateZ(calc(var(--fan)*5deg)) rotateY(20deg) rotateX(22deg)}
+#tableSurface[data-player-count="4"] .slot-right .opponent-card-back{transform:translateY(2px) rotateZ(calc(var(--fan)*5deg)) rotateY(-20deg) rotateX(22deg)}
+
+/* Five players: four seats wrap around the felt. */
+#tableSurface[data-player-count="5"] .slot-top-left{left:3%;width:28%;transform:perspective(900px) rotateY(12deg) rotateZ(-2deg)}
+#tableSurface[data-player-count="5"] .slot-top-right{right:3%;width:28%;transform:perspective(900px) rotateY(-12deg) rotateZ(2deg)}
+#tableSurface[data-player-count="5"] .slot-left{left:1%;width:26%;transform:translateY(-50%) perspective(800px) rotateY(19deg) rotateZ(-5deg)}
+#tableSurface[data-player-count="5"] .slot-right{right:1%;width:26%;transform:translateY(-50%) perspective(800px) rotateY(-19deg) rotateZ(5deg)}
+#tableSurface[data-player-count="5"] .slot-left .opponent-card-back{transform:translateY(2px) rotateZ(calc(var(--fan)*5deg)) rotateY(22deg) rotateX(24deg)}
+#tableSurface[data-player-count="5"] .slot-right .opponent-card-back{transform:translateY(2px) rotateZ(calc(var(--fan)*5deg)) rotateY(-22deg) rotateX(24deg)}
+
+/* The player's own public bank and properties remain visible above their hand. */
+.slot-you{z-index:6;width:min(34%,390px);bottom:2%;left:50%;transform:translateX(-50%)}
+.slot-you .player-board{padding:7px 10px}
+.slot-you .player-head{margin-bottom:2px;padding-bottom:3px}
+.slot-you .player-assets{grid-template-columns:.9fr 1.5fr}
+
+@media(max-width:850px){
+ .table-surface{overflow:hidden;min-height:480px}
+ .slot-top-center{top:2%;width:43%}
+ .slot-top-left,.slot-top-right{width:38%;top:4%}
+ .slot-left,.slot-right{width:32%;top:46%}
+ .player-board{padding:6px}.hidden-hand-area{min-height:52px}.opponent-hand{height:51px;min-height:51px}
+ .opponent-card-back{flex-basis:29px;width:29px;height:44px;margin-left:-8px}
+ .opponent-card-back i{width:18px;height:23px;font-size:9px}
+ .player-assets{grid-template-columns:1fr;gap:3px}.bank-cards,.property-sets{min-height:35px;max-height:42px}
+ .public-money-card,.public-property-card{width:24px;min-width:24px;height:34px}
+ .slot-you{width:45%;bottom:1%}
+}
+@media(max-width:560px){
+ .table-surface{min-height:470px;height:calc(100svh - 230px)}
+ .slot-top-center{top:2%;width:49%}
+ .slot-top-left,.slot-top-right{top:3%;width:42%}
+ .slot-left,.slot-right{top:45%;width:34%}
+ .player-board{padding:4px 5px;border-radius:8px}.player-head{gap:4px;padding-bottom:3px}
+ .player-avatar{width:21px;height:21px;flex-basis:21px;border-radius:6px;font-size:10px}
+ .player-name{font-size:8px}.player-meta{font-size:5px}
+ .hidden-hand-area{min-height:39px;margin:1px 0 4px}.opponent-hand{height:39px;min-height:39px;padding-bottom:1px}
+ .opponent-card-back{flex-basis:23px;width:23px;height:34px;margin-left:-7px;border-width:1px;border-radius:4px}
+ .opponent-card-back:before{inset:2px}.opponent-card-back i{width:14px;height:18px;font-size:7px}
+ .empty-hand{font-size:6px;padding:5px 8px}
+ .player-assets{grid-template-columns:1fr;gap:2px;margin-top:1px}.asset-label{font-size:5px;margin-bottom:2px}
+ .bank-cards,.property-sets{min-height:26px;max-height:29px;gap:2px;padding:1px 0 3px}
+ .public-money-card,.public-property-card{width:18px;min-width:18px;height:25px}
+ .public-property-set{gap:1px;padding:1px 2px}
+ .slot-you{width:52%;bottom:1%}.slot-you .player-assets{grid-template-columns:.85fr 1.3fr}
+ #tableSurface[data-player-count="2"] .slot-top-center .opponent-card-back{flex-basis:29px;width:29px;height:43px;margin-left:-5px}
+ #tableSurface[data-player-count="2"] .slot-top-center .hidden-hand-area{min-height:49px}
+}
+
+
+/* V6 — clean card-first table. Keep the existing lobby/socket flow; replace the game-page chrome. */
+:root{
+  --ink:#f7f5ef;--muted:#c7c4c0;--line:rgba(255,255,255,.16);
+  --glass:rgba(17,19,29,.72);--gold:#f2d18a;
+}
+*{box-sizing:border-box}
+html,body{min-height:100%;margin:0}
+body{
+  color:var(--ink);
+  background:linear-gradient(125deg,#101827,#1c2035 38%,#27213b 72%,#151c2d);
+  background-size:220% 220%;
+  animation:tableGradient 24s ease-in-out infinite alternate;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@keyframes tableGradient{0%{background-position:0% 40%}100%{background-position:100% 60%}}
+body:before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.28;
+  background:radial-gradient(ellipse at 50% 42%,rgba(106,111,170,.28),transparent 55%),
+             radial-gradient(ellipse at 12% 90%,rgba(80,113,145,.18),transparent 38%);
+}
+.app-shell{position:relative;z-index:1;width:100%;max-width:none;min-height:100vh;padding:0}
+.topbar{
+  position:absolute;z-index:20;top:12px;left:18px;right:18px;height:30px;
+  display:flex;align-items:center;justify-content:space-between;border:0;padding:0;
+  background:none;pointer-events:none;
+}
+.topbar>*{pointer-events:auto}
+.back-link{font-size:12px;color:#d9dce6;text-decoration:none;opacity:.7}
+.brand{display:none}
+.connection{font-size:10px;color:#dce1ec;background:rgba(8,12,22,.48);border:1px solid var(--line);border-radius:20px;padding:6px 10px}
+.connection i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#79d7a2;margin-right:6px}
+.lobby-screen,.waiting-screen{
+  width:min(940px,calc(100% - 32px));margin:0 auto;padding:76px 0 34px;
+  color:#f7f5ef;
+}
+.lobby-copy{max-width:560px;margin:0 auto 28px;text-align:center}
+.kicker,.panel-heading,.section-title,.seat{color:#c6cbd8;letter-spacing:.14em;font-size:10px;font-weight:750}
+.lobby-copy h1{font-size:clamp(34px,6vw,58px);line-height:1.02;letter-spacing:-.055em;margin:12px 0;color:#fff}
+.lobby-copy h1 em{font-style:normal;color:#e8c98c}
+.lobby-copy p{font-size:14px;line-height:1.6;color:#c5c9d4;max-width:440px;margin:14px auto}
+.lobby-panel{width:min(440px,100%);margin:0 auto;padding:22px;border:1px solid var(--line);border-radius:18px;background:rgba(10,14,25,.55);box-shadow:0 18px 55px #070a1280;backdrop-filter:blur(16px)}
+.panel-heading{display:flex;justify-content:space-between;margin-bottom:14px}
+.create-button,.join-row button,.room-row button,.start-button,.room-code-box button{
+  border:0;border-radius:10px;background:#e8c98c;color:#20202a;font-weight:800;padding:12px 16px;cursor:pointer
+}
+.create-button{width:100%;font-size:14px}
+.join-row{display:flex;gap:8px;margin-top:10px}
+.join-row input{min-width:0;flex:1;background:#0d1220;border:1px solid var(--line);border-radius:10px;padding:12px;color:#fff;outline:none}
+.feedback,.fine-print{font-size:11px;color:#aeb5c5}
+.open-rooms{width:min(440px,100%);margin:22px auto 0}
+.section-title{display:flex;justify-content:space-between;margin-bottom:9px}
+.rooms-list{display:grid;gap:8px}
+.room-row,.waiting-player{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(10,14,25,.5)}
+.room-row strong,.waiting-player strong{display:block;color:#fff;font-size:13px}
+.room-row small,.waiting-player small{display:block;color:#aeb5c5;font-size:10px;margin-top:3px}
+.room-row button{padding:8px 12px;font-size:11px}
+.empty-state{color:#aeb5c5;font-size:12px;padding:16px;text-align:center}
+.fine-print{text-align:center;margin:20px auto}
+.waiting-heading{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:20px}
+.waiting-heading h1{font-size:30px;letter-spacing:-.04em;margin:8px 0}
+.room-code-box{display:grid;gap:4px;padding:12px 16px;background:rgba(10,14,25,.55);border:1px solid var(--line);border-radius:12px}
+.room-code-box small{font-size:9px;color:#aeb5c5}.room-code-box strong{font-size:20px;letter-spacing:.16em}
+.waiting-table{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.waiting-player{display:block}.waiting-player .seat{display:block;margin-bottom:10px}
+.waiting-footer{display:flex;justify-content:space-between;align-items:center;margin-top:18px;color:#b8bfce;font-size:12px}
+.start-button:disabled{opacity:.4;cursor:not-allowed}
+
+/* Game view: almost all screen space belongs to the actual cards. */
+.game-screen{height:100svh;min-height:560px;padding:0;display:flex;flex-direction:column;gap:0;overflow:hidden}
+.game-heading{display:none}
+.table-surface{
+  position:relative;flex:1;min-height:0;width:100%;max-width:none;margin:0;
+  overflow:hidden;border:0;border-radius:0;
+  background:
+    radial-gradient(ellipse at 50% 48%,rgba(83,95,137,.23),transparent 62%),
+    linear-gradient(140deg,rgba(13,19,34,.22),rgba(9,13,25,.48));
+  box-shadow:none;
+}
+.table-surface:before{
+  content:"";position:absolute;inset:12px;border:1px solid rgba(255,255,255,.07);
+  border-radius:24px;pointer-events:none;
+}
+.table-surface:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 30%,rgba(4,7,15,.22) 100%)}
+.table-grain,.center-hint{display:none}
+.table-player-slot{position:absolute;z-index:3;min-width:0}
+.slot-top-center{top:3.5%;left:50%;width:min(920px,82%);transform:translateX(-50%)}
+.slot-top-left{top:4%;left:2.5%;width:43%}
+.slot-top-right{top:4%;right:2.5%;width:43%}
+.slot-left{top:38%;left:1.5%;width:32%;transform:translateY(-50%)}
+.slot-right{top:38%;right:1.5%;width:32%;transform:translateY(-50%)}
+.slot-you{bottom:2.5%;left:50%;width:min(920px,82%);transform:translateX(-50%)}
+.player-board{
+  position:relative;display:grid;grid-template-columns:minmax(105px,.8fr) minmax(150px,1fr) minmax(220px,2fr);
+  grid-template-areas:"bank hand properties";
+  align-items:center;gap:14px;min-height:130px;padding:18px 18px 12px;
+  border:1px solid rgba(255,255,255,.12);border-radius:16px;
+  background:linear-gradient(115deg,rgba(11,15,27,.7),rgba(25,29,44,.48));
+  box-shadow:0 12px 30px rgba(0,0,0,.18);backdrop-filter:blur(12px);
+}
+.player-board.is-current{border-color:rgba(235,204,143,.65);box-shadow:0 0 0 1px rgba(235,204,143,.12),0 12px 30px rgba(0,0,0,.22)}
+.player-head{position:absolute;top:-10px;left:14px;z-index:5;display:flex;align-items:center;gap:6px;padding:3px 9px;border-radius:20px;background:#242a3b;border:1px solid rgba(255,255,255,.13)}
+.player-avatar{width:19px;height:19px;border-radius:50%;display:grid;place-items:center;background:#e6c88e;color:#252432;font-size:10px;font-weight:900}
+.player-name{font-size:10px;font-weight:750;color:#f5f2ea}
+.player-meta{display:none}
+.hidden-hand-area{grid-area:hand;min-width:0;margin:0;padding:0;overflow:visible}
+.hidden-hand-area>.asset-label{display:none}
+.opponent-hand{
+  min-height:110px;display:flex;align-items:center;justify-content:center;overflow:visible;
+  padding:10px 8px 4px;perspective:700px;transform-style:preserve-3d;
+}
+.opponent-card-back{
+  position:relative;flex:0 0 auto;width:62px;height:91px;margin-left:-23px;
+  border:2px solid #f6f0df;border-radius:7px;
+  background:linear-gradient(145deg,#e9e3d2,#c7c0ad 42%,#eee9d9);
+  box-shadow:0 7px 12px rgba(0,0,0,.34),inset 0 0 0 3px #34394a,inset 0 0 0 5px #f4eddb;
+  transform-origin:50% 90%;
+  transform:rotateY(-13deg) rotateZ(calc((var(--card-index) - (var(--card-total) - 1)/2)*5deg)) translateY(calc(abs(var(--card-index) - (var(--card-total) - 1)/2)*2px));
+}
+.opponent-card-back:first-child{margin-left:0}
+.opponent-card-back:before{content:"";position:absolute;inset:8px;border:1px solid #5b2630;border-radius:3px;background:repeating-linear-gradient(45deg,#a82230 0 4px,#c93a43 4px 7px);box-shadow:inset 0 0 0 2px #e9d8bd}
+.opponent-card-back i{position:absolute;inset:23px 10px;display:grid;place-items:center;border:1px solid #f0dfb8;border-radius:50%;background:#eee5d0;color:#9e2433;font-size:13px;font-style:normal}
+.empty-hand{font-size:11px;color:#aeb5c5}
+.player-assets{display:contents}
+.asset-block{min-width:0}
+.asset-block:first-child{grid-area:bank}
+.asset-block:last-child{grid-area:properties}
+.asset-label{font-size:9px;letter-spacing:.12em;font-weight:800;color:#c8ccda;margin:0 0 7px}
+.asset-label b{color:#f1d49a;font-weight:800}
+.bank-cards,.property-sets{display:flex;align-items:center;gap:5px;min-height:90px;max-height:125px;overflow-x:auto;overflow-y:hidden;padding:5px 2px 8px;scrollbar-width:thin}
+.public-money-card,.public-property-card{width:57px;min-width:57px;height:82px;filter:drop-shadow(0 5px 5px rgba(0,0,0,.3));transition:transform .18s}
+.public-money-card:hover,.public-property-card:hover{transform:translateY(-5px) rotate(-2deg)}
+.public-money-card .deal-card,.public-property-card .deal-card{width:100%;height:100%;border-radius:4px}
+.public-property-set{display:flex;align-items:center;gap:3px;padding:4px;margin-right:5px;border:1px solid rgba(255,255,255,.12);border-radius:8px;background:rgba(5,8,15,.22)}
+.bank-empty,.property-empty{font-size:10px;color:#aeb5c5;white-space:nowrap}
+.center-play{
+  position:absolute;z-index:2;left:50%;top:51%;transform:translate(-50%,-50%);
+  display:flex;flex-direction:column;align-items:center;gap:10px;width:220px;pointer-events:none
+}
+.center-status{max-width:220px;text-align:center;padding:6px 10px;border:1px solid rgba(255,255,255,.13);border-radius:30px;background:rgba(12,16,27,.64);color:#cbd0dc;font-size:9px;backdrop-filter:blur(8px)}
+.live-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#83d7a6;margin-right:6px}
+.center-piles{display:flex;gap:18px;align-items:center}
+.pile{min-width:65px;display:flex;flex-direction:column;align-items:center;gap:5px;color:#d8dce6;pointer-events:auto}
+.pile-label{font-size:8px;letter-spacing:.08em;color:#aeb5c5}
+.pile small{font-size:9px;color:#8f98ab}
+.card-back,.discard-empty,.discard-top{width:58px;height:84px;border-radius:6px;box-shadow:0 7px 14px rgba(0,0,0,.34)}
+.card-back{border:2px solid #eee5d4;background:repeating-linear-gradient(45deg,#a91f32 0 5px,#d23c48 5px 10px);display:flex;flex-direction:column;align-items:center;justify-content:center;outline:1px solid #f0dfba;outline-offset:-6px}
+.card-back b{font-size:6px;color:#f8e9d1}.card-back strong{font-size:12px;color:#fff1d2}.card-back i{font-style:normal;color:#f4d99e}
+.discard-empty{display:grid;place-items:center;text-align:center;background:rgba(255,255,255,.06);border:1px dashed rgba(255,255,255,.3);font-size:8px;color:#aeb5c5}
+.discard-top{overflow:hidden}.discard-top .deal-card{width:100%;height:100%;padding:0}
+.hand-dock{
+  position:relative;z-index:8;flex:0 0 auto;width:100%;margin:0;padding:5px 18px 10px;
+  border:0;border-top:1px solid rgba(255,255,255,.09);border-radius:0;
+  background:linear-gradient(180deg,rgba(10,14,24,.35),rgba(8,11,20,.86));
+  box-shadow:0 -10px 35px rgba(0,0,0,.12);backdrop-filter:blur(14px)
+}
+.hand-dock-heading{display:flex;align-items:center;justify-content:space-between;max-width:900px;margin:0 auto}
+.hand-dock-heading .kicker{font-size:8px;color:#aeb5c5}
+.hand-dock-heading strong{font-size:9px;color:#e7d2a9}
+.hand-help{font-size:9px;color:#8992a5}
+.hand-cards{display:flex;justify-content:center;align-items:flex-end;min-height:145px;max-width:1000px;margin:0 auto;padding:12px 18px 8px;gap:0;overflow-x:auto;overflow-y:visible}
+.hand-card{flex:0 0 auto;width:clamp(76px,7vw,100px);min-width:clamp(76px,7vw,100px);margin-left:-13px;filter:drop-shadow(0 7px 7px rgba(0,0,0,.36));transition:transform .18s}
+.hand-card:first-child{margin-left:0}
+.hand-card:hover,.hand-card.selected{z-index:10;transform:translateY(-13px) rotate(0deg)}
+.hand-card .deal-card{width:100%;border:1px solid rgba(255,255,255,.8);border-radius:6px}
+.hand-actions{display:flex;align-items:center;justify-content:center;gap:12px;max-width:900px;margin:0 auto;padding-top:2px;border:0}
+.selected-info{font-size:10px;color:#aeb5c5}
+.play-button{border:1px solid #f2dcae;border-radius:20px;background:#e8c98c;color:#252432;padding:8px 20px;font-size:11px;font-weight:850}
+.play-button:disabled{opacity:.3}
+.toast{z-index:50}
+
+/* Seat count controls only placement; cards remain the visual focus. */
+#tableSurface[data-player-count="2"] .slot-top-center{width:min(980px,84%)}
+#tableSurface[data-player-count="3"] .slot-top-left,
+#tableSurface[data-player-count="3"] .slot-top-right{width:43%;top:5%}
+#tableSurface[data-player-count="4"] .slot-top-center{width:55%;top:2%}
+#tableSurface[data-player-count="4"] .slot-left{top:39%;width:29%}
+#tableSurface[data-player-count="4"] .slot-right{top:39%;width:29%}
+#tableSurface[data-player-count="5"] .slot-top-left,
+#tableSurface[data-player-count="5"] .slot-top-right{width:39%;top:3%}
+#tableSurface[data-player-count="5"] .slot-left,
+#tableSurface[data-player-count="5"] .slot-right{top:43%;width:28%}
+#tableSurface[data-player-count="5"] .slot-left .player-board,
+#tableSurface[data-player-count="5"] .slot-right .player-board{grid-template-columns:1fr;grid-template-areas:"hand" "bank" "properties";padding:14px 10px 10px;gap:5px}
+#tableSurface[data-player-count="5"] .slot-left .player-head,
+#tableSurface[data-player-count="5"] .slot-right .player-head{top:-9px}
+#tableSurface[data-player-count="5"] .slot-left .opponent-hand,
+#tableSurface[data-player-count="5"] .slot-right .opponent-hand{min-height:74px}
+#tableSurface[data-player-count="5"] .slot-left .opponent-card-back,
+#tableSurface[data-player-count="5"] .slot-right .opponent-card-back{width:43px;height:64px;margin-left:-18px}
+#tableSurface[data-player-count="5"] .slot-left .public-money-card,
+#tableSurface[data-player-count="5"] .slot-right .public-money-card,
+#tableSurface[data-player-count="5"] .slot-left .public-property-card,
+#tableSurface[data-player-count="5"] .slot-right .public-property-card{width:40px;min-width:40px;height:58px}
+
+@media(max-width:900px){
+ .player-board{grid-template-columns:minmax(75px,.7fr) minmax(110px,1fr) minmax(150px,1.7fr);gap:8px;padding:16px 10px 8px;min-height:112px}
+ .opponent-hand{min-height:88px}.opponent-card-back{width:49px;height:72px;margin-left:-20px}
+ .public-money-card,.public-property-card{width:46px;min-width:46px;height:67px}
+ .bank-cards,.property-sets{min-height:74px;max-height:90px}
+ .hand-cards{min-height:126px}
+}
+@media(max-width:620px){
+ .game-screen{min-height:520px}
+ .table-surface:before{inset:5px;border-radius:14px}
+ .slot-top-center{top:2%;width:96%}
+ .slot-top-left{top:2%;left:1%;width:48%}.slot-top-right{top:2%;right:1%;width:48%}
+ .slot-left{top:43%;left:1%;width:37%}.slot-right{top:43%;right:1%;width:37%}
+ .slot-you{bottom:1%;width:96%}
+ .player-board{grid-template-columns:1fr 1.15fr 1.8fr;gap:5px;min-height:88px;padding:14px 5px 5px;border-radius:10px}
+ .player-head{left:7px;top:-9px;padding:2px 6px}.player-avatar{width:15px;height:15px;font-size:8px}.player-name{font-size:8px}
+ .asset-label{font-size:7px;margin-bottom:3px;letter-spacing:.06em}
+ .bank-cards,.property-sets{min-height:59px;max-height:65px;gap:2px;padding:2px 0}
+ .public-money-card,.public-property-card{width:34px;min-width:34px;height:49px}
+ .public-property-set{gap:1px;padding:2px;margin-right:2px}
+ .opponent-hand{min-height:65px;padding:4px 2px}
+ .opponent-card-back{width:37px;height:54px;margin-left:-16px;border-width:1px}
+ .opponent-card-back:before{inset:5px}.opponent-card-back i{inset:15px 7px;font-size:9px}
+ .center-play{top:51%;width:130px;gap:5px}.center-status{font-size:7px;padding:4px 7px}
+ .center-piles{gap:8px}.card-back,.discard-empty,.discard-top{width:40px;height:58px}.pile-label{font-size:6px}.pile small{font-size:7px}
+ .hand-dock{padding:3px 4px 7px}.hand-dock-heading{padding:0 7px}.hand-dock-heading .kicker,.hand-dock-heading strong{font-size:7px}
+ .hand-cards{min-height:104px;padding:8px 10px 5px;justify-content:flex-start}
+ .hand-card{width:65px;min-width:65px;margin-left:-14px}
+ .hand-actions{gap:7px}.selected-info{font-size:8px}.play-button{padding:6px 13px;font-size:9px}
+ #tableSurface[data-player-count="2"] .slot-top-center{width:96%}
+ #tableSurface[data-player-count="4"] .slot-top-center{width:58%}
+ #tableSurface[data-player-count="4"] .slot-left,#tableSurface[data-player-count="4"] .slot-right{width:37%;top:39%}
+ #tableSurface[data-player-count="5"] .slot-top-left,#tableSurface[data-player-count="5"] .slot-top-right{width:48%}
+ #tableSurface[data-player-count="5"] .slot-left,#tableSurface[data-player-count="5"] .slot-right{width:36%;top:44%}
+ #tableSurface[data-player-count="5"] .slot-left .player-board,#tableSurface[data-player-count="5"] .slot-right .player-board{grid-template-columns:1fr;grid-template-areas:"hand" "bank" "properties";gap:3px;padding:12px 4px 4px}
+ #tableSurface[data-player-count="5"] .slot-left .opponent-hand,#tableSurface[data-player-count="5"] .slot-right .opponent-hand{min-height:47px}
+ #tableSurface[data-player-count="5"] .slot-left .opponent-card-back,#tableSurface[data-player-count="5"] .slot-right .opponent-card-back{width:29px;height:43px;margin-left:-13px}
+ #tableSurface[data-player-count="5"] .slot-left .public-money-card,#tableSurface[data-player-count="5"] .slot-right .public-money-card,#tableSurface[data-player-count="5"] .slot-left .public-property-card,#tableSurface[data-player-count="5"] .slot-right .public-property-card{width:27px;min-width:27px;height:39px}
+}
+
+
+/* V7 polish: readable typography, larger complete cards, real player identities */
+:root{--ink:#f4f2ec;--muted:#aeb6c5;--line:rgba(255,255,255,.14);font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;font-optical-sizing:auto}
+.kicker,.panel-heading,.section-title,.turn-stamp,.asset-label,.pile-label,.connection{
+  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  letter-spacing:.09em;font-weight:750;text-shadow:none;-webkit-font-smoothing:antialiased
+}
+.back-link,.player-name,.player-meta,.asset-label,.bank-empty,.property-empty,.center-status,.pile-label,.pile small,.hand-help,.selected-info{
+  text-shadow:none;filter:none;opacity:1
+}
+.player-board{
+  grid-template-columns:minmax(120px,.85fr) minmax(210px,1.2fr) minmax(290px,2fr);
+  min-height:160px;padding:24px 20px 14px;gap:18px;border-radius:18px;
+  background:linear-gradient(115deg,rgba(17,22,36,.9),rgba(27,32,49,.82));
+  border-color:rgba(255,255,255,.17);box-shadow:0 16px 42px rgba(0,0,0,.26)
+}
+.player-head{
+  top:-15px;left:18px;gap:9px;padding:5px 12px 5px 6px;
+  border-radius:24px;background:#20283a;border:1px solid rgba(255,255,255,.18);
+  box-shadow:0 5px 16px rgba(0,0,0,.25);max-width:calc(100% - 36px)
+}
+.player-avatar{
+  flex:0 0 34px;width:34px;height:34px;border-radius:50%;overflow:hidden;
+  border:2px solid #e8d2a3;background:#d8c49c;color:#262b38;
+  display:grid;place-items:center;font-size:13px;font-weight:850
+}
+.player-avatar img{display:block;width:100%;height:100%;object-fit:cover}
+.player-name-wrap{min-width:0;display:flex;flex-direction:column;gap:2px}
+.player-name{
+  display:block;max-width:100%;font-size:12px;line-height:1.2;font-weight:800;
+  color:#fff;white-space:normal;overflow-wrap:anywhere
+}
+.player-meta{display:block;font-size:8px;line-height:1.2;color:#b8c0d0;letter-spacing:.06em}
+.you-tag{display:inline-block;margin-left:4px;padding:2px 5px;border-radius:10px;background:#e6c98f;color:#242737;font-size:7px;letter-spacing:.06em;vertical-align:1px}
+.asset-label{font-size:9px;line-height:1.25;color:#c9d0dc;margin-bottom:8px}
+.asset-label b{color:#f1d39b}
+.hidden-hand-area{padding-top:2px}
+.opponent-hand{min-height:120px;padding:10px 6px 6px;gap:0;perspective:850px}
+.opponent-card-back{
+  width:72px;height:105px;margin-left:-19px;border-radius:8px;
+  box-shadow:0 9px 18px rgba(0,0,0,.42),inset 0 0 0 3px #34394a,inset 0 0 0 5px #f4eddb;
+}
+.opponent-card-back:before{inset:9px}
+.opponent-card-back i{inset:26px 12px;font-size:15px}
+.bank-cards,.property-sets{min-height:112px;max-height:140px;gap:7px;padding:5px 3px 10px}
+.public-money-card,.public-property-card{
+  width:72px;min-width:72px;height:104px;filter:drop-shadow(0 7px 8px rgba(0,0,0,.35))
+}
+.public-property-set{gap:4px;padding:5px;margin-right:5px;border-radius:9px}
+.bank-empty,.property-empty{font-size:11px;line-height:1.35;color:#aeb8c9;white-space:normal}
+.deal-card{
+  border-radius:7px;padding:3px;box-shadow:0 9px 20px rgba(0,0,0,.32);
+  overflow:hidden
+}
+.deal-card .card-inner{border-radius:4px;min-width:0;min-height:0}
+.deal-card .card-art{flex:1 1 auto;min-height:0;overflow:hidden}
+.deal-card .card-meta{
+  display:flex!important;flex:0 0 auto;height:auto;min-height:37px;max-height:45px;
+  padding:4px 5px;gap:2px;overflow:hidden;background:#eeeee3;
+  color:#242b24;border-top:1px solid #b8bcae
+}
+.deal-card .card-meta strong{
+  display:block;font-family:Inter,ui-sans-serif,system-ui,sans-serif;
+  font-size:clamp(7px,.58vw,9px);font-weight:850;line-height:1.12;
+  white-space:normal;overflow-wrap:anywhere;word-break:normal
+}
+.deal-card .card-meta span,.deal-card .card-meta small{
+  display:block;font-family:Inter,ui-sans-serif,system-ui,sans-serif;
+  font-size:clamp(5px,.42vw,6.5px);font-weight:650;line-height:1.12;
+  letter-spacing:.015em;white-space:normal;overflow-wrap:anywhere
+}
+.discard-top .card-meta{display:none!important}
+.hand-cards{min-height:180px;padding:15px 20px 10px;gap:0}
+.hand-card{width:clamp(94px,7.3vw,122px);min-width:clamp(94px,7.3vw,122px);margin-left:-11px}
+.hand-card .deal-card{padding:4px;border-radius:8px}
+.hand-card .deal-card .card-meta{min-height:43px;max-height:50px;padding:5px 6px}
+.hand-card .deal-card .card-meta strong{font-size:clamp(8px,.7vw,10px)}
+.hand-card .deal-card .card-meta span,.hand-card .deal-card .card-meta small{font-size:clamp(5.5px,.47vw,7px)}
+.hand-dock{padding-top:8px}
+.hand-dock-heading .kicker{font-size:9px;letter-spacing:.12em}
+.hand-help{font-size:10px;color:#aeb6c5}
+.selected-info{font-size:11px;color:#c6cbd6}
+.play-button{font-size:12px;padding:10px 24px;letter-spacing:.02em}
+.center-status{font-size:10px;padding:8px 13px}
+.pile-label{font-size:9px}.pile small{font-size:10px}
+.card-back,.discard-empty,.discard-top{width:68px;height:98px;border-radius:8px}
+@media(max-width:900px){
+ .player-board{grid-template-columns:minmax(90px,.8fr) minmax(155px,1.1fr) minmax(205px,1.7fr);min-height:138px;padding:22px 10px 10px;gap:9px}
+ .opponent-hand{min-height:100px}.opponent-card-back{width:59px;height:86px;margin-left:-19px}
+ .bank-cards,.property-sets{min-height:92px;max-height:105px;gap:4px}
+ .public-money-card,.public-property-card{width:58px;min-width:58px;height:84px}
+ .hand-cards{min-height:160px}
+ .hand-card{width:clamp(84px,9vw,108px);min-width:clamp(84px,9vw,108px)}
+}
+@media(max-width:620px){
+ .player-board{grid-template-columns:minmax(60px,.7fr) minmax(90px,1fr) minmax(110px,1.3fr);gap:4px;min-height:104px;padding:18px 5px 5px}
+ .player-head{top:-12px;left:6px;padding:3px 8px 3px 4px;gap:5px}
+ .player-avatar{flex-basis:25px;width:25px;height:25px;font-size:10px}
+ .player-name{font-size:9px}.player-meta{font-size:6px}
+ .asset-label{font-size:6.5px;margin-bottom:4px}
+ .opponent-hand{min-height:72px;padding:3px 1px}
+ .opponent-card-back{width:42px;height:61px;margin-left:-14px}
+ .opponent-card-back:before{inset:5px}.opponent-card-back i{inset:15px 7px;font-size:9px}
+ .bank-cards,.property-sets{min-height:64px;max-height:72px;gap:2px;padding:2px 0}
+ .public-money-card,.public-property-card{width:39px;min-width:39px;height:56px}
+ .deal-card{padding:2px}
+ .deal-card .card-meta{min-height:26px;max-height:31px;padding:2px 3px;gap:1px}
+ .deal-card .card-meta strong{font-size:6px}.deal-card .card-meta span,.deal-card .card-meta small{font-size:4.5px}
+ .hand-cards{min-height:126px;padding:8px 10px 5px}
+ .hand-card{width:74px;min-width:74px;margin-left:-13px}
+ .hand-card .deal-card .card-meta{min-height:32px;max-height:37px}
+ .hand-card .deal-card .card-meta strong{font-size:7px}
+ .hand-card .deal-card .card-meta span,.hand-card .deal-card .card-meta small{font-size:5px}
+}
+
+.player-avatar{position:relative}
+.player-avatar>span{position:absolute;inset:0;display:grid;place-items:center}
+.player-avatar>img{position:absolute;inset:0;z-index:1}
+.player-avatar>img[hidden]{display:none}
+
+
+/* City deed title legibility */
+.property-head strong{
+  display:block;
+  min-width:0;
+  max-width:100%;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  word-break:normal;
+  text-align:center;
+  line-height:1.05;
+  font-size:clamp(5px,.72vw,7px);
+  letter-spacing:-.015em;
+}
+.hand-card .property-head strong{
+  font-size:clamp(4.5px,.62vw,6px);
+  line-height:1.02;
+  padding:0 1px;
+}
+
+
+/* V10 — turn controls + proportional card scaling.
+   Scale the whole card canvas; do not enlarge typography independently. */
+.turn-actions-indicator{
+  padding:7px 13px;border:1px solid rgba(255,255,255,.2);border-radius:999px;
+  background:rgba(9,13,23,.82);color:#e8d5ad;font:800 10px/1.1 Inter,system-ui,sans-serif;
+  letter-spacing:.12em;box-shadow:0 6px 18px rgba(0,0,0,.2);backdrop-filter:blur(10px)
+}
+.turn-actions-indicator.is-mine{border-color:rgba(231,202,145,.65);color:#ffe3a9}
+.hand-actions{flex-wrap:wrap}
+.pass-button,.discard-button{
+  border:1px solid rgba(255,255,255,.22);border-radius:20px;padding:8px 16px;
+  background:rgba(255,255,255,.08);color:#e8eaf0;font-size:11px;font-weight:750;cursor:pointer
+}
+.discard-button{background:rgba(190,75,82,.18);border-color:rgba(231,111,118,.45);color:#ffc7c8}
+.pass-button:disabled,.discard-button:disabled{opacity:.35;cursor:not-allowed}
+.hand-card{width:clamp(92px,8.5vw,124px);min-width:clamp(92px,8.5vw,124px);aspect-ratio:2.5/3.5}
+.public-money-card,.public-property-card{width:68px;min-width:68px;height:auto;aspect-ratio:2.5/3.5}
+.opponent-card-back{width:68px;height:auto;aspect-ratio:2.5/3.5}
+.discard-top,.card-back,.discard-empty{width:66px;height:auto;aspect-ratio:2.5/3.5}
+.hand-card .deal-card,.public-money-card .deal-card,.public-property-card .deal-card,
+.discard-top .deal-card{width:100%;height:100%;aspect-ratio:2.5/3.5}
+@media(max-width:900px){
+ .hand-card{width:clamp(82px,10vw,112px);min-width:clamp(82px,10vw,112px)}
+ .public-money-card,.public-property-card{width:58px;min-width:58px}
+ .opponent-card-back{width:58px}
+}
+@media(max-width:620px){
+ .turn-actions-indicator{font-size:8px;padding:6px 10px}
+ .hand-card{width:76px;min-width:76px}
+ .public-money-card,.public-property-card{width:43px;min-width:43px}
+ .opponent-card-back{width:43px}
+ .discard-top,.card-back,.discard-empty{width:44px}
+ .pass-button,.discard-button{font-size:9px;padding:6px 10px}
+}
+
+
+/* V11 — enlarge the complete card template proportionally.
+   The inner article is scaled as one unit, so artwork, typography and rent
+   tables retain their original relative sizes instead of being stretched. */
+.hand-cards{min-height:208px;padding:17px 22px 12px;gap:0;align-items:flex-end}
+.hand-card{
+  position:relative;flex:0 0 auto;
+  width:clamp(118px,9.3vw,148px);
+  min-width:clamp(118px,9.3vw,148px);
+  aspect-ratio:2.5/3.5;
+  margin-left:-9px;overflow:visible;
+}
+.hand-card:first-child{margin-left:0}
+.hand-card>.deal-card{
+  position:absolute;left:5%;top:5%;width:90%;height:90%;
+  transform:scale(1.112);transform-origin:center;
+  aspect-ratio:2.5/3.5;overflow:hidden;
+}
+.hand-card:hover,.hand-card.selected{transform:translateY(-13px) rotate(0deg)}
+.public-money-card,.public-property-card{
+  position:relative;flex:0 0 auto;
+  width:78px;min-width:78px;height:auto;aspect-ratio:2.5/3.5;
+  overflow:visible;filter:drop-shadow(0 7px 8px rgba(0,0,0,.35))
+}
+.public-money-card>.deal-card,.public-property-card>.deal-card{
+  position:absolute;left:5%;top:5%;width:90%;height:90%;
+  transform:scale(1.112);transform-origin:center;
+  aspect-ratio:2.5/3.5;overflow:hidden
+}
+.discard-top{
+  position:relative;width:76px;height:auto;aspect-ratio:2.5/3.5;overflow:visible
+}
+.discard-top>.deal-card{
+  position:absolute;left:5%;top:5%;width:90%;height:90%;
+  transform:scale(1.112);transform-origin:center;
+  aspect-ratio:2.5/3.5;overflow:hidden
+}
+.hand-card .deal-card .card-meta{min-height:initial;height:42px;max-height:none}
+.hand-card .deal-card .card-meta strong,
+.hand-card .deal-card .card-meta span,
+.hand-card .deal-card .card-meta small{font-size:inherit}
+@media(max-width:900px){
+ .hand-cards{min-height:185px}
+ .hand-card{width:clamp(104px,12vw,128px);min-width:clamp(104px,12vw,128px)}
+ .public-money-card,.public-property-card{width:66px;min-width:66px}
+ .discard-top{width:64px}
+}
+@media(max-width:620px){
+ .hand-cards{min-height:142px;padding:9px 10px 6px}
+ .hand-card{width:88px;min-width:88px;margin-left:-13px}
+ .public-money-card,.public-property-card{width:48px;min-width:48px}
+ .discard-top{width:48px}
+}
+
+/* V13 — use the complete personal board width for bank + properties. */
+.slot-you .player-board{
+  width:100%;
+  grid-template-columns:minmax(0,1fr) minmax(0,2fr);
+  grid-template-areas:"bank properties";
+  align-items:stretch;
+  gap:18px;
+}
+.slot-you .player-board .asset-block{
+  display:flex;
+  flex-direction:column;
+  width:100%;
+  min-width:0;
+  align-self:stretch;
+}
+.slot-you .player-board .asset-label{flex:0 0 auto}
+.slot-you .player-board .bank-cards,
+.slot-you .player-board .property-sets{
+  width:100%;
+  min-width:0;
+  min-height:112px;
+  max-height:142px;
+  flex:1 1 auto;
+}
+
+/* Bank notes form a compact overlapping stack and remain horizontally scrollable. */
+.slot-you .bank-cards{
+  flex-wrap:nowrap;
+  align-items:center;
+  gap:0;
+  overflow-x:auto;
+  overflow-y:hidden;
+  padding:12px 10px 14px 5px;
+  scrollbar-width:thin;
+  overscroll-behavior-x:contain;
+}
+.slot-you .bank-cards .public-money-card{
+  flex:0 0 78px;
+  margin-left:-30px;
+  position:relative;
+  z-index:1;
+  cursor:zoom-in;
+  transition:transform .18s ease,filter .18s ease;
+}
+.slot-you .bank-cards .public-money-card:first-child{margin-left:0}
+.slot-you .bank-cards .public-money-card:hover,
+.slot-you .bank-cards .public-money-card:focus-visible{
+  z-index:30;
+  transform:translateY(-9px) scale(1.035);
+  filter:drop-shadow(0 10px 12px rgba(0,0,0,.5));
+  outline:none;
+}
+
+/* Hover/focus preview: full-size card artwork plus live ownership/deck context. */
+.public-money-card,.public-property-card{position:relative;cursor:zoom-in}
+.card-hover-preview{
+  position:absolute;
+  left:50%;
+  bottom:calc(100% + 13px);
+  z-index:100;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  width:280px;
+  padding:10px;
+  border:1px solid rgba(239,216,169,.62);
+  border-radius:13px;
+  background:linear-gradient(145deg,rgba(29,35,51,.98),rgba(10,15,27,.99));
+  box-shadow:0 18px 45px rgba(0,0,0,.55),inset 0 1px rgba(255,255,255,.1);
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+  transform:translate(-50%,8px) scale(.96);
+  transform-origin:50% 100%;
+  transition:opacity .16s ease,transform .16s ease,visibility .16s;
+}
+.public-money-card:hover .card-hover-preview,
+.public-money-card:focus-visible .card-hover-preview,
+.public-property-card:hover .card-hover-preview,
+.public-property-card:focus-visible .card-hover-preview{
+  opacity:1;
+  visibility:visible;
+  transform:translate(-50%,0) scale(1);
+}
+.preview-art{flex:0 0 112px;width:112px;filter:drop-shadow(0 5px 8px rgba(0,0,0,.35))}
+.preview-art>.deal-card{width:100%;height:auto;aspect-ratio:2.5/3.5;padding:4px;overflow:hidden}
+.preview-copy{min-width:0;display:flex;flex-direction:column;gap:7px;color:#e9edf5;font:500 11px/1.35 Inter,system-ui,sans-serif}
+.preview-copy>strong{font-size:13px;line-height:1.2;color:#f5dca9;overflow-wrap:anywhere}
+.preview-copy>span{color:#cbd2e0}
+.preview-copy>span b{color:#fff;font-weight:800}
+.preview-copy>small{font-size:9px;color:#9da8bc;line-height:1.35}
+.slot-you .card-hover-preview{bottom:calc(100% + 13px)}
+.table-player-slot:not(.slot-you) .card-hover-preview{top:calc(100% + 13px);bottom:auto;transform:translate(-50%,-8px) scale(.96);transform-origin:50% 0}
+.table-player-slot:not(.slot-you) .public-money-card:hover .card-hover-preview,
+.table-player-slot:not(.slot-you) .public-money-card:focus-visible .card-hover-preview,
+.table-player-slot:not(.slot-you) .public-property-card:hover .card-hover-preview,
+.table-player-slot:not(.slot-you) .public-property-card:focus-visible .card-hover-preview{transform:translate(-50%,0) scale(1)}
+
+@media(max-width:900px){
+  .slot-you .player-board{grid-template-columns:minmax(0,.9fr) minmax(0,1.5fr);gap:10px;padding:22px 10px 10px}
+  .slot-you .player-board .bank-cards,.slot-you .player-board .property-sets{min-height:88px;max-height:112px}
+  .slot-you .bank-cards .public-money-card{flex-basis:66px}
+  .card-hover-preview{width:240px;padding:8px;gap:9px}
+  .preview-art{flex-basis:92px;width:92px}
+}
+@media(max-width:620px){
+  .slot-you .player-board{grid-template-columns:minmax(0,.85fr) minmax(0,1.3fr);gap:7px;padding:18px 6px 7px}
+  .slot-you .player-board .bank-cards,.slot-you .player-board .property-sets{min-height:65px;max-height:82px}
+  .slot-you .bank-cards{padding:7px 5px 9px}
+  .slot-you .bank-cards .public-money-card{flex-basis:49px;margin-left:-22px}
+  .slot-you .bank-cards .public-money-card:first-child{margin-left:0}
+  .card-hover-preview{width:220px;gap:8px;padding:7px}
+  .preview-art{flex-basis:82px;width:82px}
+  .preview-copy{font-size:10px;gap:5px}
+  .preview-copy>strong{font-size:11px}
+}
+
+
+/* V15 — expanded personal asset board, delayed hand preview, accessibility scale and turn alert. */
+.slot-you{
+  width:min(1100px,96vw);
+  bottom:2%;
+}
+.slot-you .player-board{
+  width:min(calc(420px + var(--asset-count,0)*30px),50vw,1100px);
+  max-width:min(50vw,1100px);
+  min-width:min(420px,92vw);
+  min-height:156px;
+  margin:0 auto;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);
+  grid-template-areas:"bank properties";
+  align-items:stretch;
+  gap:14px;
+  padding:22px 14px 12px;
+  border-color:rgba(238,211,157,.28);
+  background:linear-gradient(125deg,rgba(18,25,39,.94),rgba(27,34,50,.9) 58%,rgba(22,31,43,.94));
+  box-shadow:0 16px 42px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.07);
+  transition:width .32s cubic-bezier(.2,.8,.2,1),box-shadow .25s,border-color .25s;
+}
+.slot-you .player-board.is-current{
+  border-color:rgba(241,210,151,.75);
+  box-shadow:0 0 0 1px rgba(241,210,151,.18),0 16px 42px rgba(0,0,0,.34);
+}
+.slot-you .player-assets{display:contents}
+.slot-you .player-board .asset-block{
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  width:100%;
+  min-height:0;
+  padding:9px 10px 8px;
+  border:1px solid rgba(255,255,255,.09);
+  border-radius:12px;
+  background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(7,12,22,.14));
+}
+.slot-you .player-board .asset-label{
+  flex:0 0 auto;
+  margin:0 0 7px;
+  padding:0 3px;
+  font-size:9px;
+  letter-spacing:.14em;
+}
+.slot-you .player-board .bank-cards,
+.slot-you .player-board .property-sets{
+  width:100%;
+  min-width:0;
+  min-height:105px;
+  max-height:142px;
+  flex:1 1 auto;
+  border-radius:8px;
+  background:rgba(5,9,17,.14);
+}
+.slot-you .bank-cards{
+  display:flex;
+  flex-wrap:nowrap;
+  align-items:center;
+  gap:0;
+  overflow-x:auto;
+  overflow-y:hidden;
+  padding:12px 12px 14px 5px;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(226,201,151,.42) transparent;
+  overscroll-behavior-x:contain;
+}
+.slot-you .bank-cards .public-money-card{
+  flex:0 0 78px;
+  margin-left:-29px;
+  position:relative;
+  z-index:1;
+  cursor:zoom-in;
+  transition:transform .22s ease,filter .22s ease;
+}
+.slot-you .bank-cards .public-money-card:first-child{margin-left:0}
+.slot-you .bank-cards .public-money-card:hover,
+.slot-you .bank-cards .public-money-card:focus-visible{
+  z-index:30;
+  transform:translateY(-8px) scale(1.045);
+  filter:drop-shadow(0 11px 13px rgba(0,0,0,.5));
+}
+.slot-you .property-sets{
+  display:flex;
+  flex-wrap:nowrap;
+  align-items:center;
+  gap:8px;
+  overflow-x:auto;
+  overflow-y:hidden;
+  padding:8px;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(226,201,151,.42) transparent;
+}
+.slot-you .public-property-set{flex:0 0 auto}
+.slot-you .public-property-card{flex:0 0 66px}
+
+/* The board expands with owned assets, but never exceeds half the viewport. */
+@media(max-width:900px){
+  .slot-you .player-board{
+    width:min(calc(340px + var(--asset-count,0)*22px),94vw);
+    max-width:94vw;
+    min-width:min(340px,94vw);
+    min-height:126px;
+    gap:8px;
+    padding:19px 8px 8px;
+  }
+  .slot-you .player-board .asset-block{padding:7px 6px}
+  .slot-you .player-board .bank-cards,.slot-you .player-board .property-sets{min-height:84px;max-height:105px}
+  .slot-you .bank-cards .public-money-card{flex-basis:63px}
+  .slot-you .public-property-card{flex-basis:53px}
+}
+@media(max-width:620px){
+  .slot-you{width:98vw}
+  .slot-you .player-board{
+    width:min(calc(270px + var(--asset-count,0)*12px),96vw);
+    max-width:96vw;
+    min-width:min(270px,96vw);
+    min-height:104px;
+    grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);
+    gap:5px;
+    padding:16px 5px 5px;
+  }
+  .slot-you .player-board .asset-block{padding:5px 4px;border-radius:8px}
+  .slot-you .player-board .asset-label{font-size:7px;margin-bottom:4px}
+  .slot-you .player-board .bank-cards,.slot-you .player-board .property-sets{min-height:64px;max-height:76px}
+  .slot-you .bank-cards .public-money-card{flex-basis:46px;margin-left:-20px}
+  .slot-you .bank-cards .public-money-card:first-child{margin-left:0}
+  .slot-you .public-property-card{flex-basis:40px}
+  .slot-you .public-property-set{gap:2px;padding:3px}
+}
+
+/* Hand preview appears after a deliberate hover delay; it is rendered outside the
+   scrolling hand dock so it can never be clipped by the card row. */
+.hand-card-preview{
+  position:fixed;
+  z-index:10000;
+  display:flex;
+  align-items:center;
+  gap:14px;
+  width:min(350px,calc(100vw - 24px));
+  padding:12px;
+  border:1px solid rgba(238,211,157,.72);
+  border-radius:15px;
+  background:linear-gradient(145deg,rgba(31,39,56,.99),rgba(10,15,27,.99));
+  box-shadow:0 22px 60px rgba(0,0,0,.58),inset 0 1px rgba(255,255,255,.1);
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+  transform:translateY(9px) scale(.97);
+  transform-origin:center bottom;
+  transition:opacity .22s ease,transform .22s cubic-bezier(.2,.8,.2,1),visibility .22s;
+}
+.hand-card-preview.is-visible{
+  opacity:1;
+  visibility:visible;
+  transform:translateY(0) scale(1);
+}
+.hand-card-preview.is-measuring{transition:none}
+.hand-preview-art{flex:0 0 132px;width:132px;filter:drop-shadow(0 7px 10px rgba(0,0,0,.38))}
+.hand-preview-art>.deal-card{width:100%;height:auto;aspect-ratio:2.5/3.5;padding:5px}
+.hand-preview-copy{min-width:0;display:flex;flex-direction:column;gap:7px;color:#e8edf5;font:500 12px/1.4 Inter,system-ui,sans-serif}
+.hand-preview-copy>small{font:700 9px/1.2 'DM Mono',monospace;letter-spacing:.1em;color:#d4bd8c}
+.hand-preview-copy>strong{font-size:16px;line-height:1.15;color:#fff0ce;overflow-wrap:anywhere}
+.hand-preview-copy>span{color:#cbd4e3}
+.hand-preview-copy>span b{color:#fff;font-weight:800}
+.hand-preview-copy p{margin:0;color:#aebbd0;font-size:10px;line-height:1.35}
+.hand-preview-copy .hand-preview-deck{margin-top:3px;color:#8996aa}
+
+/* Bottom-left display-size switch. */
+.ui-scale-toggle{
+  position:fixed;
+  z-index:120;
+  left:16px;
+  bottom:16px;
+  display:flex;
+  align-items:center;
+  gap:9px;
+  padding:8px 12px;
+  border:1px solid rgba(255,255,255,.16);
+  border-radius:999px;
+  background:rgba(13,18,30,.82);
+  color:#e9edf5;
+  box-shadow:0 8px 24px rgba(0,0,0,.24);
+  backdrop-filter:blur(14px);
+  transition:background .2s,border-color .2s,transform .2s;
+}
+.ui-scale-toggle:hover{background:rgba(37,44,61,.96);border-color:rgba(238,211,157,.55);transform:translateY(-2px)}
+.ui-scale-toggle>span{font:900 15px/1 Manrope,sans-serif;color:#f1d49a}
+.ui-scale-toggle>small{font:700 9px/1 'DM Mono',monospace;letter-spacing:.05em}
+body.ui-large .game-screen .player-name{font-size:calc(10px * 1.2)}
+body.ui-large .game-screen .player-meta{font-size:calc(9px * 1.2)}
+body.ui-large .game-screen .asset-label{font-size:calc(9px * 1.2)}
+body.ui-large .game-screen .turn-actions-indicator{font-size:calc(11px * 1.2);padding:9px 15px}
+body.ui-large .game-screen .pile-label{font-size:calc(8px * 1.2)}
+body.ui-large .game-screen .center-status{font-size:calc(9px * 1.2);padding:8px 13px}
+body.ui-large .game-screen .hand-dock-heading .kicker{font-size:calc(9px * 1.2)}
+body.ui-large .game-screen .selected-info,
+body.ui-large .game-screen .hand-help{font-size:calc(10px * 1.2)}
+body.ui-large .game-screen .hand-actions button{font-size:calc(11px * 1.15);padding:10px 20px}
+body.ui-large .game-screen .player-board .asset-label{letter-spacing:.1em}
+body.ui-large .game-screen .preview-copy,
+body.ui-large .game-screen .hand-preview-copy{font-size:1.15em}
+body.ui-large .game-screen .hand-card{filter:drop-shadow(0 9px 9px rgba(0,0,0,.4))}
+
+/* Small, animated "your turn" notification. */
+.turn-alert{
+  position:fixed;
+  z-index:130;
+  top:74px;
+  left:50%;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:190px;
+  padding:10px 15px;
+  border:1px solid rgba(242,211,153,.65);
+  border-radius:14px;
+  background:linear-gradient(135deg,rgba(43,49,66,.97),rgba(19,25,39,.98));
+  color:#fff1d2;
+  box-shadow:0 14px 40px rgba(0,0,0,.38),0 0 26px rgba(231,197,132,.12);
+  opacity:0;
+  visibility:hidden;
+  transform:translate(-50%,-12px) scale(.94);
+  pointer-events:none;
+}
+.turn-alert.is-visible{visibility:visible;animation:turnAlertIn .42s cubic-bezier(.2,.9,.25,1.25) both}
+.turn-alert-orb{
+  width:28px;height:28px;flex:0 0 28px;border-radius:50%;
+  display:grid;place-items:center;
+  color:#242536;background:linear-gradient(145deg,#ffe6a9,#d5ae6a);
+  box-shadow:0 0 0 4px rgba(235,204,143,.12),0 0 18px rgba(235,204,143,.28);
+  animation:turnOrbPulse 1.4s ease-in-out infinite;
+}
+.turn-alert strong{display:block;font:800 12px/1.2 Manrope,sans-serif}
+.turn-alert small{display:block;margin-top:3px;color:#b9c3d3;font:500 9px/1.2 'DM Mono',monospace}
+@keyframes turnAlertIn{
+  0%{opacity:0;transform:translate(-50%,-12px) scale(.94)}
+  70%{opacity:1;transform:translate(-50%,3px) scale(1.02)}
+  100%{opacity:1;transform:translate(-50%,0) scale(1)}
+}
+@keyframes turnOrbPulse{0%,100%{box-shadow:0 0 0 4px rgba(235,204,143,.12),0 0 18px rgba(235,204,143,.28)}50%{box-shadow:0 0 0 7px rgba(235,204,143,.06),0 0 24px rgba(235,204,143,.4)}}
+@media(max-width:620px){
+  .ui-scale-toggle{left:8px;bottom:8px;padding:7px 9px;gap:6px}
+  .ui-scale-toggle>small{font-size:8px}
+  .turn-alert{top:48px;min-width:170px;padding:8px 11px}
+  .turn-alert strong{font-size:11px}
+  .hand-card-preview{gap:9px;padding:9px;width:min(300px,calc(100vw - 18px))}
+  .hand-preview-art{flex-basis:104px;width:104px}
+  .hand-preview-copy>strong{font-size:14px}
+}
+
+
+/* V16 — readable card details, proper wild deeds and expanded card lanes. */
+:root{--ui-scale:1;--card-scale:1}
+#slotYou .player-board.is-current.is-you{
+  background:linear-gradient(125deg,rgba(39,53,70,.97),rgba(47,62,79,.96) 52%,rgba(35,58,65,.97));
+  border-color:rgba(255,224,166,.9);
+  box-shadow:0 0 0 1px rgba(255,225,171,.22),0 0 32px rgba(230,194,126,.18),0 18px 48px rgba(0,0,0,.32);
+}
+#slotYou .player-board.is-current.is-you .asset-block{
+  background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(8,14,24,.12));
+  border-color:rgba(255,255,255,.17);
+}
+#slotYou .player-board.is-current.is-you .player-head{background:#343e50;border-color:rgba(255,225,171,.35)}
+#slotYou .player-board.is-current.is-you .player-name{color:#fff3d8}
+
+/* Keep every hand card full-size. The row grows and becomes horizontally scrollable. */
+.hand-dock{overflow:visible}
+.hand-cards{
+  display:flex;
+  flex-wrap:nowrap;
+  justify-content:flex-start;
+  align-items:flex-end;
+  width:100%;
+  max-width:none;
+  min-height:calc(208px * var(--card-scale));
+  overflow-x:auto;
+  overflow-y:visible;
+  gap:calc(10px * var(--ui-scale));
+  padding:calc(18px * var(--ui-scale)) 22px 14px;
+  scroll-behavior:smooth;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(226,201,151,.55) transparent;
+}
+.hand-card{
+  flex:0 0 calc(clamp(118px,9.3vw,148px) * var(--card-scale));
+  width:calc(clamp(118px,9.3vw,148px) * var(--card-scale));
+  min-width:calc(clamp(118px,9.3vw,148px) * var(--card-scale));
+  margin-left:0!important;
+  overflow:visible;
+}
+.hand-card>.deal-card{width:100%;height:auto;aspect-ratio:2.5/3.5;transform:none!important;position:relative;left:auto;top:auto}
+.hand-card:hover,.hand-card.selected{z-index:10;transform:translateY(-10px)}
+body.ui-large .hand-cards{min-height:calc(208px * var(--ui-scale))}
+body.ui-large .hand-card .deal-card{font-size:calc(1em * var(--ui-scale))}
+
+/* Opened same-color deeds are grouped and lightly fanned, not spread apart. */
+.public-property-set{
+  display:flex;
+  align-items:center;
+  gap:0;
+  padding:5px 7px;
+  overflow:visible;
+}
+.public-property-set .public-property-card{
+  flex:0 0 66px;
+  margin-left:-13px;
+  position:relative;
+  transition:transform .2s ease,z-index .2s ease;
+}
+.public-property-set .public-property-card:first-child{margin-left:0}
+.public-property-set .public-property-card:hover{z-index:30;transform:translateY(-7px) scale(1.04)}
+.public-property-set .public-property-card .card-hover-preview{pointer-events:none}
+
+/* Card detail previews are moved to body by JS, so no inner scroll area clips them. */
+.portal-preview{
+  position:fixed!important;
+  z-index:20000!important;
+  display:flex!important;
+  opacity:1!important;
+  visibility:visible!important;
+  pointer-events:none!important;
+  transform:translateY(0) scale(1)!important;
+  width:min(320px,calc(100vw - 24px));
+  padding:11px;
+  border:1px solid rgba(238,211,157,.75);
+  border-radius:14px;
+  background:linear-gradient(145deg,rgba(31,39,56,.99),rgba(10,15,27,.99));
+  box-shadow:0 22px 60px rgba(0,0,0,.62);
+}
+.portal-preview .preview-art{width:118px;flex:0 0 118px}
+.portal-preview .preview-copy{min-width:0;color:#e8edf5;font:500 11px/1.4 Inter,system-ui,sans-serif}
+.portal-preview .preview-copy strong{display:block;color:#fff0ce;font-size:15px;margin-bottom:6px}
+.portal-preview .preview-copy span{display:block;margin:4px 0;color:#cbd4e3}
+.portal-preview .preview-copy b{color:#fff}
+.portal-preview .preview-copy small{display:block;margin-top:6px;color:#aab5c7;font-size:9px}
+
+/* Scale control: content and card dimensions respond together. */
+.ui-scale-controls{
+  position:fixed;z-index:120;left:14px;bottom:14px;
+  display:flex;align-items:center;gap:8px;
+  padding:6px 9px;border:1px solid rgba(255,255,255,.17);border-radius:999px;
+  background:rgba(13,18,30,.88);color:#f3ead7;
+  box-shadow:0 8px 24px rgba(0,0,0,.28);backdrop-filter:blur(14px)
+}
+.ui-scale-controls button{
+  width:27px;height:27px;border:1px solid rgba(255,255,255,.17);border-radius:50%;
+  display:grid;place-items:center;background:rgba(255,255,255,.08);
+  color:#f2d49a;font:800 19px/1 Inter,system-ui;cursor:pointer
+}
+.ui-scale-controls button:hover{background:rgba(242,212,154,.2);border-color:rgba(242,212,154,.55)}
+.ui-scale-controls span{min-width:42px;text-align:center;font:700 10px/1 'DM Mono',monospace}
+body.ui-large .player-name{font-size:calc(10px * var(--ui-scale))}
+body.ui-large .player-meta{font-size:calc(9px * var(--ui-scale))}
+body.ui-large .asset-label{font-size:calc(9px * var(--ui-scale))}
+body.ui-large .hand-dock-heading,body.ui-large .selected-info,body.ui-large .hand-help{font-size:calc(10px * var(--ui-scale))}
+body.ui-large .hand-actions button{font-size:calc(11px * var(--ui-scale));padding:calc(8px * var(--ui-scale)) calc(18px * var(--ui-scale))}
+body.ui-large .turn-alert strong{font-size:calc(12px * var(--ui-scale))}
+body.ui-large .turn-alert small{font-size:calc(9px * var(--ui-scale))}
+body.ui-large .center-status,body.ui-large .pile-label{font-size:calc(9px * var(--ui-scale))}
+body.ui-large .hand-preview-copy{font-size:calc(12px * var(--ui-scale))}
+body.ui-large .hand-preview-copy>strong{font-size:calc(16px * var(--ui-scale))}
+
+/* Wild deed color picker. */
+.wild-color-modal[hidden]{display:none!important}
+.wild-color-modal{
+  position:fixed;inset:0;z-index:30000;display:grid;place-items:center;
+  padding:18px;background:rgba(3,6,13,.68);backdrop-filter:blur(8px)
+}
+.wild-color-dialog{
+  position:relative;width:min(390px,100%);padding:24px;
+  border:1px solid rgba(238,211,157,.42);border-radius:18px;
+  background:linear-gradient(145deg,#283247,#121a2b);
+  box-shadow:0 24px 80px rgba(0,0,0,.6);color:#f4f1e9
+}
+.wild-color-dialog>small{font:800 9px 'DM Mono',monospace;letter-spacing:.14em;color:#e5c88f}
+.wild-color-dialog h2{margin:8px 0;font:800 21px/1.15 Inter,system-ui}
+.wild-color-dialog p{margin:0 0 17px;color:#aeb9ca;font-size:12px}
+.wild-color-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.wild-color-option{
+  min-height:42px;padding:8px 10px;border:1px solid rgba(255,255,255,.28);
+  border-radius:10px;color:#18202a;font-size:11px;font-weight:850;cursor:pointer;
+  box-shadow:inset 0 1px rgba(255,255,255,.3)
+}
+.wild-color-option:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.wild-color-close{position:absolute;right:13px;top:10px;border:0;background:none;color:#cbd2df;font-size:24px;cursor:pointer}
+@media(max-width:620px){
+  .hand-cards{min-height:calc(142px * var(--card-scale));gap:calc(7px * var(--ui-scale));padding:10px 10px 7px}
+  .hand-card{flex-basis:calc(88px * var(--card-scale));width:calc(88px * var(--card-scale));min-width:calc(88px * var(--card-scale))}
+  .public-property-set .public-property-card{flex-basis:40px;margin-left:-9px}
+  .ui-scale-controls{left:8px;bottom:8px;gap:5px;padding:5px 7px}
+  .ui-scale-controls button{width:24px;height:24px}
+}
+
+.wild-assigned-chip{
+  position:absolute;z-index:4;left:3px;right:3px;bottom:3px;
+  padding:2px 3px;border-radius:4px;
+  background:rgba(15,20,29,.9);color:#fff;font:800 7px/1.1 'DM Mono',monospace;
+  text-align:center;text-transform:uppercase;pointer-events:none
+}
+.public-money-card{flex-basis:calc(78px * var(--card-scale,1));width:calc(78px * var(--card-scale,1))}
+.public-property-card{flex-basis:calc(66px * var(--card-scale,1));width:calc(66px * var(--card-scale,1))}
+
+
+/* ==========================================================================
+   V17 — Zero-Overlap Tabletop, Unified Card Inspector Portal, Turn Banner,
+         Centered/Scrollable Hand Dock & Interactive Wild Property Controls
+   ========================================================================== */
+
+/* 1. Tabletop Layout & Overlap Prevention */
+.game-screen {
+  height: 100svh;
+  min-height: 600px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+}
+
+.table-surface {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+  display: block;
+}
+
+.table-player-slot {
+  position: absolute;
+  z-index: 4;
+  min-width: 0;
+  transition: width 0.25s ease, transform 0.25s ease;
+}
+
+/* Opponent Slots — proportioned to never collide with center piles or #slotYou */
+.slot-top-center {
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(760px, 68vw);
+  max-width: 760px;
+}
+
+.slot-top-left {
+  top: 14px;
+  left: 16px;
+  width: min(460px, 44vw);
+}
+
+.slot-top-right {
+  top: 14px;
+  right: 16px;
+  width: min(460px, 44vw);
+}
+
+.slot-left {
+  top: 41%;
+  left: 14px;
+  transform: translateY(-50%);
+  width: min(370px, 31vw);
+}
+
+.slot-right {
+  top: 41%;
+  right: 14px;
+  transform: translateY(-50%);
+  width: min(370px, 31vw);
+}
+
+/* Personal Board (#slotYou) — balanced width for bank + properties, clear of center */
+.slot-you {
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(860px, 76vw);
+  max-width: 860px;
+  z-index: 6;
+}
+
+#slotYou .player-board {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 136px;
+  padding: 20px 14px 10px;
+  display: grid;
+  grid-template-columns: minmax(200px, 1fr) minmax(260px, 1.45fr);
+  grid-template-areas: "bank properties";
+  gap: 12px;
+  background: #121826;
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.52);
+}
+
+#slotYou .player-board.is-current {
+  border-color: #f4d284;
+  box-shadow: 0 0 0 2px rgba(244, 210, 132, 0.28), 0 16px 38px rgba(0, 0, 0, 0.58);
+}
+
+/* Solid high-contrast surfaces to eliminate background text bleed (Issue #4) */
+.player-board {
+  background: #131928;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: none;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+}
+
+.player-head {
+  background: #1d2538;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  padding: 4px 10px 4px 5px;
+  z-index: 6;
+}
+
+.active-turn-pill {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #f3cf7a;
+  color: #181c28;
+  font: 800 8px/1.1 Inter, system-ui, sans-serif;
+  letter-spacing: 0.05em;
+  vertical-align: middle;
+}
+
+.card-pill {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #e4e9f5;
+  font: 700 8px/1.1 'DM Mono', monospace;
+}
+
+/* Center Play & Clear Turn Indicator Banner (Issue #5) */
+.center-play {
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  transform: translate(-50%, -50%);
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: min(320px, 34vw);
+  pointer-events: none;
+}
+
+.turn-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #161d2e;
+  border: 1.5px solid rgba(255, 255, 255, 0.24);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.48);
+  font: 800 10px/1.1 Inter, system-ui, sans-serif;
+  letter-spacing: 0.08em;
+  color: #dce3f2;
+  white-space: nowrap;
+}
+
+.turn-banner.is-my-turn {
+  background: linear-gradient(135deg, #332a18, #1e2334);
+  border-color: #f5d382;
+  color: #ffe9b3;
+  box-shadow: 0 0 0 3px rgba(245, 211, 130, 0.18), 0 10px 26px rgba(0, 0, 0, 0.55);
+}
+
+.turn-banner-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #8c98b0;
+}
+
+.turn-banner.is-my-turn .turn-banner-dot {
+  background: #f5d382;
+  box-shadow: 0 0 8px #f5d382;
+}
+
+.turn-banner-moves {
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  font-size: 9px;
+}
+
+.turn-banner.is-my-turn .turn-banner-moves {
+  background: #f5d382;
+  color: #1a1f2c;
+}
+
+.center-status {
+  background: #121827;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #e6ebf5;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 10px;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 3. Hand Dock — Complete Cards, Centered when <=7, Smooth Scroll when >7 */
+.hand-dock {
+  flex: 0 0 auto;
+  width: 100%;
+  background: #0e1320;
+  border-top: 1.5px solid rgba(255, 255, 255, 0.14);
+  padding: 8px 16px 12px;
+  z-index: 10;
+  transition: border-color 0.25s, box-shadow 0.25s;
+}
+
+.hand-dock.is-my-turn {
+  border-top-color: rgba(245, 211, 130, 0.65);
+  box-shadow: 0 -8px 28px rgba(245, 211, 130, 0.08);
+}
+
+.hand-cards-viewport {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  overflow: visible;
+}
+
+.hand-cards {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  align-items: flex-end;
+  width: 100%;
+  min-height: calc(176px * var(--card-scale, 1));
+  padding: 16px 20px 10px;
+  gap: calc(10px * var(--ui-scale, 1));
+  overflow-x: auto;
+  overflow-y: visible;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(242, 212, 154, 0.55) rgba(255, 255, 255, 0.06);
+}
+
+.hand-cards.is-overflowing {
+  justify-content: flex-start;
+}
+
+.hand-card {
+  flex: 0 0 calc(clamp(104px, 8.2vw, 132px) * var(--card-scale, 1));
+  width: calc(clamp(104px, 8.2vw, 132px) * var(--card-scale, 1));
+  min-width: calc(clamp(104px, 8.2vw, 132px) * var(--card-scale, 1));
+  aspect-ratio: 2.5 / 3.5;
+  margin-left: 0 !important;
+  position: relative;
+  cursor: pointer;
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+
+.hand-card > .deal-card {
+  position: relative;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  transform: none !important;
+  aspect-ratio: 2.5 / 3.5;
+  overflow: hidden;
+}
+
+.hand-card:hover {
+  z-index: 12;
+  transform: translateY(-10px);
+}
+
+.hand-card.selected {
+  z-index: 15;
+  transform: translateY(-14px);
+  filter: drop-shadow(0 0 10px rgba(245, 211, 130, 0.75));
+}
+
+/* 2 & 6. Unified Floating Card Inspector Portal (Never Clipped, High Contrast) */
+.card-inspector-portal {
+  position: fixed;
+  z-index: 50000;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  width: min(380px, calc(100vw - 24px));
+  padding: 13px;
+  border-radius: 16px;
+  background: #111726;
+  border: 1.5px solid rgba(243, 210, 145, 0.8);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.82), 0 0 0 1px rgba(0, 0, 0, 0.6);
+  color: #f3f5fa;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(6px) scale(0.98);
+  transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s;
+}
+
+.card-inspector-portal.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+}
+
+.card-inspector-portal.is-measuring {
+  transition: none;
+}
+
+.inspector-card-art {
+  flex: 0 0 124px;
+  width: 124px;
+}
+
+.inspector-card-art > .deal-card {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2.5 / 3.5;
+  padding: 4px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+}
+
+.inspector-details {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.inspector-header {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.inspector-badge {
+  font: 800 9px/1 'DM Mono', monospace;
+  letter-spacing: 0.1em;
+  color: #e6c684;
+}
+
+.inspector-title {
+  font: 800 15px/1.2 Inter, system-ui, sans-serif;
+  color: #ffffff;
+}
+
+.inspector-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.insp-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font: 500 11px/1.3 Inter, system-ui, sans-serif;
+  color: #c2cada;
+}
+
+.insp-row b {
+  color: #ffffff;
+  font-weight: 800;
+}
+
+.insp-row.highlight {
+  padding: 4px 7px;
+  border-radius: 7px;
+  background: rgba(243, 210, 145, 0.14);
+  border: 1px solid rgba(243, 210, 145, 0.32);
+  color: #ffe8b5;
+}
+
+.insp-row.highlight b {
+  color: #ffd87d;
+}
+
+.insp-section-title {
+  font: 800 9px/1.2 'DM Mono', monospace;
+  letter-spacing: 0.08em;
+  color: #aeb8cc;
+  margin-top: 2px;
+}
+
+.inspector-ladder {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(54px, 1fr));
+  gap: 4px;
+}
+
+.ladder-step {
+  padding: 4px 5px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  text-align: center;
+  font: 600 9px/1.2 'DM Mono', monospace;
+  color: #b7c0d2;
+}
+
+.ladder-step strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: #fff;
+}
+
+.ladder-step.is-active {
+  background: rgba(80, 165, 106, 0.25);
+  border-color: #6fd48e;
+  color: #dffae7;
+}
+
+.ladder-step.is-active strong {
+  color: #8bf2aa;
+}
+
+.insp-color-block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.insp-desc {
+  margin: 0;
+  font: 500 11px/1.4 Inter, system-ui, sans-serif;
+  color: #cbd3e3;
+}
+
+.inspector-footer {
+  font: 600 9px/1.2 'DM Mono', monospace;
+  color: #8f9bb2;
+  padding-top: 4px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* 6. Interactive Wild Card Controls & Complete Set Highlight */
+.public-property-card.can-switch-wild {
+  cursor: pointer;
+}
+
+.public-property-card.can-switch-wild:hover {
+  outline: 2px solid #f5d382;
+  border-radius: 6px;
+}
+
+.public-property-set.is-complete-set {
+  border-color: #6fd48e;
+  box-shadow: 0 0 0 1px rgba(111, 212, 142, 0.35);
+}
+
+.wild-quick-place {
+  grid-column: 1 / -1;
+  background: #232c42 !important;
+  color: #f5d382 !important;
+  border: 1px dashed rgba(245, 211, 130, 0.6) !important;
+}
+
+.wild-color-option.is-active-color {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Responsive Breakpoints — Keep Opponent & Personal Boards Separated on Mobile */
+@media (max-width: 900px) {
+  .slot-top-center {
+    width: 92vw;
+    top: 8px;
+  }
+  .slot-you {
+    width: 94vw;
+    bottom: 8px;
+  }
+  #slotYou .player-board {
+    grid-template-columns: minmax(140px, 0.9fr) minmax(180px, 1.3fr);
+    min-height: 112px;
+    padding: 18px 8px 8px;
+    gap: 8px;
+  }
+  .center-play {
+    top: 46%;
+    width: min(260px, 46vw);
+  }
+}
+
+@media (max-width: 620px) {
+  .game-screen {
+    min-height: 560px;
+  }
+  .slot-top-center {
+    top: 6px;
+    width: 96vw;
+  }
+  .slot-top-left,
+  .slot-top-right {
+    top: 6px;
+    width: 47.5vw;
+  }
+  .slot-left,
+  .slot-right {
+    top: 39%;
+    width: 44vw;
+  }
+  .slot-you {
+    bottom: 6px;
+    width: 96vw;
+  }
+  #slotYou .player-board {
+    grid-template-columns: minmax(110px, 0.85fr) minmax(140px, 1.25fr);
+    min-height: 92px;
+    padding: 15px 6px 6px;
+    gap: 6px;
+  }
+  .center-play {
+    top: 45%;
+    width: 210px;
+    gap: 5px;
+  }
+  .turn-banner {
+    font-size: 8px;
+    padding: 4px 10px;
+  }
+  .hand-cards {
+    min-height: calc(128px * var(--card-scale, 1));
+    padding: 10px 10px 6px;
+    gap: 6px;
+  }
+  .hand-card {
+    flex-basis: calc(82px * var(--card-scale, 1));
+    width: calc(82px * var(--card-scale, 1));
+    min-width: calc(82px * var(--card-scale, 1));
+  }
+}
+
+/* V18 — opponent asset lanes, reliable hover inspector and invariant card artwork. */
+
+/* Every card is rendered on the same 180×252 design canvas.
+   The JS ResizeObserver scales this entire canvas uniformly to the outer card size.
+   Text, rent ladders and illustrations therefore never reflow independently. */
+.deal-card{
+  position:relative!important;
+  box-sizing:border-box!important;
+  padding:0!important;
+  overflow:hidden!important;
+  aspect-ratio:2.5 / 3.5!important;
+  container-type:inline-size;
+}
+.deal-card > .card-inner{
+  position:absolute!important;
+  left:0!important;
+  top:0!important;
+  width:180px!important;
+  height:252px!important;
+  max-width:none!important;
+  transform-origin:top left!important;
+  will-change:transform;
+}
+
+/* Opponent banks: always a horizontal, slightly fanned row. */
+.player-board:not(.is-you) .player-assets{
+  display:grid!important;
+  grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr)!important;
+  gap:8px!important;
+  align-items:stretch;
+  min-width:0;
+}
+.player-board:not(.is-you) .asset-block{
+  min-width:0!important;
+  width:100%;
+  overflow:hidden;
+}
+.player-board:not(.is-you) .bank-cards{
+  display:flex!important;
+  flex-direction:row!important;
+  flex-wrap:nowrap!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:0!important;
+  width:100%;
+  min-width:0;
+  min-height:70px;
+  max-height:86px!important;
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+  padding:7px 8px 10px 4px!important;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(242,212,154,.5) transparent;
+  white-space:nowrap;
+  overscroll-behavior-x:contain;
+}
+.player-board:not(.is-you) .bank-cards .public-money-card{
+  display:block!important;
+  position:relative;
+  flex:0 0 52px!important;
+  width:52px!important;
+  min-width:52px!important;
+  height:auto!important;
+  aspect-ratio:2.5 / 3.5;
+  margin-left:-18px!important;
+  overflow:visible;
+  z-index:1;
+  cursor:zoom-in;
+  transition:transform .2s ease,filter .2s ease;
+}
+.player-board:not(.is-you) .bank-cards .public-money-card:first-child{margin-left:0!important}
+.player-board:not(.is-you) .bank-cards .public-money-card:hover,
+.player-board:not(.is-you) .bank-cards .public-money-card:focus-visible{
+  z-index:40;
+  transform:translateY(-7px) scale(1.05);
+  filter:drop-shadow(0 9px 12px rgba(0,0,0,.6));
+}
+
+/* Opponent properties: color sets stay in one horizontal lane, with visible fanning. */
+.player-board:not(.is-you) .property-sets{
+  display:flex!important;
+  flex-direction:row!important;
+  flex-wrap:nowrap!important;
+  align-items:flex-start!important;
+  gap:6px!important;
+  width:100%;
+  min-width:0;
+  min-height:70px;
+  max-height:86px!important;
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+  padding:5px 5px 9px!important;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(242,212,154,.5) transparent;
+  overscroll-behavior-x:contain;
+}
+.player-board:not(.is-you) .public-property-set{
+  display:flex!important;
+  flex:0 0 auto!important;
+  flex-direction:row!important;
+  flex-wrap:nowrap!important;
+  align-items:center!important;
+  gap:0!important;
+  width:max-content;
+  max-width:none;
+  padding:5px 7px!important;
+  overflow:visible!important;
+}
+.player-board:not(.is-you) .public-property-card{
+  display:block!important;
+  position:relative;
+  flex:0 0 54px!important;
+  width:54px!important;
+  min-width:54px!important;
+  height:auto!important;
+  aspect-ratio:2.5 / 3.5;
+  margin-left:-15px!important;
+  overflow:visible!important;
+  z-index:1;
+  cursor:zoom-in;
+  transition:transform .2s ease,filter .2s ease;
+}
+.player-board:not(.is-you) .public-property-card:first-child{margin-left:0!important}
+.player-board:not(.is-you) .public-property-card:hover,
+.player-board:not(.is-you) .public-property-card:focus-visible{
+  z-index:40;
+  transform:translateY(-7px) scale(1.05);
+  filter:drop-shadow(0 9px 12px rgba(0,0,0,.6));
+}
+
+/* More usable opponent board space on side seats. Their rows scroll instead of stacking. */
+.slot-top-center .player-board:not(.is-you) .player-assets{
+  grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)!important;
+}
+.slot-left .player-board:not(.is-you) .player-assets,
+.slot-right .player-board:not(.is-you) .player-assets,
+.slot-top-left .player-board:not(.is-you) .player-assets,
+.slot-top-right .player-board:not(.is-you) .player-assets{
+  grid-template-columns:minmax(0,1fr)!important;
+  gap:5px!important;
+}
+.slot-left .player-board:not(.is-you) .bank-cards,
+.slot-right .player-board:not(.is-you) .bank-cards,
+.slot-top-left .player-board:not(.is-you) .bank-cards,
+.slot-top-right .player-board:not(.is-you) .bank-cards,
+.slot-left .player-board:not(.is-you) .property-sets,
+.slot-right .player-board:not(.is-you) .property-sets,
+.slot-top-left .player-board:not(.is-you) .property-sets,
+.slot-top-right .player-board:not(.is-you) .property-sets{
+  min-height:56px;
+  max-height:70px!important;
+}
+
+/* Larger floating inspector for opponents' public bank/property cards. */
+.card-inspector-portal{
+  z-index:90000!important;
+  width:min(460px,calc(100vw - 24px))!important;
+  padding:15px!important;
+  gap:16px!important;
+  background:linear-gradient(145deg,#192337,#0d1422)!important;
+  border:1.5px solid rgba(243,210,145,.92)!important;
+  box-shadow:0 28px 80px rgba(0,0,0,.88),0 0 0 1px rgba(0,0,0,.7)!important;
+}
+.inspector-card-art{
+  flex:0 0 158px!important;
+  width:158px!important;
+}
+.inspector-details{gap:9px!important}
+.inspector-title{font-size:17px!important}
+.insp-row{font-size:12px!important;line-height:1.4!important}
+.insp-section-title{font-size:10px!important}
+.ladder-step{font-size:10px!important}
+.ladder-step strong{font-size:12px!important}
+
+/* Both printed colors are displayed side-by-side on a two-color wild property. */
+.wild-dual-band{
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:row;
+  width:100%;
+  height:100%;
+  border:1px solid #6e7667;
+  overflow:hidden;
+}
+.wild-color-half{
+  flex:1 1 50%;
+  min-width:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:3px 2px 3px 30px;
+  text-align:center;
+  font:900 8px/1.1 'DM Mono',monospace;
+  letter-spacing:-.03em;
+  overflow-wrap:anywhere;
+  border-right:1px solid rgba(20,25,20,.4);
+}
+.wild-color-half:last-child{border-right:0;padding-left:4px;padding-right:4px}
+.wild-primary-end .corner-value{z-index:3;left:4px;top:50%;transform:translateY(-50%)}
+.wild-primary-end .wild-dual-band{border-radius:2px}
+.public-property-card.is-wild-deed .two-sided-wild{
+  display:flex!important;
+  flex-direction:column!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+}
+.public-property-card.is-wild-deed .wild-primary-end{
+  position:relative;
+  flex:0 0 27%;
+  width:100%;
+  min-height:0;
+}
+.public-property-card.is-wild-deed .wild-rent-comparison{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) 1px minmax(0,1fr)!important;
+  flex:1 1 auto;
+  min-height:0;
+  width:100%;
+}
+.public-property-card.is-wild-deed .wild-rent-side{min-width:0;overflow:hidden}
+.public-property-card.is-wild-deed .wild-rent-heading{
+  white-space:normal;
+  overflow-wrap:anywhere;
+  min-height:16px;
+  font-size:6px;
+}
+
+/* Keep the compact layout usable on phones; scroll is horizontal, never vertical. */
+@media(max-width:900px){
+  .player-board:not(.is-you) .bank-cards,
+  .player-board:not(.is-you) .property-sets{min-height:55px;max-height:68px!important}
+  .player-board:not(.is-you) .bank-cards .public-money-card{
+    flex-basis:45px!important;width:45px!important;min-width:45px!important;margin-left:-16px!important
+  }
+  .player-board:not(.is-you) .public-property-card{
+    flex-basis:46px!important;width:46px!important;min-width:46px!important;margin-left:-13px!important
+  }
+  .inspector-card-art{flex-basis:138px!important;width:138px!important}
+}
+@media(max-width:620px){
+  .player-board:not(.is-you) .player-assets{grid-template-columns:minmax(0,1fr)!important}
+  .player-board:not(.is-you) .bank-cards,
+  .player-board:not(.is-you) .property-sets{min-height:46px;max-height:58px!important}
+  .player-board:not(.is-you) .bank-cards .public-money-card{
+    flex-basis:38px!important;width:38px!important;min-width:38px!important;margin-left:-13px!important
+  }
+  .player-board:not(.is-you) .public-property-card{
+    flex-basis:40px!important;width:40px!important;min-width:40px!important;margin-left:-11px!important
+  }
+  .card-inspector-portal{
+    width:min(350px,calc(100vw - 16px))!important;
+    padding:9px!important;gap:9px!important
+  }
+  .inspector-card-art{flex-basis:105px!important;width:105px!important}
+  .inspector-title{font-size:14px!important}
+  .insp-row{font-size:10px!important}
+}
+
+
+/* V19 — opponent-only three-column board. The local player's board is deliberately untouched. */
+.player-board:not(.is-you) .opponent-board-grid{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(76px,.72fr) minmax(0,1.15fr)!important;
+  align-items:stretch;
+  gap:8px;
+  width:100%;
+  min-width:0;
+  margin-top:8px;
+}
+.player-board:not(.is-you) .opponent-zone{
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  max-width:100%;
+  overflow:hidden;
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:8px;
+  background:rgba(4,9,18,.24);
+  padding:5px;
+}
+.player-board:not(.is-you) .opponent-zone-heading{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:4px;
+  min-width:0;
+  min-height:22px;
+  margin-bottom:4px;
+}
+.player-board:not(.is-you) .opponent-zone-heading .asset-label{
+  min-width:0;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  font-size:9px;
+}
+.player-board:not(.is-you) .opponent-bank-zone .bank-cards,
+.player-board:not(.is-you) .opponent-properties-zone .property-sets{
+  display:flex!important;
+  flex-direction:row!important;
+  flex-wrap:nowrap!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:0!important;
+  width:100%;
+  min-width:0;
+  min-height:66px;
+  max-height:84px!important;
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+  padding:5px 5px 8px!important;
+  scrollbar-width:thin;
+}
+.player-board:not(.is-you) .opponent-bank-zone .public-money-card{
+  flex:0 0 46px!important;width:46px!important;min-width:46px!important;
+  height:auto!important;aspect-ratio:2.5/3.5;margin-left:-15px!important;
+}
+.player-board:not(.is-you) .opponent-bank-zone .public-money-card:first-child{margin-left:0!important}
+.player-board:not(.is-you) .opponent-properties-zone .property-sets{
+  align-items:flex-start!important;
+}
+.player-board:not(.is-you) .opponent-properties-zone .public-property-set{
+  flex:0 0 auto!important;
+  display:flex!important;
+  flex-direction:row!important;
+  flex-wrap:nowrap!important;
+  width:max-content!important;
+  max-width:none!important;
+  margin-right:5px;
+  padding:4px!important;
+  gap:0!important;
+}
+.player-board:not(.is-you) .opponent-properties-zone .public-property-card{
+  flex:0 0 46px!important;width:46px!important;min-width:46px!important;
+  height:auto!important;aspect-ratio:2.5/3.5;margin-left:-13px!important;
+}
+.player-board:not(.is-you) .opponent-properties-zone .public-property-card:first-child{margin-left:0!important}
+.player-board:not(.is-you) .opponent-hand-zone{
+  align-items:center;
+  justify-content:flex-start;
+  text-align:center;
+}
+.player-board:not(.is-you) .opponent-hand-zone .opponent-hand{
+  display:flex!important;
+  flex-direction:row!important;
+  justify-content:center;
+  align-items:center;
+  width:100%;
+  min-height:58px;
+  overflow:hidden;
+}
+.player-board:not(.is-you) .opponent-hand-zone .opponent-card-back{
+  flex:0 0 19px!important;
+  width:19px!important;
+  height:31px!important;
+  margin-left:-7px!important;
+}
+.player-board:not(.is-you) .opponent-hand-zone .opponent-card-back:first-child{margin-left:0!important}
+.asset-expand-button{
+  flex:0 0 23px;
+  width:23px;height:22px;
+  display:grid;place-items:center;
+  padding:0;
+  border:1px solid rgba(245,211,130,.4);
+  border-radius:6px;
+  background:rgba(245,211,130,.1);
+  color:#ffe2a1;
+  font-size:15px;
+  line-height:1;
+  cursor:pointer;
+}
+.asset-expand-button:hover{background:rgba(245,211,130,.24);border-color:#f5d382}
+.opponent-assets-modal[hidden]{display:none!important}
+.opponent-assets-modal{
+  position:fixed;inset:0;z-index:100000;
+  display:grid;place-items:center;
+  padding:18px;
+  background:rgba(2,5,12,.78);
+  backdrop-filter:blur(8px);
+}
+.opponent-assets-dialog{
+  width:min(1100px,96vw);
+  max-height:min(86vh,900px);
+  display:flex;flex-direction:column;
+  overflow:hidden;
+  border:1px solid rgba(245,211,130,.55);
+  border-radius:18px;
+  background:linear-gradient(145deg,#1a2437,#0d1422);
+  box-shadow:0 30px 90px #000b;
+}
+.opponent-assets-dialog>header{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:15px 19px;border-bottom:1px solid rgba(255,255,255,.12);
+}
+.opponent-assets-title{margin:0;color:#ffe4a8;font:900 14px/1.2 Inter,system-ui,sans-serif;letter-spacing:.08em}
+.opponent-assets-dialog>header button{
+  width:34px;height:34px;border:1px solid #ffffff30;border-radius:9px;
+  background:#ffffff0d;color:#fff;font-size:23px;cursor:pointer;
+}
+.opponent-assets-content{
+  display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:center;
+  gap:16px;padding:22px;overflow:auto;
+}
+.expanded-asset-card{flex:0 0 150px;width:150px;display:flex;flex-direction:column;gap:7px;align-items:center}
+.expanded-asset-card>.deal-card{width:150px;height:210px;flex:none}
+.expanded-asset-card>span{font-size:11px;color:#e8edf7;text-align:center}
+.opponent-assets-empty{color:#bdc6d6;padding:25px}
+@media(max-width:900px){
+ .player-board:not(.is-you) .opponent-board-grid{grid-template-columns:minmax(0,1fr) minmax(65px,.65fr) minmax(0,1.05fr)!important;gap:5px}
+ .player-board:not(.is-you) .opponent-bank-zone .public-money-card{flex-basis:39px!important;width:39px!important;min-width:39px!important;margin-left:-13px!important}
+ .player-board:not(.is-you) .opponent-properties-zone .public-property-card{flex-basis:39px!important;width:39px!important;min-width:39px!important;margin-left:-11px!important}
+}
+@media(max-width:620px){
+ .player-board:not(.is-you) .opponent-board-grid{grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr)!important;gap:3px}
+ .player-board:not(.is-you) .opponent-zone{padding:3px}
+ .player-board:not(.is-you) .opponent-zone-heading .asset-label{font-size:7px}
+ .player-board:not(.is-you) .opponent-bank-zone .public-money-card{flex-basis:31px!important;width:31px!important;min-width:31px!important;margin-left:-10px!important}
+ .player-board:not(.is-you) .opponent-properties-zone .public-property-card{flex-basis:31px!important;width:31px!important;min-width:31px!important;margin-left:-9px!important}
+ .player-board:not(.is-you) .opponent-hand-zone .opponent-card-back{flex-basis:15px!important;width:15px!important;height:25px!important;margin-left:-6px!important}
+ .opponent-assets-content{gap:9px;padding:12px}
+ .expanded-asset-card{flex-basis:105px;width:105px}
+ .expanded-asset-card>.deal-card{width:105px;height:147px}
+}
+
+
+/* V20 — let opponent's three lanes occupy the full player board width. */
+.player-board:not(.is-you){
+  display:block!important;
+  min-height:0!important;
+  padding:18px 12px 10px!important;
+}
+.player-board:not(.is-you) .opponent-board-grid{
+  width:100%!important;
+  max-width:100%!important;
+  grid-template-columns:minmax(0,1.15fr) minmax(100px,.72fr) minmax(0,1.35fr)!important;
+  gap:10px!important;
+}
+.player-board:not(.is-you) .opponent-zone{min-height:100px!important}
+.player-board:not(.is-you) .opponent-bank-zone .public-money-card,
+.player-board:not(.is-you) .opponent-properties-zone .public-property-card{
+  flex-basis:64px!important;width:64px!important;min-width:64px!important;
+  margin-left:-17px!important;
+}
+.player-board:not(.is-you) .opponent-bank-zone .public-money-card:first-child,
+.player-board:not(.is-you) .opponent-properties-zone .public-property-card:first-child{margin-left:0!important}
+.player-board:not(.is-you) .opponent-bank-zone .bank-cards,
+.player-board:not(.is-you) .opponent-properties-zone .property-sets{
+  min-height:82px!important;max-height:100px!important;
+}
+@media(max-width:900px){
+  .player-board:not(.is-you) .opponent-board-grid{grid-template-columns:minmax(0,1fr) minmax(86px,.68fr) minmax(0,1.12fr)!important;gap:7px!important}
+  .player-board:not(.is-you) .opponent-bank-zone .public-money-card,
+  .player-board:not(.is-you) .opponent-properties-zone .public-property-card{flex-basis:54px!important;width:54px!important;min-width:54px!important;margin-left:-15px!important}
+}
+@media(max-width:620px){
+  .player-board:not(.is-you){padding:17px 7px 8px!important}
+  .player-board:not(.is-you) .opponent-board-grid{grid-template-columns:minmax(0,1fr) 68px minmax(0,1fr)!important;gap:4px!important}
+  .player-board:not(.is-you) .opponent-bank-zone .public-money-card,
+  .player-board:not(.is-you) .opponent-properties-zone .public-property-card{flex-basis:39px!important;width:39px!important;min-width:39px!important;margin-left:-11px!important}
+}
+
+
+/* V21 — readable card faces, wider own tableau, and correctly scaled inspection cards. */
+/* Keep the player's board layout intact; only give its public-card lane more room. */
+.slot-you{
+  width:min(75vw,1100px)!important;
+  max-width:75vw!important;
+}
+.slot-you .player-board{min-width:0!important;width:100%!important}
+.slot-you .player-assets{
+  display:grid!important;
+  grid-template-columns:minmax(0,.8fr) minmax(0,2fr)!important;
+  gap:12px!important;
+  min-width:0!important;
+}
+.slot-you .bank-cards,.slot-you .property-sets{
+  display:flex!important;
+  flex-wrap:nowrap!important;
+  align-items:flex-start!important;
+  gap:5px!important;
+  width:100%!important;
+  min-width:0!important;
+  max-height:120px!important;
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+  padding:4px 3px 8px!important;
+}
+.slot-you .public-money-card,.slot-you .public-property-card{
+  flex:0 0 58px!important;width:58px!important;min-width:58px!important;
+  height:auto!important;aspect-ratio:2.5/3.5!important;
+}
+.slot-you .public-property-set{flex:0 0 auto!important;display:flex!important;flex-wrap:nowrap!important}
+
+/* Larger face typography on the fixed 180x252 canvas. The canvas is then
+   uniformly scaled, so text never reflows or drifts independently. */
+.deal-card .property-head strong{font-size:13px!important}
+.deal-card .property-head small{font-size:8px!important}
+.deal-card .corner-value{font-size:10px!important}
+.deal-card .rent-title{font-size:18px!important}
+.deal-card .rent-caption{font-size:8px!important}
+.deal-card .rent-row{font-size:9px!important;grid-template-columns:34px 1fr auto!important;min-height:25px!important}
+.deal-card .rent-houses{font-size:12px!important}
+.deal-card .rent-row strong{font-size:11px!important}
+.deal-card .property-face .rent-row{min-height:25px!important}
+.deal-card .deed-band b{font-size:13px!important}
+.deal-card .deed-band small{font-size:8px!important}
+.deal-card .wild-rent .rent-caption{font-size:7px!important}
+.deal-card .wild-rent .rent-row{font-size:8px!important;min-height:20px!important}
+.deal-card .wild-rent .rent-row strong{font-size:10px!important}
+.deal-card .action-label{font-size:11px!important}
+.deal-card .action-oval{font-size:17px!important}
+.deal-card .action-copy{font-size:9px!important;line-height:1.3!important}
+.deal-card .rent-card-caption{font-size:12px!important}
+.deal-card .card-meta strong{font-size:13px!important}
+.deal-card .card-meta span,.deal-card .card-meta small{font-size:8px!important}
+
+/* Expanded inspector uses a full-size canvas, not a clipped 180px face. */
+.opponent-assets-dialog .expanded-asset-card{flex:0 0 220px;width:220px}
+.opponent-assets-dialog .expanded-asset-card>.deal-card{
+  width:220px!important;height:308px!important;
+  flex:none!important;aspect-ratio:2.5/3.5!important;
+}
+.opponent-assets-content{align-items:flex-start!important}
+@media(max-width:900px){
+  .slot-you{width:75vw!important;max-width:75vw!important}
+  .slot-you .public-money-card,.slot-you .public-property-card{flex-basis:52px!important;width:52px!important;min-width:52px!important}
+  .opponent-assets-dialog .expanded-asset-card{flex-basis:190px;width:190px}
+  .opponent-assets-dialog .expanded-asset-card>.deal-card{width:190px!important;height:266px!important}
+}
+@media(max-width:620px){
+  .slot-you{width:75vw!important;max-width:75vw!important}
+  .slot-you .player-assets{grid-template-columns:1fr!important;gap:6px!important}
+  .slot-you .public-money-card,.slot-you .public-property-card{flex-basis:43px!important;width:43px!important;min-width:43px!important}
+  .opponent-assets-dialog .expanded-asset-card{flex-basis:155px;width:155px}
+  .opponent-assets-dialog .expanded-asset-card>.deal-card{width:155px!important;height:217px!important}
+}
+
+/* V22 — only the current player's public-card strip: grow with content,
+   then keep the existing cards intact and scroll inside the 75vw limit. */
+.slot-you{
+  width:max-content!important;
+  max-width:75vw!important;
+}
+.slot-you .player-board{
+  width:max-content!important;
+  max-width:75vw!important;
+  min-width:0!important;
+}
+.slot-you .player-assets{
+  display:flex!important;
+  align-items:flex-start!important;
+  width:max-content!important;
+  max-width:75vw!important;
+  min-width:0!important;
+  gap:12px!important;
+}
+.slot-you .player-board .asset-block:first-child{
+  flex:0 1 auto!important;
+  width:max-content!important;
+  max-width:25vw!important;
+  min-width:0!important;
+}
+.slot-you .player-board .asset-block:last-child{
+  flex:1 1 auto!important;
+  width:max-content!important;
+  max-width:calc(75vw - 130px)!important;
+  min-width:0!important;
+}
+.slot-you .player-board .bank-cards,
+.slot-you .player-board .property-sets{
+  display:flex!important;
+  flex-wrap:nowrap!important;
+  width:max-content!important;
+  max-width:100%!important;
+  min-width:0!important;
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+  scrollbar-width:thin!important;
+}
+
+
+/* V23 — tighten only the current player's public-assets panel.
+   Remove the percentage-width children that were making the property block
+   reserve a large empty area; let both blocks size to their cards. */
+.slot-you{
+  width:75vw!important;
+  max-width:75vw!important;
+}
+.slot-you .player-board{
+  display:block!important;
+  width:fit-content!important;
+  max-width:100%!important;
+  min-width:0!important;
+}
+.slot-you .player-assets{
+  display:flex!important;
+  align-items:stretch!important;
+  justify-content:flex-start!important;
+  width:fit-content!important;
+  max-width:100%!important;
+  min-width:0!important;
+  gap:12px!important;
+}
+.slot-you .player-board .asset-block{
+  width:fit-content!important;
+  min-width:0!important;
+  flex:0 1 auto!important;
+}
+.slot-you .player-board .asset-block:first-child{
+  width:fit-content!important;
+  max-width:30%!important;
+  flex:0 1 auto!important;
+}
+.slot-you .player-board .asset-block:last-child{
+  width:fit-content!important;
+  max-width:calc(75vw - 150px)!important;
+  flex:0 1 auto!important;
+}
+.slot-you .player-board .bank-cards,
+.slot-you .player-board .property-sets{
+  width:max-content!important;
+  max-width:100%!important;
+  min-width:0!important;
+  flex:0 1 auto!important;
+  overflow-x:auto!important;
+}
+/* Slightly larger cards, preserving their established aspect ratio and face. */
+.slot-you .public-money-card,
+.slot-you .public-property-card{
+  flex-basis:70px!important;
+  width:70px!important;
+  min-width:70px!important;
+  height:auto!important;
+  aspect-ratio:2.5/3.5!important;
+}
+@media(max-width:900px){
+  .slot-you .player-board .asset-block:last-child{max-width:calc(75vw - 125px)!important}
+  .slot-you .public-money-card,.slot-you .public-property-card{
+    flex-basis:62px!important;width:62px!important;min-width:62px!important
+  }
+}
+@media(max-width:620px){
+  .slot-you .player-assets{gap:6px!important}
+  .slot-you .player-board .asset-block:first-child{max-width:34%!important}
+  .slot-you .player-board .asset-block:last-child{max-width:calc(75vw - 95px)!important}
+  .slot-you .public-money-card,.slot-you .public-property-card{
+    flex-basis:48px!important;width:48px!important;min-width:48px!important
+  }
+}
+
+
+/* V24 — current player's board: prioritize readable property deeds.
+   Only the personal player-board is affected; card artwork and its 2.5:3.5 ratio stay intact. */
+.slot-you{
+  width:94vw!important;
+  max-width:94vw!important;
+}
+.slot-you .player-board{
+  width:min(calc(300px + var(--property-count,0)*76px + var(--bank-count,0)*7px),94vw)!important;
+  max-width:94vw!important;
+  min-width:0!important;
+}
+.slot-you .player-assets{
+  display:grid!important;
+  grid-template-columns:minmax(104px, min(25%, 138px)) minmax(0,1fr)!important;
+  align-items:stretch!important;
+  width:100%!important;
+  max-width:100%!important;
+  gap:10px!important;
+}
+.slot-you .player-board .asset-block:first-child{
+  width:auto!important;
+  max-width:none!important;
+  min-width:0!important;
+}
+.slot-you .player-board .asset-block:last-child{
+  width:auto!important;
+  max-width:none!important;
+  min-width:0!important;
+}
+.slot-you .player-board .bank-cards,
+.slot-you .player-board .property-sets{
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  min-height:112px!important;
+  max-height:150px!important;
+  box-sizing:border-box!important;
+}
+.slot-you .bank-cards{
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+  flex-wrap:nowrap!important;
+}
+.slot-you .bank-cards .public-money-card{
+  flex:0 0 66px!important;
+  width:66px!important;
+  min-width:66px!important;
+}
+.slot-you .property-sets{
+  display:flex!important;
+  flex-wrap:nowrap!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+  gap:8px!important;
+  padding:8px!important;
+}
+.slot-you .public-property-set{flex:0 0 auto!important;max-width:none!important}
+.slot-you .public-property-card{
+  flex:0 0 78px!important;
+  width:78px!important;
+  min-width:78px!important;
+  height:auto!important;
+  aspect-ratio:2.5/3.5!important;
+}
+@media(max-width:900px){
+  .slot-you .player-board{
+    width:min(calc(255px + var(--property-count,0)*66px + var(--bank-count,0)*5px),94vw)!important;
+  }
+  .slot-you .player-assets{grid-template-columns:minmax(92px,25%) minmax(0,1fr)!important;gap:7px!important}
+  .slot-you .player-board .bank-cards,.slot-you .player-board .property-sets{min-height:94px!important;max-height:120px!important}
+  .slot-you .bank-cards .public-money-card{flex-basis:58px!important;width:58px!important;min-width:58px!important}
+  .slot-you .public-property-card{flex-basis:68px!important;width:68px!important;min-width:68px!important}
+}
+@media(max-width:620px){
+  .slot-you{width:96vw!important;max-width:96vw!important}
+  .slot-you .player-board{
+    width:min(calc(220px + var(--property-count,0)*58px + var(--bank-count,0)*3px),96vw)!important;
+    max-width:96vw!important;
+    padding:16px 5px 6px!important;
+  }
+  .slot-you .player-assets{grid-template-columns:minmax(76px,24%) minmax(0,1fr)!important;gap:5px!important}
+  .slot-you .player-board .asset-block{padding:6px 5px!important}
+  .slot-you .player-board .asset-label{font-size:7px!important}
+  .slot-you .player-board .bank-cards,.slot-you .player-board .property-sets{min-height:76px!important;max-height:92px!important}
+  .slot-you .bank-cards .public-money-card{flex-basis:48px!important;width:48px!important;min-width:48px!important}
+  .slot-you .public-property-card{flex-basis:58px!important;width:58px!important;min-width:58px!important}
+  .slot-you .property-sets{gap:5px!important;padding:5px!important}
+}
+
+/* V25 — rebuild only the current player's public-assets board.
+   Card face markup, artwork, typography and fixed 2.5:3.5 proportions are untouched. */
+.slot-you{
+  left:50%!important;bottom:1.5%!important;transform:translateX(-50%)!important;
+  width:96vw!important;max-width:1500px!important;min-width:0!important;
+  z-index:7!important;
+}
+.slot-you .player-board{
+  display:block!important;box-sizing:border-box!important;
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  padding:12px!important;border-radius:16px!important;
+  background:linear-gradient(145deg,rgba(26,34,51,.96),rgba(12,18,31,.97))!important;
+  border:1px solid rgba(220,228,245,.18)!important;
+  box-shadow:0 12px 32px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.06)!important;
+}
+.slot-you .player-head{display:none!important}
+.slot-you .own-assets-board{
+  display:grid!important;grid-template-columns:minmax(150px, min(24%,260px)) minmax(0,1fr)!important;
+  align-items:stretch!important;gap:12px!important;
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  margin:0!important;
+}
+.slot-you .own-assets-board>.asset-block{
+  display:flex!important;flex-direction:column!important;box-sizing:border-box!important;
+  width:auto!important;max-width:none!important;min-width:0!important;min-height:0!important;
+  padding:9px!important;border-radius:12px!important;
+  border:1px solid rgba(221,229,245,.13)!important;
+  background:rgba(255,255,255,.035)!important;
+}
+.slot-you .own-assets-board .asset-label{
+  display:block!important;flex:0 0 auto!important;margin:0 0 8px!important;
+  font-size:10px!important;letter-spacing:.12em!important;line-height:1.2!important;
+}
+.slot-you .own-assets-board .bank-cards,
+.slot-you .own-assets-board .property-sets{
+  display:flex!important;flex:1 1 auto!important;align-items:flex-end!important;
+  box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;
+  min-height:clamp(170px,14vw,220px)!important;max-height:clamp(190px,16vw,240px)!important;
+  padding:8px 7px 12px!important;gap:8px!important;
+  overflow-x:auto!important;overflow-y:hidden!important;flex-wrap:nowrap!important;
+  scrollbar-width:thin!important;overscroll-behavior-x:contain!important;
+}
+/* Match the hand-card wrapper dimensions exactly at each breakpoint. */
+.slot-you .own-assets-board .public-money-card,
+.slot-you .own-assets-board .public-property-card{
+  position:relative!important;flex:0 0 clamp(118px,9.3vw,148px)!important;
+  width:clamp(118px,9.3vw,148px)!important;min-width:clamp(118px,9.3vw,148px)!important;
+  height:auto!important;aspect-ratio:2.5/3.5!important;overflow:visible!important;
+  filter:drop-shadow(0 7px 8px rgba(0,0,0,.35))!important;
+}
+.slot-you .own-assets-board .public-money-card>.deal-card,
+.slot-you .own-assets-board .public-property-card>.deal-card{
+  position:absolute!important;left:5%!important;top:5%!important;width:90%!important;height:90%!important;
+  transform:scale(1.112)!important;transform-origin:center!important;
+  aspect-ratio:2.5/3.5!important;overflow:hidden!important;
+}
+.slot-you .own-assets-board .public-property-set{
+  display:flex!important;flex:0 0 auto!important;flex-wrap:nowrap!important;align-items:flex-end!important;
+  width:max-content!important;max-width:none!important;min-width:0!important;
+  gap:8px!important;padding:5px!important;margin:0 3px 0 0!important;
+}
+.slot-you .own-assets-board .public-property-set .public-property-card{flex:0 0 clamp(118px,9.3vw,148px)!important}
+@media(max-width:900px){
+  .slot-you{width:96vw!important;max-width:96vw!important;bottom:1%!important}
+  .slot-you .player-board{padding:9px!important}
+  .slot-you .own-assets-board{grid-template-columns:minmax(125px,25%) minmax(0,1fr)!important;gap:8px!important}
+  .slot-you .own-assets-board>.asset-block{padding:7px!important}
+  .slot-you .own-assets-board .bank-cards,.slot-you .own-assets-board .property-sets{min-height:clamp(150px,17vw,190px)!important;max-height:205px!important}
+  .slot-you .own-assets-board .public-money-card,.slot-you .own-assets-board .public-property-card,
+  .slot-you .own-assets-board .public-property-set .public-property-card{
+    flex-basis:clamp(104px,12vw,128px)!important;width:clamp(104px,12vw,128px)!important;min-width:clamp(104px,12vw,128px)!important;
+  }
+}
+@media(max-width:620px){
+  .slot-you{width:98vw!important;max-width:98vw!important;bottom:1%!important}
+  .slot-you .player-board{padding:6px!important;border-radius:11px!important}
+  .slot-you .own-assets-board{grid-template-columns:minmax(96px,27%) minmax(0,1fr)!important;gap:5px!important}
+  .slot-you .own-assets-board>.asset-block{padding:5px!important;border-radius:8px!important}
+  .slot-you .own-assets-board .asset-label{font-size:8px!important;margin-bottom:5px!important}
+  .slot-you .own-assets-board .bank-cards,.slot-you .own-assets-board .property-sets{min-height:clamp(128px,35vw,158px)!important;max-height:165px!important;padding:5px 4px 9px!important;gap:5px!important}
+  .slot-you .own-assets-board .public-money-card,.slot-you .own-assets-board .public-property-card,
+  .slot-you .own-assets-board .public-property-set .public-property-card{
+    flex-basis:88px!important;width:88px!important;min-width:88px!important;
+  }
+  .slot-you .own-assets-board .public-property-set{gap:4px!important;padding:3px!important}
+}
+
+
+/* V26 — current player's placed assets only. Independent, content-sized trays.
+   Card renderer, artwork, typography and card proportions remain untouched. */
+#slotYou .player-board.is-you{display:block!important;width:max-content!important;max-width:92vw!important;min-width:0!important;padding:8px!important;overflow:visible!important}
+#slotYou .player-board.is-you .own-assets-board{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:stretch!important;justify-content:flex-start!important;gap:9px!important;width:max-content!important;max-width:calc(92vw - 16px)!important;min-width:0!important;margin:0!important}
+#slotYou .player-board.is-you .own-assets-board>.asset-block{display:flex!important;flex:0 1 auto!important;flex-direction:column!important;align-self:stretch!important;width:max-content!important;min-width:0!important;max-width:calc(92vw - 16px)!important;padding:8px!important;box-sizing:border-box!important}
+#slotYou .player-board.is-you .own-assets-board.has-bank.has-properties>.asset-block{max-width:calc(46vw - 18px)!important}
+#slotYou .player-board.is-you .own-assets-board .asset-label{flex:0 0 auto!important;white-space:nowrap!important;margin:0 0 7px!important}
+#slotYou .player-board.is-you .own-assets-board .bank-cards,#slotYou .player-board.is-you .own-assets-board .property-sets{display:flex!important;flex:0 1 auto!important;flex-wrap:nowrap!important;align-items:flex-end!important;justify-content:flex-start!important;width:max-content!important;min-width:0!important;max-width:100%!important;min-height:0!important;max-height:none!important;height:auto!important;padding:5px 5px 10px!important;gap:8px!important;overflow-x:auto!important;overflow-y:hidden!important;overscroll-behavior-x:contain!important;scrollbar-width:thin!important}
+#slotYou .player-board.is-you .own-assets-board .public-money-card,#slotYou .player-board.is-you .own-assets-board .public-property-card{flex:0 0 clamp(118px,9.3vw,148px)!important;width:clamp(118px,9.3vw,148px)!important;min-width:clamp(118px,9.3vw,148px)!important;height:auto!important;aspect-ratio:2.5/3.5!important}
+#slotYou .player-board.is-you .own-assets-board .public-property-set{display:flex!important;flex:0 0 auto!important;flex-wrap:nowrap!important;align-items:flex-end!important;width:max-content!important;max-width:none!important;min-width:0!important;gap:8px!important;margin:0 3px 0 0!important;padding:4px!important}
+#slotYou .player-board.is-you .own-assets-board .public-property-set .public-property-card{flex:0 0 clamp(118px,9.3vw,148px)!important}
+@media(max-width:900px){#slotYou .player-board.is-you{max-width:94vw!important}#slotYou .player-board.is-you .own-assets-board{max-width:calc(94vw - 12px)!important;gap:6px!important}#slotYou .player-board.is-you .own-assets-board.has-bank.has-properties>.asset-block{max-width:calc(47vw - 14px)!important}#slotYou .player-board.is-you .own-assets-board>.asset-block{padding:6px!important}#slotYou .player-board.is-you .own-assets-board .public-money-card,#slotYou .player-board.is-you .own-assets-board .public-property-card,#slotYou .player-board.is-you .own-assets-board .public-property-set .public-property-card{flex-basis:clamp(104px,12vw,128px)!important;width:clamp(104px,12vw,128px)!important;min-width:clamp(104px,12vw,128px)!important}}
+@media(max-width:620px){#slotYou .player-board.is-you{max-width:96vw!important;padding:5px!important}#slotYou .player-board.is-you .own-assets-board{max-width:calc(96vw - 10px)!important;gap:5px!important}#slotYou .player-board.is-you .own-assets-board.has-bank.has-properties>.asset-block{max-width:calc(48vw - 12px)!important}#slotYou .player-board.is-you .own-assets-board>.asset-block{padding:5px!important}#slotYou .player-board.is-you .own-assets-board .public-money-card,#slotYou .player-board.is-you .own-assets-board .public-property-card,#slotYou .player-board.is-you .own-assets-board .public-property-set .public-property-card{flex-basis:88px!important;width:88px!important;min-width:88px!important}}
+
+#slotYou .player-board.is-you.is-empty-own-board{display:none!important}
