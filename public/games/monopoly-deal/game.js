@@ -3,7 +3,7 @@ import { cardCatalog, renderCard } from './card-renderer.js';
 (() => {
   const $ = selector => document.querySelector(selector);
   const socket = window.mainSocket;
-  const state = { room: null, selected: null, roomCode: null };
+  const state = { room: null, selected: null, roomCode: null, paymentPrompted: null, rentDraft: null, paymentSelection: new Set(), actionDraft: null, actionPrompted: null };
   const playable = cardCatalog.filter(card => card.type !== 'quick-start');
   const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   const colorNames = {
@@ -311,6 +311,8 @@ import { cardCatalog, renderCard } from './card-renderer.js';
     return [...groups.values()].map(group => {
       const setSize = setSizes[group.color] || 3;
       const isComplete = group.cards.length >= setSize;
+      const buildings = (getTableFor(state.room, ownerId).buildings || []).filter(building => building.color === group.color);
+      const buildingHTML = buildings.map(building => `<span class="set-building-chip">${building.buildingType === 'hotel' ? 'HOTEL' : 'EV'} · ${esc(colorNames[group.color] || group.color)}</span>`).join('');
       return `
       <div class="public-property-set ${isComplete ? 'is-complete-set' : ''}" data-color="${esc(group.color)}">
         ${group.cards.map(card => {
@@ -327,6 +329,7 @@ import { cardCatalog, renderCard } from './card-renderer.js';
             ${isWild && (card.multicolor || (card.colors || []).length > 1) && card.assignedColor ? `<span class="wild-assigned-chip band-${esc(card.assignedColor)}"><b>SEÇİLİ RENK</b><strong>${esc(colorNames[card.assignedColor] || card.assignedColor)}</strong>${canSwitchWild ? '<i>↻</i>' : ''}</span>` : isWild && (card.multicolor || (card.colors || []).length > 1) ? `<span class="wild-assigned-chip wild-unassigned-chip"><b>RENK SEÇİLMEDİ</b><strong>${(card.colors || []).map(c => esc(colorNames[c] || c)).join(' / ')}</strong></span>` : ''}
           </div>`;
         }).join('')}
+        ${buildingHTML}
       </div>`;
     }).join('');
   }
@@ -439,7 +442,7 @@ import { cardCatalog, renderCard } from './card-renderer.js';
       if (ownedColor && (selected.colors || []).includes(ownedColor)) return true;
       return Array.isArray(property.colors) && property.colors.some(color => (selected.colors || []).includes(color));
     });
-    const canPlayType = selected && ['money','property','property-wild','rent'].includes(selected.type);
+    const canPlayType = selected && ['money','property','property-wild','rent','action'].includes(selected.type);
     const mustDiscard = hand.length > 7 && isMyTurn;
     $('#selectedInfo').textContent = selected
       ? (selected.type === 'property-wild' ? `${selected.title} · Renk seçerek veya direkt tapuya koy (sonra değiştirilebilir)`
@@ -450,7 +453,8 @@ import { cardCatalog, renderCard } from './card-renderer.js';
     $('#playSelected').disabled = !isMyTurn || !canPlayType || (me?.movesLeft ?? 0) <= 0;
     $('#playSelected').textContent = selected?.type === 'money' ? 'Bankaya koy'
       : ['property','property-wild'].includes(selected?.type) ? 'Tapuya koy'
-      : selected?.type === 'rent' ? (hasRentMatch ? 'Kirayı ortaya koy' : 'Bankaya koy')
+      : selected?.type === 'rent' ? (hasRentMatch ? 'Kirayı iste' : 'Bankaya koy')
+      : selected?.type === 'action' ? 'Aksiyon kartını oyna'
       : 'Oyna';
     $('#discardSelected').hidden = !mustDiscard;
     $('#discardSelected').disabled = !mustDiscard || !selected || selected.type === 'property-wild';
@@ -618,10 +622,138 @@ import { cardCatalog, renderCard } from './card-renderer.js';
       : `${current?.name || 'Rakip'} hamlesini yapıyor…`;
   }
 
+  function closeRentModal() { $('#rentActionModal').hidden = true; state.rentDraft = null; }
+  function promptForRent(card) {
+    const room = state.room;
+    const myProps = getTableFor(room, room.you).properties || [];
+    const validColors = (card.colors || []).filter(color => myProps.some(p => (p.assignedColor || p.color || p.colors?.[0]) === color));
+    const isWildRent = card.id === 'rent-wild' || card.multicolor === true;
+    state.rentDraft = { card, validColors, color: null, isWildRent };
+    $('#rentActionTitle').textContent = isWildRent ? 'Wild kira · Renk ve oyuncu seç' : 'Kira · Renk grubunu seç';
+    $('#rentActionDesc').textContent = validColors.length ? 'Kira alacağın tapu grubunu seç. İki renkli kira kartı tüm rakiplerden kira alır.' : 'Bu kartı bankaya koyabilir veya önce uygun tapu açabilirsin.';
+    $('#rentColorChoices').hidden = false;
+    $('#rentTargetChoices').hidden = true;
+    $('#rentColorChoices').innerHTML = validColors.map(color => {
+      const group = myProps.filter(p => (p.assignedColor || p.color || p.colors?.[0]) === color);
+      const ladder = group[0]?.rentByColor?.[color] || group[0]?.rent || rentTablesByColor[color] || [];
+      const baseRent = Number(ladder[Math.min(group.length, ladder.length) - 1] || 0);
+      const buildings = (getTableFor(room, room.you).buildings || []).filter(building => building.color === color);
+      const bonus = buildings.reduce((sum, building) => sum + (building.buildingType === 'hotel' ? 4 : 3), 0);
+      const rent = baseRent + bonus;
+      const allTargets = room.players.filter(player => player.id !== room.you).length;
+      const total = rent * (isWildRent ? 1 : allTargets);
+      return `<button type="button" class="deal-choice" data-rent-color="${esc(color)}"><strong>${esc(colorNames[color] || color)}</strong><small>${group.length} tapu · taban M${baseRent}${bonus ? ` + bina M${bonus}` : ''} = kişi başı M${rent}</small><small>${isWildRent ? `Seçilecek 1 oyuncudan M${rent}` : `${allTargets} rakibin her birinden M${rent} · toplam M${total}`}</small></button>`;
+    }).join('') || '<p class="deal-empty">Eşleşen tapun yok.</p>';
+    $('#rentBankButton').hidden = false;
+    $('#rentActionModal').hidden = false;
+  }
+  function openActionModal(card) {
+    const modal = $('#actionModal'), title = $('#actionModalTitle'), desc = $('#actionModalDesc'), choices = $('#actionChoices');
+    const room = state.room, opponents = room.players.filter(player => player.id !== room.you);
+    state.actionDraft = { card, stage: 'target', targetId: null, targetPropertyId: null, actorPropertyId: null };
+    title.textContent = card.title;
+    if (card.id === 'pass-go') { send('monopoly:turn:play', { instanceId: card.instanceId }); return; }
+    if (['debt-collector','sly-deal','forced-deal','deal-breaker'].includes(card.id)) {
+      desc.textContent = card.id === 'debt-collector' ? '5M isteyeceğin oyuncuyu seç.' : 'İşlem yapacağın rakibi seç.';
+      choices.innerHTML = opponents.map(player => `<button class="deal-choice" data-action-target="${esc(player.id)}"><strong>${esc(player.name)}</strong><small>${player.cardCount} el kartı · M${player.bankValue} banka</small></button>`).join('');
+    } else if (card.id === 'birthday') {
+      send('monopoly:turn:play', { instanceId: card.instanceId }); return;
+    } else if (['just-say-no','double-rent'].includes(card.id)) {
+      desc.textContent = 'Bu aksiyon kartını bankaya koyabilirsin.';
+      choices.innerHTML = '<button class="deal-choice" data-action-bank="1"><strong>Bankaya koy</strong><small>Para olarak değerlendir</small></button>';
+    } else if (['house','hotel'].includes(card.id)) {
+      const mine = getTableFor(room, room.you).properties || [];
+      const colors = [...new Set(mine.map(p => p.assignedColor || p.color || p.colors?.[0]).filter(Boolean))];
+      const complete = colors.filter(color => mine.filter(p => (p.assignedColor || p.color || p.colors?.[0]) === color).length >= (mine.find(p => (p.assignedColor || p.color || p.colors?.[0]) === color)?.setSize || setSizes[color]));
+      const eligible = complete.filter(color => {
+        const existing = (getTableFor(room, room.you).buildings || []).filter(b => b.color === color);
+        return card.id === 'house' ? !existing.some(b => b.buildingType === 'house') : existing.some(b => b.buildingType === 'house') && !existing.some(b => b.buildingType === 'hotel');
+      });
+      desc.textContent = card.id === 'house' ? 'Evi tamamlanmış bir sete yerleştir veya bankana koy.' : 'Oteli ev bulunan tamamlanmış bir sete yerleştir veya bankana koy.';
+      choices.innerHTML = eligible.map(color => `<button class="deal-choice" data-building-color="${esc(color)}"><strong>${esc(colorNames[color] || color)}</strong><small>${card.id === 'house' ? 'Ev yerleştir' : 'Otel yerleştir'}</small></button>`).join('') + '<button class="deal-choice" data-action-bank="1"><strong>Bankaya koy</strong><small>Normal para değeri</small></button>';
+    } else { desc.textContent = 'Bu kart için işlem seç.'; choices.innerHTML = '<p class="deal-empty">Bu kart henüz desteklenmiyor.</p>'; }
+    modal.hidden = false;
+  }
+  function closeActionModal() { $('#actionModal').hidden = true; state.actionDraft = null; }
+  function showActionPropertyChoices(targetId) {
+    const draft = state.actionDraft, room = state.room;
+    const target = getTableFor(room, targetId), own = getTableFor(room, room.you);
+    draft.targetId = targetId; draft.stage = 'target-property';
+    let candidates = target.properties || [];
+    if (['sly-deal','forced-deal'].includes(draft.card.id)) candidates = candidates.filter(card => {
+      const color = card.assignedColor || card.color || card.colors?.[0];
+      const group = candidates.filter(p => (p.assignedColor || p.color || p.colors?.[0]) === color);
+      return group.length < (card.setSize || setSizes[color] || 3);
+    });
+    if (draft.card.id === 'deal-breaker') candidates = candidates.filter(card => {
+      const color = card.assignedColor || card.color || card.colors?.[0];
+      const group = candidates.filter(p => (p.assignedColor || p.color || p.colors?.[0]) === color);
+      return group.length >= (card.setSize || setSizes[color] || 3);
+    });
+    const choices = $('#actionChoices');
+    if (draft.card.id === 'forced-deal') {
+      $('#actionModalDesc').textContent = 'Önce rakibinden alacağın tapuyu seç.';
+    } else $('#actionModalDesc').textContent = draft.card.id === 'deal-breaker' ? 'Haciz edeceğin tamamlanmış setten bir tapu seç.' : 'Almak istediğin tamamlanmamış set tapusunu seç.';
+    choices.innerHTML = candidates.map(card => `<button class="deal-choice" data-action-property="${esc(card.instanceId)}"><strong>${esc(card.title)}</strong><small>${esc(colorNames[card.assignedColor || card.color] || card.assignedColor || card.color || 'Joker')}</small></button>`).join('') || '<p class="deal-empty">Uygun tapu bulunamadı.</p>';
+  }
+  function showForcedOwnPropertyChoices() {
+    const ownAll = getTableFor(state.room, state.room.you).properties || [];
+    const own = ownAll.filter(card => { const color = card.assignedColor || card.color || card.colors?.[0]; const count = ownAll.filter(p => (p.assignedColor || p.color || p.colors?.[0]) === color).length; return count < (card.setSize || setSizes[color] || 3); });
+    $('#actionModalDesc').textContent = 'Karşılığında kendi vereceğin tapuyu seç.';
+    $('#actionChoices').innerHTML = own.map(card => `<button class="deal-choice" data-action-own-property="${esc(card.instanceId)}"><strong>${esc(card.title)}</strong><small>${esc(colorNames[card.assignedColor || card.color] || card.color || 'Joker')}</small></button>`).join('') || '<p class="deal-empty">Takas edilecek tapun yok.</p>';
+  }
+
+  function openPaymentModal(payment) {
+    const mine = getTableFor(state.room, state.room.you);
+    const assets = [...(mine.bank || []), ...(mine.properties || [])];
+    state.paymentSelection = new Set();
+    $('#paymentTitle').textContent = `${payment.amount}M ödeme yap`;
+    $('#paymentDescription').textContent = 'Banka kartlarını veya tapularını seç. Tapu olarak verdiğin kart karşı tarafa yalnızca üzerindeki para değeriyle geçer.';
+    $('#paymentAssets').innerHTML = assets.map(card => {
+      const value = Number(card.value ?? card.bankValue ?? card.price ?? 0);
+      const type = card.type === 'property' || card.type === 'property-wild' ? 'TAPU' : 'BANKA';
+      return `<button type="button" class="payment-asset" draggable="true" data-payment-card="${esc(card.instanceId)}"><span class="payment-asset-type">${type}</span><strong>${esc(card.title)}</strong><small>${value}M · seçmek için tıkla / sürükle</small></button>`;
+    }).join('') || '<p class="deal-empty">Masanda ödeme yapabileceğin kart kalmadı.</p>';
+    $('#paymentHint').textContent = `Borç: ${payment.amount}M · Para üstü verilmez. Tüm varlıklarını verirsen kalan borç silinir.`;
+    updatePaymentSelection(payment, assets);
+    $('#paymentModal').hidden = false;
+  }
+  function updatePaymentSelection(payment, assets) {
+    const total = assets.filter(card => state.paymentSelection.has(card.instanceId)).reduce((sum, card) => sum + Number(card.value ?? card.bankValue ?? card.price ?? 0), 0);
+    const allSelected = assets.length > 0 && state.paymentSelection.size === assets.length;
+    $('#paymentTotal').textContent = `${total}M / ${payment.amount}M`;
+    $('#confirmPayment').disabled = !(total >= payment.amount || allSelected || assets.length === 0);
+    $('#confirmPayment').textContent = assets.length === 0 ? 'Borcu kapat' : 'Ödemeyi yap';
+    $('#paymentAssets').querySelectorAll('[data-payment-card]').forEach(el => el.classList.toggle('is-selected', state.paymentSelection.has(el.dataset.paymentCard)));
+    $('#paymentDropzone').classList.toggle('has-cards', state.paymentSelection.size > 0);
+    $('#paymentDropzone').textContent = state.paymentSelection.size ? `${state.paymentSelection.size} kart seçildi · toplam ${total}M` : 'Kartları buraya sürükle veya listeden seç';
+  }
+  function maybePromptPayment(room) {
+    const payment = room.pendingPayment;
+    if (!payment || payment.debtorId !== room.you) { $('#paymentModal').hidden = true; return; }
+    if (state.paymentPrompted !== payment.id) {
+      state.paymentPrompted = payment.id;
+      openPaymentModal(payment);
+    }
+  }
+
+  function maybePromptAction(room) {
+    const pending = room.pendingAction;
+    if (!pending || pending.targetId !== room.you) { $('#actionResponseModal').hidden = true; state.actionPrompted = null; return; }
+    if (state.actionPrompted === pending.id) return;
+    state.actionPrompted = pending.id;
+    const actor = room.players.find(player => player.id === pending.actorId);
+    $('#actionResponseTitle').textContent = `${actor?.name || 'Rakip'} · ${pending.cardTitle}`;
+    $('#actionResponseDesc').textContent = 'Bu aksiyonu kabul edebilir veya elindeki Reddet kartıyla iptal edebilirsin.';
+    $('#actionRespondNope').hidden = !(room.hand || []).some(card => card.id === 'just-say-no');
+    $('#actionResponseModal').hidden = false;
+  }
+
   function renderState(room) {
     if (!room) return;
+    if (!room.pendingPayment) state.paymentPrompted = null;
     if (room.status === 'waiting') renderWaiting(room);
-    else renderGame(room);
+    else { renderGame(room); maybePromptPayment(room); maybePromptAction(room); }
   }
 
   let uiScale = 1;
@@ -944,7 +1076,7 @@ import { cardCatalog, renderCard } from './card-renderer.js';
       assetModal.querySelector('.opponent-assets-content').innerHTML = cards.length
         ? (kind === 'properties'
           ? `<div class="expanded-property-groups">${propertyMarkup(cards, ownerId, false)}</div>`
-          : cards.map(card => `<div class="expanded-asset-card">${renderCard(cardData(card))}<span>${esc(card.title || 'Kart')}</span></div>`).join(''))
+          : `<div class="expanded-bank-cards">${cards.map(card => `<div class="expanded-asset-card">${renderCard(cardData(card))}<span>${esc(card.title || 'Kart')}</span></div>`).join('')}</div>`)
         : '<p class="opponent-assets-empty">Henüz kart yok.</p>';
       assetModal.hidden = false;
       // Modal cards are inserted after the regular board render; observe them too
@@ -957,6 +1089,80 @@ import { cardCatalog, renderCard } from './card-renderer.js';
   });
   document.addEventListener('keydown', event => { if (event.key === 'Escape') closeOpponentAssets(); });
 
+  $('#rentColorChoices').addEventListener('click', event => {
+    const button = event.target.closest('[data-rent-color]'); if (!button || !state.rentDraft) return;
+    const draft = state.rentDraft; draft.color = button.dataset.rentColor;
+    if (!draft.isWildRent) {
+      send('monopoly:turn:play', { instanceId: draft.card.instanceId, rentColor: draft.color });
+      closeRentModal(); return;
+    }
+    const opponents = state.room.players.filter(player => player.id !== state.room.you);
+    $('#rentColorChoices').hidden = true; $('#rentTargetChoices').hidden = false;
+    $('#rentTargetChoices').innerHTML = opponents.map(player => `<button type="button" class="deal-choice" data-rent-target="${esc(player.id)}"><strong>${esc(player.name)}</strong><small>Bu oyuncudan kira al</small></button>`).join('');
+    $('#rentActionDesc').textContent = 'Wild kira yalnızca seçtiğin tek oyuncudan tahsil edilir.';
+  });
+  $('#rentTargetChoices').addEventListener('click', event => {
+    const button = event.target.closest('[data-rent-target]'); if (!button || !state.rentDraft) return;
+    send('monopoly:turn:play', { instanceId: state.rentDraft.card.instanceId, rentColor: state.rentDraft.color, targetId: button.dataset.rentTarget });
+    closeRentModal();
+  });
+  $('#rentBankButton').addEventListener('click', () => {
+    if (!state.rentDraft) return;
+    send('monopoly:turn:play', { instanceId: state.rentDraft.card.instanceId, bankCard: true });
+    closeRentModal();
+  });
+  document.querySelectorAll('[data-close-rent]').forEach(button => button.addEventListener('click', closeRentModal));
+  $('#actionChoices').addEventListener('click', event => {
+    const button = event.target.closest('button'); if (!button || !state.actionDraft) return;
+    const draft = state.actionDraft;
+    if (button.dataset.actionBank) { send('monopoly:turn:play', { instanceId: draft.card.instanceId, bankCard: true }); closeActionModal(); return; }
+    if (button.dataset.buildingColor) { send('monopoly:turn:play', { instanceId: draft.card.instanceId, buildingColor: button.dataset.buildingColor }); closeActionModal(); return; }
+    if (button.dataset.actionTarget) {
+      if (draft.card.id === 'debt-collector') { send('monopoly:turn:play', { instanceId: draft.card.instanceId, targetId: button.dataset.actionTarget }); closeActionModal(); }
+      else showActionPropertyChoices(button.dataset.actionTarget);
+      return;
+    }
+    if (button.dataset.actionProperty) {
+      draft.targetPropertyId = button.dataset.actionProperty;
+      if (draft.card.id === 'forced-deal') showForcedOwnPropertyChoices();
+      else { send('monopoly:turn:play', { instanceId: draft.card.instanceId, targetId: draft.targetId, targetPropertyId: draft.targetPropertyId }); closeActionModal(); }
+      return;
+    }
+    if (button.dataset.actionOwnProperty) {
+      send('monopoly:turn:play', { instanceId: draft.card.instanceId, targetId: draft.targetId, targetPropertyId: draft.targetPropertyId, actorPropertyId: button.dataset.actionOwnProperty }); closeActionModal();
+    }
+  });
+  $('#closeActionModal').addEventListener('click', closeActionModal);
+  $('#actionModal').addEventListener('click', event => { if (event.target.id === 'actionModal') closeActionModal(); });
+  $('#actionRespondAccept').addEventListener('click', () => { send('monopoly:action:respond', { accept: true }); $('#actionResponseModal').hidden = true; });
+  $('#actionRespondNope').addEventListener('click', () => {
+    const nope = (state.room?.hand || []).find(card => card.id === 'just-say-no');
+    if (!nope) { toast('Elinde Reddet kartı yok.'); return; }
+    send('monopoly:action:respond', { justNoInstanceId: nope.instanceId }); $('#actionResponseModal').hidden = true;
+  });
+
+  $('#paymentAssets').addEventListener('click', event => {
+    const card = event.target.closest('[data-payment-card]'); if (!card || !state.room?.pendingPayment) return;
+    const id = card.dataset.paymentCard;
+    state.paymentSelection.has(id) ? state.paymentSelection.delete(id) : state.paymentSelection.add(id);
+    updatePaymentSelection(state.room.pendingPayment, [...(getTableFor(state.room, state.room.you).bank || []), ...(getTableFor(state.room, state.room.you).properties || [])]);
+  });
+  $('#paymentAssets').addEventListener('dragstart', event => {
+    const card = event.target.closest('[data-payment-card]'); if (card) event.dataTransfer.setData('text/plain', card.dataset.paymentCard);
+  });
+  $('#paymentDropzone').addEventListener('dragover', event => event.preventDefault());
+  $('#paymentDropzone').addEventListener('drop', event => {
+    event.preventDefault(); const id = event.dataTransfer.getData('text/plain'); if (!id || !state.room?.pendingPayment) return;
+    state.paymentSelection.add(id);
+    const mine = getTableFor(state.room, state.room.you);
+    updatePaymentSelection(state.room.pendingPayment, [...(mine.bank || []), ...(mine.properties || [])]);
+  });
+  $('#confirmPayment').addEventListener('click', () => {
+    if (!state.room?.pendingPayment) return;
+    send('monopoly:payment:make', { instanceIds: [...state.paymentSelection] });
+    $('#paymentModal').hidden = true;
+  });
+
   $('#drawPile').addEventListener('click', () => toast('Kart çekme otomatik olarak turun başında gerçekleşir.'));
   $('#playSelected').addEventListener('click', () => {
     if (!state.selected) return;
@@ -965,6 +1171,11 @@ import { cardCatalog, renderCard } from './card-renderer.js';
       openWildColorChooser(cardData(selected), 'play');
       return;
     }
+    if (selected?.type === 'rent') {
+      promptForRent(selected);
+      return;
+    }
+    if (selected?.type === 'action') { openActionModal(selected); return; }
     send('monopoly:turn:play', { instanceId: state.selected });
   });
   $('#discardSelected').addEventListener('click', () => {
@@ -1001,6 +1212,7 @@ import { cardCatalog, renderCard } from './card-renderer.js';
     socket.on('monopoly:state', renderState);
     socket.on('monopoly:error', data => {
       feedback(data.message || 'Bir hata oluştu.'); toast(data.message || 'Bir hata oluştu.');
+      if (state.room?.pendingPayment?.debtorId === state.room?.you) { state.paymentPrompted = null; maybePromptPayment(state.room); }
     });
   }
 })();

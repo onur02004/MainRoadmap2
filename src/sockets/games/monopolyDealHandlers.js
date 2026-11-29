@@ -105,6 +105,8 @@ function publicPlayers(room) {
     bankValue: player.bank.reduce((sum, card) => sum + Number(card.value || card.bankValue || 0), 0),
     bankCount: player.bank.length,
     propertyCount: player.properties.length,
+    houseCount: (player.buildings || []).filter(b => b.buildingType === 'house').length,
+    hotelCount: (player.buildings || []).filter(b => b.buildingType === 'hotel').length,
     movesLeft: player.movesLeft ?? 0,
     mustDiscard: player.hand.length > 7,
     properties: player.properties.map(property => ({
@@ -170,9 +172,12 @@ function snapshotFor(room, userId) {
     table: room.players.map(player => ({
       playerId: player.userId,
       bank: player.bank.map(card => ({ ...card })),
-      properties: player.properties.map(card => ({ ...card }))
+      properties: player.properties.map(card => ({ ...card })),
+      buildings: (player.buildings || []).map(card => ({ ...card }))
     })),
     message: room.message,
+    pendingPayment: room.pendingPayment ? { ...room.pendingPayment } : null,
+    pendingAction: room.pendingAction ? { ...room.pendingAction } : null,
     firstPlayerId: room.firstPlayerId
   };
 }
@@ -205,6 +210,7 @@ function createPlayer(socket, isHost = false) {
     hand: [],
     bank: [],
     properties: [],
+    buildings: [],
     movesLeft: 0,
     isHost
   };
@@ -224,6 +230,8 @@ function createRoom(socket) {
     currentPlayerId: null,
     turnNumber: 0,
     message: `${player.name} masayı oluşturdu. Oyuncular bekleniyor.`,
+    pendingPayment: null,
+    pendingAction: null,
     reconnectTimers: new Map(),
     createdAt: Date.now()
   };
@@ -245,9 +253,10 @@ function startGame(io, room) {
     player.properties = [];
   }
 
-  const host = room.players.find(player => player.userId === room.hostId);
-  if (!host) throw new Error('Oda sahibi bulunamadı.');
-  host.hand.push(...drawFromTop(room.deck, 2));
+  const firstPlayer = room.players.find(player => player.userId === room.firstPlayerId);
+  if (!firstPlayer) throw new Error('İlk oyuncu bulunamadı.');
+  // The first player receives the normal two-card start-of-turn draw.
+  firstPlayer.hand.push(...drawFromTop(room.deck, 2));
 
   console.info(
     `[MonopolyDeal][${room.code}] INITIAL DEAL: ` +
@@ -258,9 +267,9 @@ function startGame(io, room) {
   room.status = 'playing';
   room.currentPlayerId = room.firstPlayerId;
   room.turnNumber = 1;
-  const firstPlayer = room.players.find(player => player.userId === room.currentPlayerId);
-  if (firstPlayer) firstPlayer.movesLeft = 3;
-  room.message = `${firstPlayer?.name || room.players[0].name} oyuna başlıyor · 3 hamle hakkı.`;
+  const startingPlayer = room.players.find(player => player.userId === room.currentPlayerId);
+  if (startingPlayer) startingPlayer.movesLeft = 3;
+  room.message = `${startingPlayer?.name || room.players[0].name} 2 kart çekti ve oyuna başlıyor · 3 hamle hakkı.`;
   room.players.forEach(player => updatePresence(io, player, 'playing'));
   emitState(io, room);
 }
@@ -325,6 +334,52 @@ function allowedWildColors(card) {
   return Array.isArray(card.colors) && card.colors.length ? card.colors : ALL_PROPERTY_COLORS;
 }
 
+
+function propertyColor(card) { return card.assignedColor || card.color || card.colors?.[0] || null; }
+function setSizeFor(player, color) {
+  const cards = player.properties.filter(card => propertyColor(card) === color);
+  return Number(cards[0]?.setSize || cards[0]?.setSizeByColor?.[color] || (color === 'railroad' ? 4 : ['brown','dark-blue','utility'].includes(color) ? 2 : 3));
+}
+function isCompleteSet(player, color) {
+  return player.properties.filter(card => propertyColor(card) === color).length >= setSizeFor(player, color);
+}
+function finishPendingAction(io, room, accepted) {
+  const pending = room.pendingAction;
+  if (!pending) throw new Error('Bekleyen aksiyon bulunamadı.');
+  const actor = room.players.find(p => p.userId === pending.actorId);
+  const target = room.players.find(p => p.userId === pending.targetId);
+  if (!actor || !target) throw new Error('Oyunculardan biri artık masada değil.');
+  if (!accepted) {
+    room.message = `${target.name}, ${pending.cardTitle} aksiyonunu reddetti.`;
+    room.pendingAction = null;
+    return;
+  }
+  if (pending.kind === 'sly-deal' || pending.kind === 'deal-breaker') {
+    const prop = target.properties.find(card => card.instanceId === pending.targetPropertyId);
+    if (!prop) throw new Error('Alınacak tapu artık mevcut değil.');
+    const color = propertyColor(prop);
+    if (pending.kind === 'sly-deal' && isCompleteSet(target, color)) throw new Error('Tamamlanmış setten tapu alınamaz.');
+    if (pending.kind === 'deal-breaker' && !isCompleteSet(target, color)) throw new Error('Haciz yalnızca tamamlanmış bir seti alabilir.');
+    const set = pending.kind === 'deal-breaker' ? target.properties.filter(card => propertyColor(card) === color) : [prop];
+    target.properties = target.properties.filter(card => !set.includes(card));
+    actor.properties.push(...set);
+    if (pending.kind === 'deal-breaker') {
+      const buildings = (target.buildings || []).filter(building => building.color === color);
+      target.buildings = (target.buildings || []).filter(building => building.color !== color);
+      actor.buildings ||= []; actor.buildings.push(...buildings);
+    }
+    room.message = `${actor.name}, ${target.name} oyuncusundan ${pending.kind === 'deal-breaker' ? `${color} setini` : prop.title + ' tapusunu'} aldı.`;
+  } else if (pending.kind === 'forced-deal') {
+    const theirs = target.properties.find(card => card.instanceId === pending.targetPropertyId);
+    const mine = actor.properties.find(card => card.instanceId === pending.actorPropertyId);
+    if (!theirs || !mine) throw new Error('Takas tapularından biri artık mevcut değil.');
+    const a = actor.properties.indexOf(mine), b = target.properties.indexOf(theirs);
+    actor.properties[a] = theirs; target.properties[b] = mine;
+    room.message = `${actor.name} ve ${target.name} tapularını takas etti.`;
+  }
+  room.pendingAction = null;
+}
+
 export function registerMonopolyDealHandlers(io, socket) {
   socket.emit('monopoly:rooms:list', publicRoomList());
 
@@ -383,11 +438,12 @@ export function registerMonopolyDealHandlers(io, socket) {
     try {
       const room = requireRoom(socket);
       const player = currentPlayerFor(room, socket);
+      if (room.pendingPayment || room.pendingAction) throw new Error('Önce bekleyen işlem tamamlanmalı.');
       if (player.movesLeft <= 0) throw new Error('Hamle hakkın kalmadı. Turunu bitirebilirsin.');
       const instanceId = String(payload?.instanceId || '');
       const cardIndex = player.hand.findIndex(card => card.instanceId === instanceId);
       if (cardIndex < 0) throw new Error('Bu kart elinde bulunamadı.');
-      const [card] = player.hand.splice(cardIndex, 1);
+      const card = player.hand[cardIndex];
       const requestedColor = String(payload?.assignedColor || '');
 
       let destination;
@@ -412,23 +468,101 @@ export function registerMonopolyDealHandlers(io, socket) {
         destination = `${chosenColor} tapu grubuna`;
       } else if (card.type === 'rent') {
         const rentColors = Array.isArray(card.colors) ? card.colors : [];
-        const hasMatchingProperty = player.properties.some(property => {
-          const ownedColor = property.assignedColor || property.color || null;
-          if (ownedColor && rentColors.includes(ownedColor)) return true;
-          return Array.isArray(property.colors) && property.colors.some(color => rentColors.includes(color));
-        });
-        if (hasMatchingProperty) {
-          room.discard.push(card);
-          destination = 'orta alana';
+        const chosenColor = String(payload?.rentColor || '');
+        const matching = player.properties.filter(property =>
+          (property.assignedColor || property.color || property.colors?.[0]) === chosenColor
+        );
+        // Rent cards may always be banked for their printed bank value.
+        if (payload?.bankCard === true) {
+          player.bank.push({ ...card, value: Number(card.bankValue || 0), bankedFromAction: true });
+          destination = 'bankasına';
         } else {
-          player.bank.push(card);
-          destination = 'bankasına (eşleşen tapu olmadığı için para olarak)';
+          if (!rentColors.includes(chosenColor)) throw new Error('Kira için geçerli bir renk seçmelisin.');
+          if (!matching.length) throw new Error('Seçtiğin renkte açık tapun yok.');
+          const rentCard = matching[0];
+          const rentValues = rentCard.rentByColor?.[chosenColor] || rentCard.rent || [];
+          const baseRent = Number(rentValues[Math.min(matching.length, rentValues.length) - 1] || 0);
+          if (!baseRent) throw new Error('Bu tapu grubu için kira miktarı hesaplanamadı.');
+          const buildings = (player.buildings || []).filter(building => building.color === chosenColor);
+          const buildingBonus = buildings.reduce((sum, building) => sum + (building.buildingType === 'hotel' ? 4 : 3), 0);
+          const amount = (baseRent + buildingBonus) * (payload?.doubleRent ? 2 : 1);
+          const opponents = room.players.filter(entry => entry.userId !== player.userId);
+          const isWildRent = card.id === 'rent-wild' || card.multicolor === true;
+          const targetId = String(payload?.targetId || '');
+          const debtors = isWildRent
+            ? opponents.filter(entry => entry.userId === targetId)
+            : opponents;
+          if (!debtors.length) throw new Error(isWildRent ? 'Kira ödeyecek oyuncuyu seçmelisin.' : 'Ödeme yapacak rakip bulunamadı.');
+          room.discard.push(card);
+          room.pendingPayment = {
+            id: randomUUID(), creditorId: player.userId, debtorId: debtors[0].userId,
+            remainingDebtorIds: debtors.slice(1).map(entry => entry.userId),
+            amount, color: chosenColor, rentCardTitle: card.title,
+            createdAt: Date.now()
+          };
+          destination = isWildRent
+            ? `kira isteği olarak ${debtors[0].name} oyuncusuna (${amount}M)`
+            : `her rakibe kira isteği olarak (${amount}M / kişi)`;
+        }
+      } else if (card.type === 'action' && payload?.bankCard === true && !['house','hotel'].includes(card.id)) {
+        const actionValues = { 'deal-breaker': 5, 'just-say-no': 4, 'pass-go': 1, 'forced-deal': 3, 'sly-deal': 3, 'debt-collector': 3, birthday: 2, 'double-rent': 1 };
+        player.bank.push({ ...card, value: Number(card.bankValue || actionValues[card.id] || 1), bankedFromAction: true });
+        destination = 'bankasına';
+      } else if (card.type === 'action' && card.id === 'pass-go') {
+        refillDeckIfNeeded(room);
+        const drawn = drawFromTop(room.deck, 2);
+        player.hand.push(...drawn);
+        destination = `2 kart çekerek (${drawn.length} kart)`;
+      } else if (card.type === 'action' && ['debt-collector','birthday'].includes(card.id)) {
+        const opponents = room.players.filter(entry => entry.userId !== player.userId);
+        const targetId = String(payload?.targetId || '');
+        const debtors = card.id === 'birthday' ? opponents : opponents.filter(entry => entry.userId === targetId);
+        if (!debtors.length) throw new Error(card.id === 'birthday' ? 'Ödeme yapacak rakip yok.' : '5M isteyeceğin oyuncuyu seçmelisin.');
+        room.pendingPayment = { id: randomUUID(), creditorId: player.userId, debtorId: debtors[0].userId,
+          remainingDebtorIds: debtors.slice(1).map(entry => entry.userId), amount: card.id === 'birthday' ? 2 : 5,
+          paymentKind: card.id, cardTitle: card.title, createdAt: Date.now() };
+        destination = card.id === 'birthday' ? 'herkesten 2M isteyerek' : `${debtors[0].name} oyuncusundan 5M isteyerek`;
+      } else if (card.type === 'action' && ['sly-deal','forced-deal','deal-breaker'].includes(card.id)) {
+        const targetId = String(payload?.targetId || '');
+        const target = room.players.find(entry => entry.userId === targetId && entry.userId !== player.userId);
+        if (!target) throw new Error('Bir rakip seçmelisin.');
+        const targetPropertyId = String(payload?.targetPropertyId || '');
+        const targetProperty = target.properties.find(entry => entry.instanceId === targetPropertyId);
+        if (!targetProperty) throw new Error('Rakibin alacağın tapusunu seçmelisin.');
+        const color = propertyColor(targetProperty);
+        if (['sly-deal','forced-deal'].includes(card.id) && isCompleteSet(target, color)) throw new Error('Tamamlanmış setten tapu alamazsın.');
+        if (card.id === 'deal-breaker' && !isCompleteSet(target, color)) throw new Error('Haciz için rakibin tamamlanmış setini seçmelisin.');
+        let actorPropertyId = null;
+        if (card.id === 'forced-deal') {
+          actorPropertyId = String(payload?.actorPropertyId || '');
+          const ownCard = player.properties.find(entry => entry.instanceId === actorPropertyId);
+          if (!ownCard) throw new Error('Takas için kendi tapularından birini seçmelisin.');
+          if (isCompleteSet(player, propertyColor(ownCard))) throw new Error('Tamamlanmış setindeki tapuyu takas edemezsin.');
+        }
+        room.pendingAction = { id: randomUUID(), kind: card.id, actorId: player.userId, targetId,
+          targetPropertyId, actorPropertyId, cardTitle: card.title, createdAt: Date.now() };
+        destination = `${target.name} oyuncusuna aksiyon isteği göndererek`;
+      } else if (card.type === 'action' && ['house','hotel'].includes(card.id)) {
+        if (payload?.bankCard === true) {
+          player.bank.push({ ...card, value: Number(card.bankValue || (card.id === 'house' ? 3 : 4)), bankedFromAction: true });
+          destination = 'bankasına';
+        } else {
+          const color = String(payload?.buildingColor || '');
+          if (!isCompleteSet(player, color)) throw new Error('Ev veya otel yalnızca tamamlanmış bir renk setine konabilir.');
+          const existing = (player.buildings || []).filter(building => building.color === color);
+          if (card.id === 'house' && existing.some(building => building.buildingType === 'house')) throw new Error('Bu sette zaten ev var.');
+          if (card.id === 'hotel' && !existing.some(building => building.buildingType === 'house')) throw new Error('Otel koymak için önce bu sette ev olmalı.');
+          if (card.id === 'hotel' && existing.some(building => building.buildingType === 'hotel')) throw new Error('Bu sette zaten otel var.');
+          player.buildings ||= [];
+          player.buildings.push({ ...card, instanceId: card.instanceId, buildingType: card.id, color });
+          destination = `${color} setine ${card.id === 'house' ? 'ev' : 'otel'} koyarak`;
         }
       } else {
-        player.hand.splice(cardIndex, 0, card);
-        throw new Error('Şimdilik para, tapu ve kira kartlarını oynayabilirsin. Diğer aksiyon kartlarını sırayla ekleyeceğiz.');
+        throw new Error('Bu kart bu işlemde kullanılamıyor.');
       }
 
+      if (card.type === 'action' && !payload?.bankCard && !['house','hotel'].includes(card.id)) room.discard.push(card);
+      player.hand.splice(cardIndex, 1);
       player.movesLeft -= 1;
       room.message = `${player.name}, ${card.title} kartını ${destination} koydu.`;
       console.info(`[MonopolyDeal][${room.code}] PLAY: ${player.name} -> ${card.title} (${card.type}); moves=${player.movesLeft}; hand=${player.hand.length}`);
@@ -438,12 +572,97 @@ export function registerMonopolyDealHandlers(io, socket) {
     }
   });
 
+  socket.on('monopoly:action:respond', payload => {
+    try {
+      const room = requireRoom(socket);
+      const player = requireMember(room, socket);
+      const pending = room.pendingAction;
+      if (!pending || pending.targetId !== player.userId) throw new Error('Sana yöneltilmiş bekleyen aksiyon yok.');
+      const justNoId = String(payload?.justNoInstanceId || '');
+      if (justNoId) {
+        const index = player.hand.findIndex(card => card.instanceId === justNoId && card.id === 'just-say-no');
+        if (index < 0) throw new Error('Reddet kartı elinde bulunamadı.');
+        const [nope] = player.hand.splice(index, 1);
+        room.discard.push(nope);
+        room.pendingAction = null;
+        room.message = `${player.name}, Reddet kartıyla ${pending.cardTitle} aksiyonunu iptal etti.`;
+      } else {
+        finishPendingAction(io, room, true);
+      }
+      emitState(io, room);
+    } catch (error) { sendError(socket, error.message || 'Aksiyon yanıtlanamadı.'); }
+  });
+
+  socket.on('monopoly:payment:make', payload => {
+    try {
+      const room = requireRoom(socket);
+      const payer = requireMember(room, socket);
+      const pending = room.pendingPayment;
+      if (room.pendingAction) throw new Error('Önce bekleyen aksiyon yanıtlanmalı.');
+      if (!pending) throw new Error('Bekleyen bir ödeme yok.');
+      if (pending.debtorId !== payer.userId) throw new Error('Bu ödemeyi yalnızca borçlu oyuncu yapabilir.');
+      const ids = Array.isArray(payload?.instanceIds) ? [...new Set(payload.instanceIds.map(String))] : [];
+      const selected = [];
+      if (!ids.length && [...payer.bank, ...payer.properties].length === 0) {
+        const creditor = room.players.find(entry => entry.userId === pending.creditorId);
+        const nextDebtorId = pending.remainingDebtorIds?.shift();
+        if (nextDebtorId) { pending.debtorId = nextDebtorId; pending.id = randomUUID(); }
+        else room.pendingPayment = null;
+        room.message = `${payer.name} oyuncusunun ödeyecek varlığı yok; bu oyuncunun borcu kapandı.`;
+        emitState(io, room);
+        return;
+      }
+      if (!ids.length) throw new Error('Ödeme için banka veya tapu kartı seçmelisin.');
+      for (const id of ids) {
+        const card = payer.bank.find(entry => entry.instanceId === id) || payer.properties.find(entry => entry.instanceId === id);
+        if (!card) throw new Error('Seçtiğin kartlardan biri masanda bulunamadı.');
+        selected.push(card);
+      }
+      const total = selected.reduce((sum, card) => sum + Number(card.value ?? card.bankValue ?? card.price ?? 0), 0);
+      const available = [...payer.bank, ...payer.properties];
+      const allAssetsSelected = available.length === selected.length;
+      if (total < pending.amount && !allAssetsSelected) {
+        throw new Error(`Seçtiğin kartların toplamı ${total}M. Borç ${pending.amount}M; ya yeterli kart seç ya da tüm varlıklarını ver.`);
+      }
+      const creditor = room.players.find(entry => entry.userId === pending.creditorId);
+      if (!creditor) throw new Error('Kira isteyen oyuncu artık odada değil.');
+      for (const card of selected) {
+        const bankIndex = payer.bank.findIndex(entry => entry.instanceId === card.instanceId);
+        if (bankIndex >= 0) {
+          payer.bank.splice(bankIndex, 1);
+          creditor.bank.push(card);
+        } else {
+          const propertyIndex = payer.properties.findIndex(entry => entry.instanceId === card.instanceId);
+          if (propertyIndex >= 0) {
+            payer.properties.splice(propertyIndex, 1);
+            // A property paid as debt becomes money in the receiver's bank, never a deed.
+            const faceValue = Number(card.value ?? card.bankValue ?? card.price ?? 0);
+            creditor.bank.push({ ...card, value: faceValue, bankedFromProperty: true, assignedColor: undefined });
+          }
+        }
+      }
+      const nextDebtorId = pending.remainingDebtorIds?.shift();
+      if (nextDebtorId) {
+        pending.debtorId = nextDebtorId;
+        pending.id = randomUUID();
+        room.message = `${payer.name}, ${creditor.name} oyuncusuna ${total}M ödedi. Sıradaki rakibin ödemesi bekleniyor.`;
+      } else {
+        room.pendingPayment = null;
+        room.message = `${payer.name}, ${creditor.name} oyuncusuna ${total}M değerinde ödeme yaptı${total > pending.amount ? ' (para üstü verilmez)' : ''}.`;
+      }
+      emitState(io, room);
+    } catch (error) {
+      sendError(socket, error.message || 'Ödeme yapılamadı.');
+    }
+  });
+
   // Free action on your turn (costs 0 moves in official Monopoly Deal rules):
   // Switch an open property wild card on your board to another valid color!
   socket.on('monopoly:property:switch-color', payload => {
     try {
       const room = requireRoom(socket);
       const player = currentPlayerFor(room, socket);
+      if (room.pendingPayment) throw new Error('Önce bekleyen ödeme tamamlanmalı.');
       const instanceId = String(payload?.instanceId || '');
       const requestedColor = String(payload?.assignedColor || '');
       const card = player.properties.find(entry => entry.instanceId === instanceId);
@@ -469,6 +688,7 @@ export function registerMonopolyDealHandlers(io, socket) {
     try {
       const room = requireRoom(socket);
       const player = currentPlayerFor(room, socket);
+      if (room.pendingPayment) throw new Error('Önce bekleyen ödeme tamamlanmalı.');
       if (player.hand.length <= 7) throw new Error('Elinde 7 veya daha az kart var; kart atmana gerek yok.');
       const instanceId = String(payload?.instanceId || '');
       const cardIndex = player.hand.findIndex(card => card.instanceId === instanceId);
@@ -489,6 +709,7 @@ export function registerMonopolyDealHandlers(io, socket) {
     try {
       const room = requireRoom(socket);
       const player = currentPlayerFor(room, socket);
+      if (room.pendingPayment) throw new Error('Önce bekleyen ödeme tamamlanmalı.');
       if (player.hand.length > 7) {
         throw new Error(`Turunu bitirmeden önce ${player.hand.length - 7} kart atmalısın.`);
       }

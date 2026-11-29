@@ -131,6 +131,36 @@
       <div class="opponent-assets-content"></div>
     </section>
   </div>
+
+  <div class="deal-modal" id="rentActionModal" hidden>
+    <section class="deal-dialog" role="dialog" aria-modal="true" aria-labelledby="rentActionTitle">
+      <header><div><small>KİRA KARTI</small><h2 id="rentActionTitle">Kira işlemini seç</h2><p id="rentActionDesc">Renk grubunu seç.</p></div><button type="button" data-close-rent>×</button></header>
+      <div id="rentColorChoices" class="deal-choice-grid"></div>
+      <div id="rentTargetChoices" class="deal-choice-grid" hidden></div>
+      <footer><button type="button" class="deal-secondary" data-close-rent>Vazgeç</button><button type="button" id="rentBankButton" class="deal-secondary">Bankaya koy</button></footer>
+    </section>
+  </div>
+  <div class="deal-modal" id="actionModal" hidden>
+    <section class="deal-dialog" role="dialog" aria-modal="true" aria-labelledby="actionModalTitle">
+      <header><div><small>AKSİYON KARTI</small><h2 id="actionModalTitle">İşlem seç</h2><p id="actionModalDesc">Kartın işlemini seç.</p></div><button type="button" id="closeActionModal">×</button></header>
+      <div id="actionChoices" class="deal-choice-grid"></div>
+      <footer><button type="button" class="deal-secondary" id="closeActionModalFooter" onclick="document.getElementById('closeActionModal').click()">Vazgeç</button></footer>
+    </section>
+  </div>
+  <div class="deal-modal" id="actionResponseModal" hidden>
+    <section class="deal-dialog" role="dialog" aria-modal="true" aria-labelledby="actionResponseTitle">
+      <header><div><small>AKSİYON SANA YÖNELTİLDİ</small><h2 id="actionResponseTitle">Aksiyon</h2><p id="actionResponseDesc">Kabul et veya Reddet kartı kullan.</p></div></header>
+      <footer><button type="button" class="deal-secondary" id="actionRespondNope">Reddet kartını kullan</button><button type="button" id="actionRespondAccept">Kabul et</button></footer>
+    </section>
+  </div>
+  <div class="deal-modal" id="paymentModal" hidden>
+    <section class="deal-dialog payment-dialog" role="dialog" aria-modal="true" aria-labelledby="paymentTitle">
+      <header><div><small>ÖDEME TALEBİ</small><h2 id="paymentTitle">Kira ödemesi</h2><p id="paymentDescription">Ödemek istediğin banka ve tapu kartlarını seç.</p></div><span class="payment-total" id="paymentTotal">0M</span></header>
+      <div class="payment-assets" id="paymentAssets"></div>
+      <div class="payment-dropzone" id="paymentDropzone">Kartları buraya sürükle veya listeden seç</div>
+      <footer><span id="paymentHint">Para üstü verilmez.</span><button type="button" id="confirmPayment" disabled>Ödemeyi yap</button></footer>
+    </section>
+  </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
