@@ -118,7 +118,7 @@
   <div class="property-organizer-modal" id="propertyOrganizerModal" hidden>
     <section class="property-organizer-dialog" role="dialog" aria-modal="true" aria-labelledby="propertyOrganizerTitle">
       <header class="property-organizer-header">
-        <div><small>MASA DÜZENİ</small><h2 id="propertyOrganizerTitle">Tapularını düzenle</h2><p>Wild tapuları tutup geçerli renk grubuna sürükle. Bıraktığında yumuşakça yerine oturur.</p></div>
+        <div><small>MASA DÜZENİ</small><h2 id="propertyOrganizerTitle">Tapularını düzenle</h2><p>Joker tapularını istediğin zaman, sıra sende olmasa bile geçerli renk grupları arasında sürükleyebilirsin. Bu düzenleme hamle harcamaz.</p></div>
         <button type="button" id="closePropertyOrganizer" aria-label="Kapat">×</button>
       </header>
       <div class="property-organizer-content" id="propertyOrganizerContent"></div>
@@ -166,6 +166,15 @@
       <div class="payment-assets" id="paymentAssets"></div>
       <div class="payment-dropzone" id="paymentDropzone">Kartları buraya sürükle veya listeden seç</div>
       <footer><span id="paymentHint">Para üstü verilmez.</span><button type="button" id="confirmPayment" disabled>Ödemeyi yap</button></footer>
+    </section>
+  </div>
+  <div class="game-notice-modal" id="gameNoticeModal" hidden>
+    <section class="game-notice-dialog" role="dialog" aria-modal="true" aria-labelledby="gameNoticeTitle">
+      <div class="game-notice-kicker">MONOPOLY DEAL · İŞLEM BİLDİRİMİ</div>
+      <h2 id="gameNoticeTitle">İşlem tamamlandı</h2>
+      <p id="gameNoticeText"></p>
+      <div class="game-notice-cards" id="gameNoticeCards"></div>
+      <button type="button" id="closeGameNotice">Tamam</button>
     </section>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>

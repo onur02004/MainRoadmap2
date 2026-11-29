@@ -319,10 +319,12 @@ function finishTurn(io, room, player) {
   room.turnNumber += 1;
 
   refillDeckIfNeeded(room);
-  const drawn = drawFromTop(room.deck, 2);
+  // Official rule: if a player starts their turn with an empty hand, draw 5 instead of 2.
+  const drawAmount = nextPlayer.hand.length === 0 ? 5 : 2;
+  const drawn = drawFromTop(room.deck, drawAmount);
   nextPlayer.hand.push(...drawn);
   nextPlayer.movesLeft = 3;
-  room.message = `${nextPlayer.name} sırası · 2 kart çekti · 3 hamle hakkı.`;
+  room.message = `${nextPlayer.name} sırası · ${drawn.length} kart çekti · 3 hamle hakkı.`;
   console.info(
     `[MonopolyDeal][${room.code}] TURN ${room.turnNumber}: ${nextPlayer.name} draws ${drawn.length}, hand=${nextPlayer.hand.length}, moves=3`
   );
@@ -603,6 +605,17 @@ export function registerMonopolyDealHandlers(io, socket) {
       if (pending.debtorId !== payer.userId) throw new Error('Bu ödemeyi yalnızca borçlu oyuncu yapabilir.');
       const ids = Array.isArray(payload?.instanceIds) ? [...new Set(payload.instanceIds.map(String))] : [];
       const selected = [];
+      const bankIds = payer.bank.map(card => card.instanceId);
+      const bankTotal = payer.bank.reduce((sum, card) => sum + Number(card.value ?? card.bankValue ?? 0), 0);
+      const propertyIds = payer.properties.map(card => card.instanceId);
+      // Monopoly Deal payment priority: every bank card is paid before any deed.
+      // The client cannot hide cash by selecting only properties.
+      if (bankIds.some(id => !ids.includes(id))) {
+        throw new Error('Önce bankandaki bütün para kartlarını vermelisin.');
+      }
+      if (bankTotal >= pending.amount && ids.some(id => propertyIds.includes(id))) {
+        throw new Error('Bankandaki para borcu karşılıyor; tapu vermene gerek yok.');
+      }
       if (!ids.length && [...payer.bank, ...payer.properties].length === 0) {
         const creditor = room.players.find(entry => entry.userId === pending.creditorId);
         const nextDebtorId = pending.remainingDebtorIds?.shift();
@@ -621,8 +634,11 @@ export function registerMonopolyDealHandlers(io, socket) {
       const total = selected.reduce((sum, card) => sum + Number(card.value ?? card.bankValue ?? card.price ?? 0), 0);
       const available = [...payer.bank, ...payer.properties];
       const allAssetsSelected = available.length === selected.length;
-      if (total < pending.amount && !allAssetsSelected) {
-        throw new Error(`Seçtiğin kartların toplamı ${total}M. Borç ${pending.amount}M; ya yeterli kart seç ya da tüm varlıklarını ver.`);
+      if (bankTotal < pending.amount && total < pending.amount && !allAssetsSelected) {
+        throw new Error(`Bankandaki tüm para dahil seçimin ${total}M. Borç ${pending.amount}M; yeterli tapu ekle veya tüm varlıklarını ver.`);
+      }
+      if (bankTotal >= pending.amount && total !== bankTotal) {
+        throw new Error('Bankandaki bütün para kartlarını vermelisin; tapuların korunur.');
       }
       const creditor = room.players.find(entry => entry.userId === pending.creditorId);
       if (!creditor) throw new Error('Kira isteyen oyuncu artık odada değil.');
@@ -656,13 +672,14 @@ export function registerMonopolyDealHandlers(io, socket) {
     }
   });
 
-  // Free action on your turn (costs 0 moves in official Monopoly Deal rules):
-  // Switch an open property wild card on your board to another valid color!
+  // Free property organization: changing the color of an already-open wild deed
+  // does not consume a play and is allowed even while another player is taking a turn.
   socket.on('monopoly:property:switch-color', payload => {
     try {
       const room = requireRoom(socket);
-      const player = currentPlayerFor(room, socket);
-      if (room.pendingPayment) throw new Error('Önce bekleyen ödeme tamamlanmalı.');
+      const player = requireMember(room, socket);
+      if (room.status !== 'playing') throw new Error('Oyun başlamadan tapular düzenlenemez.');
+      if (room.pendingPayment || room.pendingAction) throw new Error('Bekleyen işlem tamamlanana kadar tapular düzenlenemez.');
       const instanceId = String(payload?.instanceId || '');
       const requestedColor = String(payload?.assignedColor || '');
       const card = player.properties.find(entry => entry.instanceId === instanceId);

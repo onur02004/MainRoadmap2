@@ -35,8 +35,22 @@ import { cardCatalog, renderCard } from './card-renderer.js';
 
   function toast(message) {
     const el = $('#toast'); el.textContent = message; el.classList.add('show');
-    clearTimeout(toast.timer); toast.timer = setTimeout(() => el.classList.remove('show'), 2600);
+    clearTimeout(toast.timer); toast.timer = setTimeout(() => el.classList.remove('show'), 5200);
   }
+  function showGameNotice(title, message, cards = []) {
+    const modal = $('#gameNoticeModal');
+    if (!modal) { toast(message); return; }
+    $('#gameNoticeTitle').textContent = title;
+    $('#gameNoticeText').textContent = message;
+    const list = $('#gameNoticeCards');
+    list.innerHTML = (cards || []).slice(0, 5).map(card => `<span class="game-notice-card">${renderCard(cardData(card))}<small>${esc(card.title || cardData(card).title || 'Kart')}</small></span>`).join('');
+    modal.hidden = false;
+    clearTimeout(showGameNotice.timer);
+    showGameNotice.timer = setTimeout(() => { modal.hidden = true; }, 6500);
+  }
+  $('#closeGameNotice')?.addEventListener('click', () => { $('#gameNoticeModal').hidden = true; clearTimeout(showGameNotice.timer); });
+  $('#gameNoticeModal')?.addEventListener('click', event => { if (event.target.id === 'gameNoticeModal') { $('#gameNoticeModal').hidden = true; clearTimeout(showGameNotice.timer); } });
+
   function feedback(message) { $('#lobbyFeedback').textContent = message; }
   function send(event, payload = {}) {
     if (!socket?.connected) { toast('Sunucuya bağlanılıyor…'); return; }
@@ -92,146 +106,55 @@ import { cardCatalog, renderCard } from './card-renderer.js';
   function buildInspectorHTML(definition, context = {}) {
     const room = state.room || {};
     const ownerId = context.ownerId || room.you;
-    const ownerBoard = getTableFor(room, ownerId);
-    const ownerProps = ownerBoard.properties || [];
-    const ownerBank = ownerBoard.bank || [];
-
+    const ownerProps = getTableFor(room, ownerId).properties || [];
     const allTableCards = (room.table || []).flatMap(entry => [...(entry.bank || []), ...(entry.properties || [])]);
-    const openedSame = allTableCards.filter(item => item.id === definition.id);
-    const discardedSame = (room.discardPile || []).filter(item => item.id === definition.id);
-    const openedCount = openedSame.length + discardedSame.length;
+    const openedCount = allTableCards.filter(item => item.id === definition.id).length + (room.discardPile || []).filter(item => item.id === definition.id).length;
     const deckRemaining = Number(room.drawPileCounts?.[definition.id] ?? 0);
     const deckTotal = Number(definition.count || 0);
     const value = Number(definition.value ?? definition.price ?? definition.bankValue ?? 0);
-
-    const typeLabels = {
-      money: 'MONEY CARD',
-      property: 'PROPERTY DEED',
-      'property-wild': 'WILD PROPERTY',
-      rent: 'RENT ACTION',
-      action: 'ACTION CARD'
-    };
-    const typeLabel = typeLabels[definition.type] || 'CARD';
-
-    let statsHTML = '';
+    const typeLabels = { money: 'PARA KARTI', property: 'TAPU', 'property-wild': 'JOKER TAPU', rent: 'KİRA KARTI', action: 'AKSİYON KARTI' };
+    const colors = definition.type === 'property' ? [definition.color] : (definition.colors || (definition.color ? [definition.color] : []));
+    const colorText = definition.assignedColor
+      ? (colorNames[definition.assignedColor] || definition.assignedColor)
+      : colors.map(color => colorNames[color] || color).filter(Boolean).join(' / ');
     let comboHTML = '';
 
-    if (definition.type === 'money') {
-      const bankTotal = ownerBank.reduce((s, c) => s + Number(c.value ?? c.bankValue ?? 0), 0);
-      statsHTML = `
-        <div class="insp-row"><span>Bank Value</span><b>M${value}</b></div>
-        <div class="insp-row"><span>Owner Bank Total</span><b>M${bankTotal}</b></div>
-        <div class="insp-row"><span>Played / Left in Deck</span><b>${openedCount} / ${deckRemaining}</b></div>
-      `;
-    } else if (definition.type === 'property') {
-      const color = definition.color;
-      const cName = colorNames[color] || color;
-      const sameColorOwned = ownerProps.filter(p => (p.assignedColor || p.color || p.colors?.[0]) === color);
-      const countOwned = sameColorOwned.length;
-      const rentValues = definition.rent || rentTablesByColor[color] || [];
-      const size = definition.setSize || setSizes[color] || rentValues.length;
-      const ifInHand = context.source === 'hand';
-      const projectedCount = ifInHand ? countOwned + 1 : countOwned;
-      const currentRent = countOwned > 0 ? (rentValues[Math.min(countOwned, rentValues.length) - 1] || 0) : 0;
-      const projectedRent = projectedCount > 0 ? (rentValues[Math.min(projectedCount, rentValues.length) - 1] || 0) : 0;
-
-      statsHTML = `
-        <div class="insp-row"><span>Color Group</span><b>${esc(cName)} (${countOwned}/${size} owned)</b></div>
-        <div class="insp-row"><span>Bank / Trade Value</span><b>M${value}</b></div>
-        ${ifInHand
-          ? `<div class="insp-row highlight"><span>Rent if Played Now</span><b>M${projectedRent} (${Math.min(projectedCount, size)}/${size})</b></div>`
-          : `<div class="insp-row highlight"><span>Active Set Rent</span><b>M${currentRent} (${Math.min(countOwned, size)}/${size})</b></div>`
-        }
-      `;
-      const activeIdx = Math.min(projectedCount, rentValues.length) - 1;
-      comboHTML = `
-        <div class="insp-section-title">${ifInHand ? 'COMBINED RENT WITH YOUR SET' : 'SET RENT PROGRESSION'}</div>
-        ${formatRentLadder(rentValues, activeIdx, size)}
-      `;
-    } else if (definition.type === 'property-wild') {
-      const colors = definition.multicolor ? ALL_COLORS : (definition.colors || []);
-      const assigned = definition.assignedColor;
-      statsHTML = `
-        <div class="insp-row"><span>Monetary Value</span><b>${value ? `M${value}` : 'None (M0)'}</b></div>
-        ${assigned ? `<div class="insp-row highlight"><span>Active Color</span><b>${esc(colorNames[assigned] || assigned)}</b></div>` : ''}
-        <div class="insp-row"><span>Played / Left in Deck</span><b>${openedCount} / ${deckRemaining}</b></div>
-      `;
-
-      if (definition.multicolor) {
-        // Show top matching sets on the player's board for multicolor wild
-        const matchingSets = ALL_COLORS.map(c => {
-          const owned = ownerProps.filter(p => (p.assignedColor || p.color || p.colors?.[0]) === c && p.instanceId !== definition.instanceId).length;
-          const rList = rentTablesByColor[c] || [];
-          const sz = setSizes[c] || rList.length;
-          const nextCount = owned + 1;
-          const nextRent = rList[Math.min(nextCount, rList.length) - 1] || 0;
-          return { color: c, owned, nextCount, sz, nextRent };
-        }).filter(item => item.owned > 0);
-
-        comboHTML = `<div class="insp-section-title">ALL-COLOR WILD COMBINATIONS</div>` +
-          (matchingSets.length
-            ? matchingSets.map(m => `<div class="insp-row highlight"><span>+ ${esc(colorNames[m.color])} (${m.owned}→${Math.min(m.nextCount, m.sz)}/${m.sz})</span><b>M${m.nextRent} rent</b></div>`).join('')
-            : `<p class="insp-desc">Joins any of the 10 property sets. Can switch colors freely on your turn.</p>`);
-      } else {
-        comboHTML = `<div class="insp-section-title">COMBINED RENT BY COLOR</div>` +
-          colors.map(c => {
-            const cName = colorNames[c] || c;
-            const ownedOther = ownerProps.filter(p => (p.assignedColor || p.color || p.colors?.[0]) === c && p.instanceId !== definition.instanceId).length;
-            const rList = definition.rentByColor?.[c] || rentTablesByColor[c] || [];
-            const sz = definition.setSizeByColor?.[c] || setSizes[c] || rList.length;
-            const totalWithThis = ownedOther + 1;
-            const nextRent = rList[Math.min(totalWithThis, rList.length) - 1] || 0;
-            return `<div class="insp-color-block">
-              <div class="insp-row highlight"><span>As ${esc(cName)} (${ownedOther}→${Math.min(totalWithThis, sz)}/${sz})</span><b>M${nextRent}</b></div>
-              ${formatRentLadder(rList, Math.min(totalWithThis, rList.length) - 1, sz)}
-            </div>`;
-          }).join('');
-      }
+    if (definition.type === 'property' || definition.type === 'property-wild') {
+      const options = definition.type === 'property-wild' && definition.multicolor ? ALL_COLORS : colors;
+      const combos = options.map(color => {
+        const owned = ownerProps.filter(card => (card.assignedColor || card.color || card.colors?.[0]) === color && card.instanceId !== definition.instanceId).length;
+        const rentList = definition.rentByColor?.[color] || definition.rent || rentTablesByColor[color] || [];
+        const setSize = definition.setSizeByColor?.[color] || definition.setSize || setSizes[color] || rentList.length;
+        const projected = Math.min(owned + (context.source === 'hand' ? 1 : 0), setSize);
+        const active = Math.min(owned, setSize);
+        const rent = rentList[Math.max(0, (context.source === 'hand' ? projected : active) - 1)] || 0;
+        return { color, owned, setSize, rent };
+      }).filter(item => item.owned > 0 || options.length <= 2);
+      comboHTML = combos.length ? `<div class="inspector-combos"><b>SET KİRA DEĞERİ</b>${combos.map(item => `<div><span>${esc(colorNames[item.color] || item.color)} · ${Math.min(item.owned + (context.source === 'hand' ? 1 : 0), item.setSize)}/${item.setSize} tapu</span><strong>M${item.rent}</strong></div>`).join('')}</div>` : `<div class="inspector-combos"><b>KOMBİNASYON</b><div><span>Bu rengi mevcut setine ekleyebilirsin</span><strong>—</strong></div></div>`;
     } else if (definition.type === 'rent') {
-      const colors = definition.multicolor ? ALL_COLORS : (definition.colors || []);
-      const matchingSets = colors.map(c => {
-        const count = ownerProps.filter(p => (p.assignedColor || p.color || p.colors?.[0]) === c).length;
-        const rList = rentTablesByColor[c] || [];
-        const sz = setSizes[c] || rList.length;
-        const rent = count > 0 ? (rList[Math.min(count, rList.length) - 1] || 0) : 0;
-        return { color: c, count, sz, rent };
-      }).filter(item => item.count > 0);
-
-      statsHTML = `
-        <div class="insp-row"><span>Bank Value</span><b>M${value}</b></div>
-        <div class="insp-row"><span>Eligible Colors</span><b>${definition.multicolor ? 'All 10 Colors' : colors.map(c => colorNames[c] || c).join(' / ')}</b></div>
-        <div class="insp-row"><span>Played / Left in Deck</span><b>${openedCount} / ${deckRemaining}</b></div>
-      `;
-      comboHTML = `<div class="insp-section-title">YOUR ELIGIBLE RENT OUTPUT</div>` +
-        (matchingSets.length
-          ? matchingSets.map(m => `<div class="insp-row highlight"><span>${esc(colorNames[m.color])} (${Math.min(m.count, m.sz)}/${m.sz})</span><b>Charge M${m.rent}</b></div>`).join('')
-          : `<p class="insp-desc">No matching properties on your board yet (plays to Bank as M${value}).</p>`);
-    } else {
-      const desc = definition.description || definition.effect || definition.subtitle || '';
-      statsHTML = `
-        <div class="insp-row"><span>Bank Value</span><b>M${value}</b></div>
-        <div class="insp-row"><span>Played / Left in Deck</span><b>${openedCount} / ${deckRemaining}</b></div>
-      `;
-      comboHTML = desc ? `<p class="insp-desc">${esc(desc)}</p>` : '';
+      const rentColors = definition.multicolor ? ALL_COLORS : (definition.colors || []);
+      const combos = rentColors.map(color => {
+        const owned = ownerProps.filter(card => (card.assignedColor || card.color || card.colors?.[0]) === color).length;
+        const list = rentTablesByColor[color] || [];
+        const rent = owned ? (list[Math.min(owned, list.length) - 1] || 0) : 0;
+        return { color, owned, rent };
+      }).filter(item => item.owned);
+      comboHTML = `<div class="inspector-combos"><b>MEVCUT TAPULARINLA KİRA</b>${combos.length ? combos.map(item => `<div><span>${esc(colorNames[item.color] || item.color)} · ${item.owned} tapu</span><strong>M${item.rent}</strong></div>`).join('') : '<div><span>Uygun tapu setin yok</span><strong>—</strong></div>'}</div>`;
+    } else if (definition.description || definition.effect || definition.subtitle) {
+      comboHTML = `<div class="inspector-combos"><b>KART ETKİSİ</b><div><span>${esc(definition.description || definition.effect || definition.subtitle)}</span></div></div>`;
     }
 
-    const previewDef = { ...definition };
-    if (previewDef.type === 'property-wild' && previewDef.assignedColor) {
-      previewDef.color = previewDef.assignedColor;
-    }
-
+    const displayValue = definition.type === 'property-wild' && definition.noMonetaryValue ? '—' : `M${value}`;
     return `
-      <div class="inspector-card-art">${renderCard(previewDef)}</div>
-      <div class="inspector-details">
-        <div class="inspector-header">
-          <span class="inspector-badge">${typeLabel}</span>
-          <strong class="inspector-title">${esc(definition.title || 'Card')}</strong>
-        </div>
-        <div class="inspector-stats">${statsHTML}</div>
+      <div class="inspector-card-art">${renderCard(definition)}</div>
+      <div class="inspector-details inspector-compact-details">
+        <span class="inspector-badge">${typeLabels[definition.type] || 'KART'}</span>
+        <strong class="inspector-title">${esc(definition.title || 'Kart')}</strong>
+        ${colorText ? `<div class="inspector-color-line">RENK <b>${esc(colorText)}</b></div>` : ''}
+        <div class="inspector-value">${displayValue}</div>
+        <div class="inspector-deck-count">DESTEKİ TOPLAM <b>${deckTotal}</b> KART · AÇIKTA ${openedCount} · DESTEKTE ${deckRemaining}</div>
         ${comboHTML}
-        <div class="inspector-footer">Deck total: ${deckTotal || '—'} copies</div>
-      </div>
-    `;
+      </div>`;
   }
 
   // Unified Floating Card Inspector Portal (Issue #2 & #6)
@@ -740,30 +663,48 @@ import { cardCatalog, renderCard } from './card-renderer.js';
   function openPaymentModal(payment) {
     const mine = getTableFor(state.room, state.room.you);
     const assets = [...(mine.bank || []), ...(mine.properties || [])];
-    state.paymentSelection = new Set();
+    const bankTotal = (mine.bank || []).reduce((sum, card) => sum + Number(card.value ?? card.bankValue ?? 0), 0);
+    state.paymentSelection = new Set((mine.bank || []).map(card => card.instanceId));
     const debtor = state.room.players.find(player => player.id === payment.debtorId);
     const creditor = state.room.players.find(player => player.id === payment.creditorId);
     $('#paymentTitle').textContent = `${payment.amount}M ödeme · ${creditor?.name || 'Oyuncu'}’ya`;
-    $('#paymentDescription').textContent = `${debtor?.name || 'Sen'} olarak ${creditor?.name || 'rakibine'} ${payment.amount}M ödeyeceksin. Ödeme için banka veya tapu kartlarını seç.`;
+    $('#paymentDescription').textContent = `${debtor?.name || 'Sen'} olarak ${creditor?.name || 'rakibine'} ${payment.amount}M ödeyeceksin. Önce bankandaki tüm para kartları otomatik seçildi${bankTotal < payment.amount ? '; kalan tutarı tapularından tamamla.' : '.'}`;
     $('#paymentAssets').innerHTML = assets.map(card => {
       const value = Number(card.value ?? card.bankValue ?? card.price ?? 0);
-      const type = card.type === 'property' || card.type === 'property-wild' ? 'TAPU' : 'BANKA';
-      return `<button type="button" class="payment-asset" draggable="true" data-payment-card="${esc(card.instanceId)}"><span class="payment-asset-type">${type}</span><span class="payment-card-art">${renderCard(cardData(card))}</span><strong>${esc(card.title)}</strong><small>${value}M · seç / sürükle</small></button>`;
+      const type = card.bankedFromProperty ? 'BANKA' : (card.type === 'property' || card.type === 'property-wild' ? 'TAPU' : 'BANKA');
+      const isBank = type === 'BANKA';
+      const cashLocked = isBank || bankTotal >= payment.amount;
+      return `<button type="button" class="payment-asset ${isBank ? 'is-selected is-mandatory' : ''} ${cashLocked && !isBank ? 'is-unavailable' : ''}" draggable="${cashLocked ? 'false' : 'true'}" data-payment-card="${esc(card.instanceId)}" data-payment-type="${type}" ${cashLocked && !isBank ? 'disabled' : ''}><span class="payment-asset-type">${isBank ? 'ZORUNLU BANKA' : 'TAPU'}</span><span class="payment-card-art">${renderCard(cardData(card))}</span><strong>${esc(card.title)}</strong><small>${value}M · ${isBank ? 'otomatik ödeme' : 'seç / sürükle'}</small></button>`;
     }).join('') || '<p class="deal-empty">Masanda ödeme yapabileceğin kart kalmadı.</p>';
-    $('#paymentHint').textContent = `Borç: ${payment.amount}M · Para üstü verilmez. Tüm varlıklarını verirsen kalan borç silinir.`;
+    $('#paymentHint').textContent = bankTotal >= payment.amount ? `Bankandaki ${bankTotal}M tutarın tamamı ödenecek. Tapularına dokunulmayacak.` : `Borç: ${payment.amount}M · Önce ${bankTotal}M banka paran gider; kalan borç için tapu seç. Tüm varlıkların yetmezse kalan borç silinir.`;
     updatePaymentSelection(payment, assets);
     $('#paymentModal').hidden = false;
   }
   function updatePaymentSelection(payment, assets) {
+    const bank = assets.filter(card => card.bankedFromProperty || (card.type !== 'property' && card.type !== 'property-wild'));
+    const properties = assets.filter(card => card.type === 'property' || card.type === 'property-wild');
+    const bankTotal = bank.reduce((sum, card) => sum + Number(card.value ?? card.bankValue ?? 0), 0);
+    bank.forEach(card => state.paymentSelection.add(card.instanceId));
+    if (bankTotal >= payment.amount) properties.forEach(card => state.paymentSelection.delete(card.instanceId));
     const total = assets.filter(card => state.paymentSelection.has(card.instanceId)).reduce((sum, card) => sum + Number(card.value ?? card.bankValue ?? card.price ?? 0), 0);
     const allSelected = assets.length > 0 && state.paymentSelection.size === assets.length;
     $('#paymentTotal').textContent = `${total}M / ${payment.amount}M`;
     $('#confirmPayment').disabled = !(total >= payment.amount || allSelected || assets.length === 0);
     $('#confirmPayment').textContent = assets.length === 0 ? 'Borcu kapat' : 'Ödemeyi yap';
-    $('#paymentAssets').querySelectorAll('[data-payment-card]').forEach(el => el.classList.toggle('is-selected', state.paymentSelection.has(el.dataset.paymentCard)));
+    $('#paymentAssets').querySelectorAll('[data-payment-card]').forEach(el => {
+      const id = el.dataset.paymentCard;
+      const mandatory = el.dataset.paymentType === 'BANKA';
+      const unavailable = bankTotal >= payment.amount && !mandatory;
+      el.classList.toggle('is-selected', state.paymentSelection.has(id));
+      el.classList.toggle('is-mandatory', mandatory);
+      el.classList.toggle('is-unavailable', unavailable);
+      el.disabled = unavailable;
+      el.draggable = !mandatory && !unavailable;
+    });
     $('#paymentDropzone').classList.toggle('has-cards', state.paymentSelection.size > 0);
-    $('#paymentDropzone').textContent = state.paymentSelection.size ? `${state.paymentSelection.size} kart seçildi · toplam ${total}M` : 'Kartları buraya sürükle veya listeden seç';
+    $('#paymentDropzone').textContent = state.paymentSelection.size ? `${bank.length} banka kartı zorunlu · ${Math.max(0, state.paymentSelection.size - bank.length)} tapu seçildi · toplam ${total}M` : 'Tapuları buraya sürükle veya listeden seç';
   }
+
   function maybePromptPayment(room) {
     const payment = room.pendingPayment;
     if (!payment || payment.debtorId !== room.you) { $('#paymentModal').hidden = true; return; }
@@ -808,7 +749,7 @@ import { cardCatalog, renderCard } from './card-renderer.js';
     if (previousPendingAction && !room.pendingAction) {
       const oldRoom = state.room;
       const wasNope = (room.discardPile || []).some(card => card.id === 'just-say-no' && !((oldRoom?.discardPile || []).some(old => old.instanceId === card.instanceId)));
-      if (wasNope) toast('İşlem Reddet kartıyla iptal edildi. Hiçbir tapu aktarılmadı.');
+      if (wasNope) showGameNotice('İŞLEM REDDEDİLDİ', 'Rakip Reddet kartını kullandı. Hiçbir tapu aktarılmadı.', (room.discardPile || []).filter(card => card.id === 'just-say-no').slice(-1));
       else {
         const pending = previousPendingAction;
         const actor = room.players.find(player => player.id === pending.actorId);
@@ -819,7 +760,7 @@ import { cardCatalog, renderCard } from './card-renderer.js';
         const received = (actorNew.properties || []).filter(card => !new Set((actorOld.properties || []).map(c => c.instanceId)).has(card.instanceId) && oldTargetIds.has(card.instanceId));
         const given = (targetOld.properties || []).filter(card => !(targetNew.properties || []).some(c => c.instanceId === card.instanceId));
         const detail = received.length ? `${received.map(c => c.title || cardData(c).title).join(', ')} ${actor?.name || 'Oyuncu'}'ya geçti.` : given.length ? `${given.map(c => c.title || cardData(c).title).join(', ')} el değiştirdi.` : 'Masa güncellendi.';
-        toast(`${actor?.name || 'Oyuncu'} · ${pending.cardTitle || 'Aksiyon'}: ${detail}`);
+        showGameNotice('İŞLEM TAMAMLANDI', `${actor?.name || 'Oyuncu'} · ${pending.cardTitle || 'Aksiyon'}: ${detail}`, received.length ? received : given);
       }
     }
     if (previousPendingPayment && !room.pendingPayment) {
@@ -829,7 +770,7 @@ import { cardCatalog, renderCard } from './card-renderer.js';
       const payer = room.players.find(player => player.id === oldPayment.debtorId);
       const receiver = room.players.find(player => player.id === oldPayment.creditorId);
       const names = paid.map(card => card.title || cardData(card).title).filter(Boolean);
-      toast(`${payer?.name || 'Oyuncu'} → ${receiver?.name || 'oyuncu'}: ${names.length ? names.join(', ') : 'Ödeme tamamlandı'}`);
+      showGameNotice('ÖDEME TAMAMLANDI', `${payer?.name || 'Oyuncu'} → ${receiver?.name || 'oyuncu'}: ${names.length ? names.join(', ') : 'Ödeme tamamlandı'}`, paid);
     }
     previousPendingAction = room.pendingAction ? { ...room.pendingAction } : null;
     previousPendingPayment = room.pendingPayment ? { ...room.pendingPayment } : null;
@@ -1238,11 +1179,12 @@ import { cardCatalog, renderCard } from './card-renderer.js';
   $('#paymentAssets').addEventListener('click', event => {
     const card = event.target.closest('[data-payment-card]'); if (!card || !state.room?.pendingPayment) return;
     const id = card.dataset.paymentCard;
+    if (card.dataset.paymentType === 'BANKA' || card.disabled) return;
     state.paymentSelection.has(id) ? state.paymentSelection.delete(id) : state.paymentSelection.add(id);
     updatePaymentSelection(state.room.pendingPayment, [...(getTableFor(state.room, state.room.you).bank || []), ...(getTableFor(state.room, state.room.you).properties || [])]);
   });
   $('#paymentAssets').addEventListener('dragstart', event => {
-    const card = event.target.closest('[data-payment-card]'); if (card) event.dataTransfer.setData('text/plain', card.dataset.paymentCard);
+    const card = event.target.closest('[data-payment-card]'); if (card && card.dataset.paymentType !== 'BANKA' && !card.disabled) event.dataTransfer.setData('text/plain', card.dataset.paymentCard); else event.preventDefault();
   });
   $('#paymentDropzone').addEventListener('dragover', event => event.preventDefault());
   $('#paymentDropzone').addEventListener('drop', event => {
