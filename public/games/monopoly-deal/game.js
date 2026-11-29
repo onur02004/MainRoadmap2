@@ -324,7 +324,7 @@ import { cardCatalog, renderCard } from './card-renderer.js';
                tabindex="0"
                aria-label="${esc(card.title)} kartını incele">
             ${renderCard(cardData({ ...card, color: activeColor }))}
-            ${isWild && card.assignedColor ? `<span class="wild-assigned-chip band-${esc(card.assignedColor)}">${esc(card.assignedColor.replace('-', ' '))}${canSwitchWild ? ' ↻' : ''}</span>` : ''}
+            ${isWild && (card.multicolor || (card.colors || []).length > 1) && card.assignedColor ? `<span class="wild-assigned-chip band-${esc(card.assignedColor)}"><b>SEÇİLİ RENK</b><strong>${esc(colorNames[card.assignedColor] || card.assignedColor)}</strong>${canSwitchWild ? '<i>↻</i>' : ''}</span>` : isWild && (card.multicolor || (card.colors || []).length > 1) ? `<span class="wild-assigned-chip wild-unassigned-chip"><b>RENK SEÇİLMEDİ</b><strong>${(card.colors || []).map(c => esc(colorNames[c] || c)).join(' / ')}</strong></span>` : ''}
           </div>`;
         }).join('')}
       </div>`;
@@ -347,13 +347,13 @@ import { cardCatalog, renderCard } from './card-renderer.js';
     const headBadge = isYou
       ? `<span class="you-tag">SEN</span>`
       : `<span class="card-pill">${player.cardCount} KART</span>`;
-    const turnPill = current ? `<span class="active-turn-pill">SIRA ONDA</span>` : '';
+    const turnPill = '';
 
     return `<article class="player-board ${current ? 'is-current' : ''} ${isYou ? 'is-you' : ''} ${isYou && ownedAssetCount === 0 ? 'is-empty-own-board' : ''}" ${isYou ? `style="--asset-count:${ownedAssetCount};--bank-count:${bank.length};--property-count:${properties.length}" data-asset-count="${ownedAssetCount}"` : ''}>
       ${isYou ? `
       <div class="player-assets own-assets-board ${bank.length ? 'has-bank' : ''} ${properties.length ? 'has-properties' : ''}">
         ${properties.length ? `<section class="asset-block own-properties-block">
-          <div class="asset-label">TAPULAR <b>· ${properties.length}</b></div>
+          <div class="own-properties-heading"><div class="asset-label">TAPULAR <b>· ${properties.length}</b></div><button type="button" class="organize-properties-btn" id="openPropertyOrganizer" aria-label="Tapuları düzenle">✥ DÜZENLE</button></div>
           <div class="property-sets">${propertyMarkup(properties, player.id, true)}</div>
         </section>` : ''}
         ${bank.length ? `<section class="asset-block own-bank-block">
@@ -513,38 +513,91 @@ import { cardCatalog, renderCard } from './card-renderer.js';
     });
   }
 
+
+  const recentActivity = [];
+  let previousActivitySnapshot = null;
+  function cardIdentity(card) { return card?.instanceId || `${card?.id || card?.title || 'card'}:${card?.assignedColor || ''}`; }
+  function pushActivity(message, kind = 'move') {
+    const stamp = Date.now();
+    recentActivity.unshift({ id: `${stamp}-${Math.random().toString(36).slice(2,7)}`, message, kind, time: new Date(stamp) });
+    if (recentActivity.length > 18) recentActivity.length = 18;
+  }
+  function collectRoomActivity(room) {
+    const snapshot = {
+      currentPlayerId: room.currentPlayerId,
+      table: (room.table || []).map(entry => ({
+        playerId: entry.playerId,
+        bank: (entry.bank || []).map(cardIdentity),
+        properties: (entry.properties || []).map(card => ({ id: cardIdentity(card), color: card.assignedColor || card.color || card.colors?.[0] })),
+      })),
+      discard: (room.discardPile || []).map(cardIdentity)
+    };
+    if (previousActivitySnapshot) {
+      if (snapshot.currentPlayerId !== previousActivitySnapshot.currentPlayerId) {
+        const player = room.players.find(item => item.id === snapshot.currentPlayerId);
+        pushActivity(`${player?.name || 'Bir oyuncu'} sırayı aldı.`, 'turn');
+      }
+      snapshot.table.forEach(entry => {
+        const old = previousActivitySnapshot.table.find(item => item.playerId === entry.playerId) || {bank:[],properties:[]};
+        const player = room.players.find(item => item.id === entry.playerId);
+        const who = player?.name || 'Bir oyuncu';
+        entry.bank.filter(id => !old.bank.includes(id)).forEach(id => {
+          const card = (room.table || []).find(t => t.playerId === entry.playerId)?.bank?.find(c => cardIdentity(c) === id);
+          pushActivity(`${who} ${card?.title || 'bir para kartını'} bankaya koydu.`, 'bank');
+        });
+        entry.properties.filter(item => !old.properties.some(prev => prev.id === item.id)).forEach(item => {
+          const card = (room.table || []).find(t => t.playerId === entry.playerId)?.properties?.find(c => cardIdentity(c) === item.id);
+          pushActivity(`${who} ${card?.title || 'bir tapuyu'} arsalarına koydu.`, 'property');
+        });
+        entry.properties.forEach(item => {
+          const oldCard = old.properties.find(prev => prev.id === item.id);
+          if (oldCard && oldCard.color !== item.color) {
+            pushActivity(`${who} wild tapunun rengini ${colorNames[item.color] || item.color} yaptı.`, 'property');
+          }
+        });
+      });
+      const newDiscard = snapshot.discard.filter(id => !previousActivitySnapshot.discard.includes(id));
+      newDiscard.forEach(id => {
+        const card = (room.discardPile || []).find(c => cardIdentity(c) === id);
+        pushActivity(`${room.players.find(p => p.id === room.currentPlayerId)?.name || 'Oyuncu'} ${card?.title || 'bir kart'} attı.`, 'discard');
+      });
+    }
+    previousActivitySnapshot = snapshot;
+    renderActivityFeed();
+  }
+  function renderActivityFeed() {
+    const feed = $('#recentMovesList');
+    if (!feed) return;
+    feed.innerHTML = recentActivity.length ? recentActivity.slice(0,14).reverse().map(item =>
+      `<div class="recent-move-item move-${item.kind}"><span class="chat-time">${item.time.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</span><span class="chat-message">${esc(item.message)}</span></div>`
+    ).join('') : '<div class="recent-moves-empty">Henüz hamle yok.</div>';
+  }
+
   function renderGame(room) {
+    collectRoomActivity(room);
     state.room = room; state.roomCode = room.code; showScreen('game');
     $('#gameRoomCode').textContent = room.code;
-    $('#turnLabel').textContent = `${room.turnNumber}. TUR`;
+
     const current = room.players.find(player => player.id === room.currentPlayerId);
     const isMyTurn = current?.id === room.you;
     if (current?.id !== lastTurnPlayerId) {
-      if (isMyTurn) announceMyTurn();
       lastTurnPlayerId = current?.id ?? null;
     }
     const me = room.players.find(player => player.id === room.you);
     const moves = isMyTurn ? (me?.movesLeft ?? 0) : (current?.movesLeft ?? 0);
 
     // Clear Turn Indicator System (Issue #5)
-    $('#turnHeading').textContent = isMyTurn ? 'Sıra sende!' : `${current?.name || 'Oyuncu'} oynuyor`;
-    $('#tableMessage').textContent = room.message || 'İyi oyunlar!';
+    $('#turnHeading').textContent = 'Monopoly Deal';
+    $('#tableMessage').textContent = '';
 
-    const banner = $('#turnBanner');
-    if (banner) {
-      banner.classList.toggle('is-my-turn', !!isMyTurn);
-      banner.classList.toggle('is-opponent-turn', !isMyTurn);
-    }
-    const bannerText = $('#turnBannerText');
-    if (bannerText) {
-      bannerText.textContent = isMyTurn
-        ? 'SENİN SIRAN'
-        : `SIRA: ${(current?.name || 'RAKİP').toUpperCase()}`;
-    }
-    const actionsInd = $('#turnActionsIndicator');
-    if (actionsInd) {
-      actionsInd.textContent = `${moves} HAMLE KALDI`;
-      actionsInd.classList.toggle('is-mine', !!isMyTurn);
+    const miniWho = $('#turnMiniWho');
+    const miniMoves = $('#turnMiniMoves');
+    const miniHud = $('#turnMiniStatus');
+    if (miniWho) miniWho.textContent = isMyTurn ? 'SIRA SENDE' : `SIRA: ${(current?.name || 'RAKİP').toUpperCase()}`;
+    if (miniMoves) miniMoves.textContent = `${moves} HAMLE KALDI`;
+    if (miniHud) {
+      miniHud.classList.toggle('is-my-turn', !!isMyTurn);
+      miniHud.classList.toggle('is-opponent-turn', !isMyTurn);
     }
 
     const handDock = $('#handDock');
@@ -717,6 +770,159 @@ import { cardCatalog, renderCard } from './card-renderer.js';
   });
   $('#closeWildColor').addEventListener('click', () => { $('#wildColorModal').hidden = true; });
 
+
+  // Property organizer: drag wild deeds between legal color sets; regular deeds snap to their native set.
+  const propertyOrganizer = $('#propertyOrganizerModal');
+  const organizerContent = $('#propertyOrganizerContent');
+  const organizerColors = ALL_COLORS;
+  let organizerDragId = null;
+
+  function organizerCardMarkup(card) {
+    const color = card.assignedColor || card.color || card.colors?.[0] || 'wild';
+    const isWild = card.type === 'property-wild';
+    return `<div class="organizer-deed ${isWild ? 'is-draggable-wild' : 'is-draggable-deed'}"
+      data-organizer-instance="${esc(card.instanceId)}"
+      data-current-color="${esc(color)}"
+      data-allowed-colors="${esc((card.colors || [color]).join(','))}"
+      data-multicolor="${card.multicolor ? 'true' : 'false'}"
+      aria-label="${esc(card.title)}">
+      ${renderCard(cardData({ ...card, color }))}
+      ${isWild ? `<span class="organizer-wild-tag">WILD · SÜRÜKLE</span>` : ''}
+    </div>`;
+  }
+
+  function renderPropertyOrganizer() {
+    const table = getTableFor(state.room, state.room?.you);
+    const cards = table.properties || [];
+    const groups = new Map(organizerColors.map(color => [color, []]));
+    cards.forEach(card => {
+      const color = card.assignedColor || card.color || card.colors?.[0] || 'wild';
+      if (!groups.has(color)) groups.set(color, []);
+      groups.get(color).push(card);
+    });
+    const populated = [...groups.entries()];
+    organizerContent.innerHTML = cards.length ? populated.map(([color, list]) => {
+      const size = setSizes[color] || 3;
+      const complete = list.length >= size;
+      return `<section class="organizer-set ${complete ? 'is-complete' : ''} ${list.length ? '' : 'is-empty-set'}" data-drop-color="${esc(color)}">
+        <header><span class="organizer-color-dot band-${esc(color)}"></span><strong>${esc(colorNames[color] || color)}</strong>
+          <small>${list.length}/${size}${complete ? ' · TAM SET' : ''}</small></header>
+        <div class="organizer-lane">${list.length ? list.map(organizerCardMarkup).join('') : '<span class="organizer-drop-hint">Buraya bırak</span>'}</div>
+      </section>`;
+    }).join('') : '<p class="organizer-empty">Henüz açık tapun yok. Kart oynadıkça burada düzenleyebilirsin.</p>';
+    syncCardCanvases();
+    requestAnimationFrame(syncCardCanvases);
+  }
+
+  function openPropertyOrganizer() {
+    if (!propertyOrganizer) return;
+    renderPropertyOrganizer();
+    propertyOrganizer.hidden = false;
+    document.body.classList.add('property-organizer-open');
+  }
+  function closePropertyOrganizer() {
+    if (!propertyOrganizer) return;
+    propertyOrganizer.hidden = true;
+    document.body.classList.remove('property-organizer-open');
+    organizerDragId = null;
+  }
+
+  document.addEventListener('click', event => {
+    if (event.target.closest('#openPropertyOrganizer')) {
+      event.preventDefault();
+      openPropertyOrganizer();
+    }
+  });
+  $('#closePropertyOrganizer')?.addEventListener('click', closePropertyOrganizer);
+  $('#closePropertyOrganizerFooter')?.addEventListener('click', closePropertyOrganizer);
+  propertyOrganizer?.addEventListener('click', event => {
+    if (event.target === propertyOrganizer) closePropertyOrganizer();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closePropertyOrganizer();
+  });
+
+  let organizerPointer = null;
+  let organizerGhost = null;
+  let organizerOrigin = null;
+
+  organizerContent?.addEventListener('pointerdown', event => {
+    const deed = event.target.closest('.organizer-deed');
+    if (!deed || event.button !== 0) return;
+    event.preventDefault();
+    organizerDragId = deed.dataset.organizerInstance;
+    organizerOrigin = deed.parentElement;
+    const rect = deed.getBoundingClientRect();
+    organizerPointer = { id:event.pointerId, x:event.clientX, y:event.clientY, offsetX:event.clientX-rect.left, offsetY:event.clientY-rect.top, started:false };
+    deed.setPointerCapture?.(event.pointerId);
+    deed.classList.add('pointer-armed');
+  });
+
+  organizerContent?.addEventListener('pointermove', event => {
+    if (!organizerPointer || event.pointerId !== organizerPointer.id) return;
+    const deed = organizerContent.querySelector(`[data-organizer-instance="${CSS.escape(organizerDragId)}"]`);
+    if (!deed) return;
+    const dx = event.clientX-organizerPointer.x, dy = event.clientY-organizerPointer.y;
+    if (!organizerPointer.started && Math.hypot(dx,dy) < 7) return;
+    if (!organizerPointer.started) {
+      organizerPointer.started = true;
+      deed.classList.add('is-dragging');
+      organizerGhost = deed.cloneNode(true);
+      organizerGhost.classList.add('organizer-drag-ghost');
+      organizerGhost.style.width = `${deed.getBoundingClientRect().width}px`;
+      document.body.appendChild(organizerGhost);
+    }
+    organizerGhost.style.left = `${event.clientX-organizerPointer.offsetX}px`;
+    organizerGhost.style.top = `${event.clientY-organizerPointer.offsetY}px`;
+    const under = document.elementFromPoint(event.clientX,event.clientY);
+    const targetSet = under?.closest('.organizer-set');
+    organizerContent.querySelectorAll('.is-drop-target').forEach(el=>el.classList.remove('is-drop-target'));
+    if (targetSet) {
+      const table = getTableFor(state.room,state.room?.you);
+      const card = (table.properties||[]).find(item=>item.instanceId===organizerDragId);
+      const targetColor = targetSet.dataset.dropColor;
+      const allowed = card?.multicolor ? ALL_COLORS : (card?.colors || [card?.assignedColor || card?.color]);
+      if (allowed.includes(targetColor)) targetSet.classList.add('is-drop-target');
+    }
+  });
+
+  function finishOrganizerPointer(event) {
+    if (!organizerPointer || (event && event.pointerId !== organizerPointer.id)) return;
+    const wasDragging = organizerPointer.started;
+    const under = wasDragging ? document.elementFromPoint(event.clientX,event.clientY) : null;
+    const targetSet = under?.closest('.organizer-set');
+    const cardId = organizerDragId;
+    const table = getTableFor(state.room,state.room?.you);
+    const card = (table.properties||[]).find(item=>item.instanceId===cardId);
+    if (wasDragging && targetSet && card) {
+      const targetColor = targetSet.dataset.dropColor;
+      const currentColor = card.assignedColor || card.color || card.colors?.[0];
+      const allowed = card.multicolor ? ALL_COLORS : (card.colors || [currentColor]);
+      if (allowed.includes(targetColor)) {
+        if (card.type === 'property-wild' && currentColor !== targetColor) {
+          send('monopoly:property:switch-color',{instanceId:card.instanceId,assignedColor:targetColor});
+          toast(`${colorNames[targetColor] || targetColor} grubuna taşınıyor…`);
+        } else {
+          const deed = organizerContent.querySelector(`[data-organizer-instance="${CSS.escape(cardId)}"]`);
+          const lane = targetSet.querySelector('.organizer-lane');
+          if (deed && lane) {
+            const siblings = [...lane.querySelectorAll('.organizer-deed')].filter(el=>el!==deed);
+            const before = siblings.find(el=>event.clientX < el.getBoundingClientRect().left + el.getBoundingClientRect().width/2);
+            lane.insertBefore(deed,before||null);
+            deed.classList.add('snap-in');
+            requestAnimationFrame(()=>deed.classList.remove('snap-in'));
+          }
+          toast('Tapu grubu düzenlendi.');
+        }
+      } else toast('Bu tapu bu renk grubuna yerleşemez.');
+    }
+    organizerContent.querySelectorAll('.is-dragging,.pointer-armed,.is-drop-target').forEach(el=>el.classList.remove('is-dragging','pointer-armed','is-drop-target'));
+    organizerGhost?.remove(); organizerGhost=null; organizerPointer=null; organizerDragId=null; organizerOrigin=null;
+  }
+  organizerContent?.addEventListener('pointerup',finishOrganizerPointer);
+  organizerContent?.addEventListener('pointercancel',finishOrganizerPointer);
+
+
   // Opponent asset expansion modal — public cards only; the player's hand remains hidden.
   const assetModal = $('#opponentAssetsModal');
   function closeOpponentAssets() {
@@ -736,7 +942,9 @@ import { cardCatalog, renderCard } from './card-renderer.js';
       const title = kind === 'bank' ? 'BANKA KARTLARI' : 'AÇIK ARSALAR';
       assetModal.querySelector('.opponent-assets-title').textContent = `${player.name} · ${title}`;
       assetModal.querySelector('.opponent-assets-content').innerHTML = cards.length
-        ? cards.map(card => `<div class="expanded-asset-card">${renderCard(cardData({ ...card, color: card.assignedColor || card.color || card.colors?.[0] }))}<span>${esc(card.title || 'Kart')}</span></div>`).join('')
+        ? (kind === 'properties'
+          ? `<div class="expanded-property-groups">${propertyMarkup(cards, ownerId, false)}</div>`
+          : cards.map(card => `<div class="expanded-asset-card">${renderCard(cardData(card))}<span>${esc(card.title || 'Kart')}</span></div>`).join(''))
         : '<p class="opponent-assets-empty">Henüz kart yok.</p>';
       assetModal.hidden = false;
       // Modal cards are inserted after the regular board render; observe them too

@@ -44,17 +44,25 @@
     </section>
 
     <section class="game-screen" id="gameScreen" hidden>
-      <div class="ui-scale-controls" aria-label="Arayüz boyutu">
-        <button id="uiScaleDown" type="button" aria-label="Küçült">−</button>
-        <span id="uiScaleValue">100%</span>
-        <button id="uiScaleUp" type="button" aria-label="Büyüt">+</button>
+      <div class="bottom-left-hud">
+        <div class="ui-scale-controls" aria-label="Arayüz boyutu">
+          <button id="uiScaleDown" type="button" aria-label="Küçült">−</button>
+          <span id="uiScaleValue">100%</span>
+          <button id="uiScaleUp" type="button" aria-label="Büyüt">+</button>
+        </div>
+        <div class="turn-mini-status" id="turnMiniStatus" aria-live="polite">
+          <strong id="turnMiniWho">SIRA BEKLENİYOR</strong>
+          <span id="turnMiniMoves">3 HAMLE KALDI</span>
+        </div>
       </div>
+      <aside class="recent-moves-panel" id="recentMovesPanel" aria-label="Oyun sohbeti">
+        <div class="recent-moves-list" id="recentMovesList"><div class="recent-moves-empty">Oyun hareketleri burada görünecek.</div></div>
+      </aside>
       <div class="turn-alert" id="turnAlert" role="status" aria-live="polite" aria-hidden="true">
         <span class="turn-alert-orb">✦</span><span><strong>Sıra sende!</strong><small>Hamlelerini yapabilirsin.</small></span>
       </div>
       <header class="game-heading">
-        <div class="game-title-wrap"><div class="kicker">MONOPOLY DEAL <span id="gameRoomCode"></span></div><h1 id="turnHeading">Oyun başladı.</h1></div>
-        <div class="turn-stamp"><span class="turn-dot"></span><span id="turnLabel">1. TUR</span></div>
+        <div class="game-title-wrap"><div class="kicker">MONOPOLY DEAL <span id="gameRoomCode"></span></div><h1 id="turnHeading" class="visually-hidden">Oyun başladı.</h1></div>
       </header>
 
       <section class="table-surface" id="tableSurface" aria-label="Oyun masası">
@@ -66,12 +74,8 @@
         <div class="table-player-slot slot-right" id="slotRight"></div>
 
         <div class="center-play">
-          <div class="turn-banner" id="turnBanner">
-            <span class="turn-banner-dot"></span>
-            <span class="turn-banner-text" id="turnBannerText">Sıra bekleniyor...</span>
-            <span class="turn-banner-moves" id="turnActionsIndicator">3 HAMLE</span>
-          </div>
-          <div class="center-status"><span class="live-dot"></span><span id="tableMessage">Kartlar dağıtıldı. İyi oyunlar!</span></div>
+
+          <span id="tableMessage" class="visually-hidden" aria-hidden="true"></span>
           <div class="center-piles">
             <button class="pile draw-pile" id="drawPile" type="button" aria-label="Çekim destesi">
               <span class="card-back"><b>MONOPOLY</b><strong>DEAL</strong><i>✦</i></span>
@@ -110,6 +114,16 @@
       <p id="wildModalDesc">Choose which property group this card should join. You can switch its color anytime on your turn.</p>
       <div id="wildColorOptions" class="wild-color-options"></div>
     </div>
+  </div>
+  <div class="property-organizer-modal" id="propertyOrganizerModal" hidden>
+    <section class="property-organizer-dialog" role="dialog" aria-modal="true" aria-labelledby="propertyOrganizerTitle">
+      <header class="property-organizer-header">
+        <div><small>MASA DÜZENİ</small><h2 id="propertyOrganizerTitle">Tapularını düzenle</h2><p>Wild tapuları tutup geçerli renk grubuna sürükle. Bıraktığında yumuşakça yerine oturur.</p></div>
+        <button type="button" id="closePropertyOrganizer" aria-label="Kapat">×</button>
+      </header>
+      <div class="property-organizer-content" id="propertyOrganizerContent"></div>
+      <footer><span>✦ Wild kartlar renk değiştirebilir · Normal tapular kendi renginde kalır</span><button type="button" id="closePropertyOrganizerFooter">Tamam</button></footer>
+    </section>
   </div>
   <div class="opponent-assets-modal" id="opponentAssetsModal" hidden>
     <section class="opponent-assets-dialog" role="dialog" aria-modal="true" aria-labelledby="opponentAssetsTitle">
