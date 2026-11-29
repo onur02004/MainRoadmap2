@@ -143,13 +143,20 @@
   <div class="deal-modal" id="actionModal" hidden>
     <section class="deal-dialog" role="dialog" aria-modal="true" aria-labelledby="actionModalTitle">
       <header><div><small>AKSİYON KARTI</small><h2 id="actionModalTitle">İşlem seç</h2><p id="actionModalDesc">Kartın işlemini seç.</p></div><button type="button" id="closeActionModal">×</button></header>
-      <div id="actionChoices" class="deal-choice-grid"></div>
+      <button type="button" class="modal-board-toggle" data-toggle-board="action">Oyun masasını göster</button><div class="modal-board-preview" id="actionBoardPreview" hidden></div><div id="actionChoices" class="deal-choice-grid"></div>
       <footer><button type="button" class="deal-secondary" id="closeActionModalFooter" onclick="document.getElementById('closeActionModal').click()">Vazgeç</button></footer>
+    </section>
+  </div>
+  <div class="deal-modal" id="actionWaitingModal" hidden>
+    <section class="deal-dialog action-waiting-dialog" role="dialog" aria-modal="true" aria-labelledby="actionWaitingTitle">
+      <header><div><small>RAKİP YANITI BEKLENİYOR</small><h2 id="actionWaitingTitle">Rakip yanıtlıyor</h2><p id="actionWaitingDesc">Reddet kartı olup olmadığı kontrol ediliyor.</p></div></header>
+      <div class="action-waiting-indicator"><span></span><span></span><span></span></div>
+      <footer><span>Rakibin elindeki kartlar sana gösterilmez.</span></footer>
     </section>
   </div>
   <div class="deal-modal" id="actionResponseModal" hidden>
     <section class="deal-dialog" role="dialog" aria-modal="true" aria-labelledby="actionResponseTitle">
-      <header><div><small>AKSİYON SANA YÖNELTİLDİ</small><h2 id="actionResponseTitle">Aksiyon</h2><p id="actionResponseDesc">Kabul et veya Reddet kartı kullan.</p></div></header>
+      <header><div><small>AKSİYON SANA YÖNELTİLDİ</small><h2 id="actionResponseTitle">Aksiyon</h2><p id="actionResponseDesc">Kabul et veya Reddet kartı kullan.</p></div></header><button type="button" class="modal-board-toggle" data-toggle-board="response">Oyun masasını göster</button><div class="modal-board-preview" id="responseBoardPreview" hidden></div><div class="response-action-card" id="responseActionCard"></div>
       <footer><button type="button" class="deal-secondary" id="actionRespondNope">Reddet kartını kullan</button><button type="button" id="actionRespondAccept">Kabul et</button></footer>
     </section>
   </div>
