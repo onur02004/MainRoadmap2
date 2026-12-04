@@ -24,7 +24,8 @@ function socketForPlayer(io, player) { return player?.socketId ? io.sockets.sock
 function updatePresence(io, player, activity) {
   const s = socketForPlayer(io, player);
   if (!s?.user) return;
-  const game = activity ? { key: 'roadtrip', name: 'Co-Driver', state: activity } : null;
+  const room = roomForSocket(player.socketId);
+  const game = activity ? { key: 'roadtrip', name: 'Co-Driver', state: activity, roomCode: room?.code || null } : null;
   if (setGameActivity(s.user.id, s.id, game)) io.emit('presence:user-activity', getOnlineUser(s.user.id));
 }
 function publicRoom(room) {

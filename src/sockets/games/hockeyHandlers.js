@@ -5,7 +5,8 @@ const rooms = new Map();
 function updatePresence(io, socketId, state) {
   const playerSocket = io.sockets.sockets.get(socketId);
   if (!playerSocket?.user) return;
-  const game = state ? { key: 'hockey', name: 'Air Hockey', state } : null;
+  const room = [...rooms.values()].find(entry => entry.players.some(player => player?.id === socketId));
+  const game = state ? { key: 'hockey', name: 'Air Hockey', state, roomCode: room?.code || null } : null;
   if (setGameActivity(playerSocket.user.id, socketId, game)) {
     io.emit('presence:user-activity', getOnlineUser(playerSocket.user.id));
   }

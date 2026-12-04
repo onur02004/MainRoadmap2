@@ -103,9 +103,10 @@
     const game = user.activity?.game;
 
     if (game?.name) {
-      if (game.state === 'playing') return `PLAYING ${game.name.toUpperCase()}`;
-      if (game.state === 'lobby') return `IN ${game.name.toUpperCase()} LOBBY`;
-      return `VIEWING ${game.name.toUpperCase()}`;
+      const room = game.roomCode ? ` · ROOM ${game.roomCode}` : '';
+      if (game.state === 'playing') return `PLAYING ${game.name.toUpperCase()}${room}`;
+      if (game.state === 'lobby') return `IN ${game.name.toUpperCase()} LOBBY${room}`;
+      return `VIEWING ${game.name.toUpperCase()}${room}`;
     }
 
     return activityLabels[user.activity?.activity]

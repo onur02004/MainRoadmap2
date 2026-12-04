@@ -148,7 +148,7 @@ function emitState(io, room) {
 function updateActivity(io, socket, state) {
   if (!socket?.user) return;
   const name = socket.data?.tileGameName || 'Okey';
-  const game = state ? { key: socket.data?.tileGameKey || 'okey', name, state } : null;
+  const game = state ? { key: socket.data?.tileGameKey || 'okey', name, state, roomCode: socket.data?.tileRoom || null } : null;
   if (setGameActivity(socket.user.id, socket.id, game)) io.emit('presence:user-activity', getOnlineUser(socket.user.id));
 }
 function deal(room) {

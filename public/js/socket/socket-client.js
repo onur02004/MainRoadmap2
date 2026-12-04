@@ -21,6 +21,13 @@
 
   socket.on('connect', () => {
     console.info('[Socket] Connected:', socket.id);
+    window.dispatchEvent(new CustomEvent('socket:connected', { detail: { id: socket.id } }));
+  });
+
+  // Forward every server event to the rest of the site as a DOM event.
+  // Presence, room lists and game UIs consume these events independently.
+  socket.onAny((eventName, ...args) => {
+    window.dispatchEvent(new CustomEvent(eventName, { detail: args[0] }));
   });
 
   socket.on('connect_error', error => {

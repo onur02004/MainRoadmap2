@@ -11,6 +11,7 @@ function normalizeOnlineUser(user = {}) {
     activity = rawActivity;
   } else if (rawActivity && typeof rawActivity === 'object') {
     activity = {
+      ...rawActivity,
       activity: rawActivity.activity ?? rawActivity.type ?? rawActivity.name ?? null,
       title: rawActivity.title ?? rawActivity.trackName ?? rawActivity.track_name ?? null,
       artist: rawActivity.artist ?? null

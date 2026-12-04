@@ -87,7 +87,8 @@ function updatePresence(io, player, state) {
   if (!player?.socketId) return;
   const playerSocket = io.sockets.sockets.get(player.socketId);
   if (!playerSocket?.user) return;
-  const game = state ? { key: GAME_KEY, name: 'Monopoly Deal', state } : null;
+  const room = findRoomForUser(player.userId);
+  const game = state ? { key: GAME_KEY, name: 'Monopoly Deal', state, roomCode: room?.code || null } : null;
   if (setGameActivity(player.userId, player.socketId, game)) {
     io.emit('presence:user-activity', getOnlineUser(player.userId));
   }
