@@ -1,45 +1,164 @@
-/* Default (Ascii art) — decorative animated background */
+/* Full-bleed desktop wallpaper + intentional mobile composition. */
+:root[data-theme="default-ascii-art"] {
+  color-scheme: dark;
+  --bg-color: #080d14;
+  --panel-bg: rgba(15, 23, 34, 0.94);
+  --panel-bg-solid: #0f1722;
+  --text-main: #d7e1ec;
+  --text-dim: #91a2b5;
+  --text-bright: #f5f8fc;
+  --border-color: rgba(157, 190, 220, 0.24);
+  --border-subtle: rgba(157, 190, 220, 0.13);
+  --accent-action: #78d5c6;
+  --accent-glow: rgba(120, 213, 198, 0.22);
+  --status-ok: #4bd69a;
+  --status-err: #ff727d;
+  --grid-line: rgba(151, 190, 220, 0.055);
+  --box-bg-start: #142131;
+  --box-bg-end: #0d1621;
+  --box-border: rgba(151, 190, 220, 0.23);
+  --box-glow: rgba(120, 180, 210, 0.07);
+  --box-glow-hover: rgba(120, 213, 198, 0.15);
+  --cell-size: 145px;
+}
+
 :root[data-theme="default-ascii-art"] body {
-  isolation: isolate;
-  background-color: #05080d;
-  background-image:
-    radial-gradient(ellipse at 50% 45%, rgba(12, 24, 38, 0.34), rgba(3, 6, 11, 0.94));
+  color: var(--text-main);
+  background: #080d14;
+  background-image: radial-gradient(ellipse at 50% 42%, #101b29 0%, #0a111b 48%, #070b11 100%);
   background-attachment: fixed;
 }
 
-:root[data-theme="default-ascii-art"] .default-ascii-art-background {
+:root[data-theme="default-ascii-art"] #defaultAsciiArtBackground {
   position: fixed;
   inset: 0;
-  z-index: -1;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  z-index: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   overflow: hidden;
   pointer-events: none;
-  opacity: 0.34;
-  contain: strict;
+  opacity: 0.30;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at center,
+      rgba(8, 13, 20, 0.00) 0%,
+      rgba(8, 13, 20, 0.04) 48%,
+      rgba(8, 13, 20, 0.42) 82%,
+      rgba(8, 13, 20, 0.72) 100%);
 }
 
-:root[data-theme="default-ascii-art"] .default-ascii-art-background ascii-art {
-  display: block;
-  width: 100%;
-  height: 100%;
-  color: #b7d9ee;
+:root[data-theme="default-ascii-art"] #defaultAsciiArtBackground::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  z-index: -1;
+  background: #080d14;
 }
 
-:root[data-theme="default-ascii-art"] .default-ascii-art-background canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+:root[data-theme="default-ascii-art"] #defaultAsciiArtBackground ascii-art {
+  display: block !important;
+  flex: 0 0 auto;
+  margin: 0;
+  overflow: visible;
+  color: #b7d9e8;
+  filter: saturate(0.86) drop-shadow(0 10px 34px rgba(0, 0, 0, 0.22));
 }
 
-/* Keep the animation subtle and reduce work on smaller screens. */
+/* Desktop artwork deliberately bleeds past the viewport edges to eliminate side bars. */
+:root[data-theme="default-ascii-art"] #defaultAsciiArtBackground {
+  background:
+    linear-gradient(90deg, rgba(8,13,20,.14), transparent 12%, transparent 88%, rgba(8,13,20,.14)),
+    linear-gradient(0deg, rgba(8,13,20,.18), transparent 14%, transparent 86%, rgba(8,13,20,.18));
+}
+
+/* Readable foreground surfaces. */
+:root[data-theme="default-ascii-art"] .viewport-hero,
+:root[data-theme="default-ascii-art"] main,
+:root[data-theme="default-ascii-art"] .main-content,
+:root[data-theme="default-ascii-art"] .user-card,
+:root[data-theme="default-ascii-art"] .profile-card,
+:root[data-theme="default-ascii-art"] .dashboard-card,
+:root[data-theme="default-ascii-art"] .modal,
+:root[data-theme="default-ascii-art"] .dropdown-menu {
+  position: relative;
+  z-index: 1;
+}
+
+:root[data-theme="default-ascii-art"] .user-card,
+:root[data-theme="default-ascii-art"] .profile-card,
+:root[data-theme="default-ascii-art"] .dashboard-card,
+:root[data-theme="default-ascii-art"] .modal,
+:root[data-theme="default-ascii-art"] .dropdown-menu {
+  background-color: rgba(15, 23, 34, 0.94);
+  border-color: var(--border-color);
+  color: var(--text-main);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.22);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+:root[data-theme="default-ascii-art"] button,
+:root[data-theme="default-ascii-art"] .btn,
+:root[data-theme="default-ascii-art"] input,
+:root[data-theme="default-ascii-art"] select,
+:root[data-theme="default-ascii-art"] textarea {
+  color: var(--text-main);
+}
+
+:root[data-theme="default-ascii-art"] button,
+:root[data-theme="default-ascii-art"] .btn {
+  border-color: var(--border-color);
+  background-color: rgba(23, 35, 49, 0.94);
+}
+
+:root[data-theme="default-ascii-art"] button:hover,
+:root[data-theme="default-ascii-art"] .btn:hover {
+  border-color: rgba(120, 213, 198, 0.55);
+  background-color: rgba(29, 49, 60, 0.97);
+}
+
+:root[data-theme="default-ascii-art"] a { color: #8edbcf; }
+:root[data-theme="default-ascii-art"] .top-nav-bar { z-index: 100; }
+
+/* Mobile: keep the complete scene visible as a centered "poster", add a soft
+   ambient colour wash behind it, and reserve calm dark zones for the UI. */
 @media (max-width: 700px) {
-  :root[data-theme="default-ascii-art"] .default-ascii-art-background {
-    opacity: 0.22;
+  :root[data-theme="default-ascii-art"] #defaultAsciiArtBackground {
+    opacity: 0.25;
+    align-items: center;
+    background:
+      radial-gradient(ellipse at 50% 43%, rgba(16, 36, 49, .05) 0%, rgba(8, 13, 20, .30) 62%, rgba(8, 13, 20, .88) 100%),
+      linear-gradient(180deg, rgba(8,13,20,.55) 0%, transparent 22%, transparent 58%, rgba(8,13,20,.82) 100%);
   }
+
+  :root[data-theme="default-ascii-art"] #defaultAsciiArtBackground ascii-art {
+    filter: saturate(.78) drop-shadow(0 12px 30px rgba(0,0,0,.35));
+  }
+
+  :root[data-theme="default-ascii-art"] .user-card,
+  :root[data-theme="default-ascii-art"] .profile-card,
+  :root[data-theme="default-ascii-art"] .dashboard-card {
+    background: rgba(12, 20, 30, .97);
+    border: 1px solid rgba(151, 190, 220, .22);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 12px 34px rgba(0,0,0,.28);
+  }
+
+  :root[data-theme="default-ascii-art"] button,
+  :root[data-theme="default-ascii-art"] .btn {
+    min-height: 42px;
+  }
+}
+
+@media (max-width: 380px) {
+  :root[data-theme="default-ascii-art"] #defaultAsciiArtBackground { opacity: .20; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root[data-theme="default-ascii-art"] .default-ascii-art-background {
-    opacity: 0.16;
-  }
+  :root[data-theme="default-ascii-art"] #defaultAsciiArtBackground { opacity: .16; }
 }

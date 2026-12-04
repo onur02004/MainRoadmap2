@@ -175,6 +175,12 @@ async function checkActiveSession() {
 }
 
 export function applyUserSession(user) {
+  // The telemetry strip is reserved for elevated staff accounts.
+  const normalizedRole = String(user?.role || "GUEST").trim().toUpperCase();
+  document.body.classList.toggle(
+    "is-regular-user",
+    Boolean(user?.isLoggedIn) && !["ADMIN", "MODERATOR"].includes(normalizedRole)
+  );
   const nameEl = document.getElementById("lblUsername");
   const roleEl = document.getElementById("lblRole");
   const sessionEl = document.getElementById("lblSessionId");

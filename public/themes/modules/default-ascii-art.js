@@ -1,8 +1,12 @@
 const MANIFEST_URL = "/themes/modules/ascii-backgrounds/manifest.json";
-const SESSION_KEY = "default-ascii-art:scene";
 const LOCAL_RUNTIME = "/ascii-magic-art/runtime/ascii.js";
 const REMOTE_RUNTIME = "https://www.ascii-magic.com/ascii/ascii.js";
+const PIECES_BASE = "/ascii-magic-art/pieces/";
 const BACKGROUND_ID = "defaultAsciiArtBackground";
+
+// These are the renderer's real cell metrics from runtime/canvas.js.
+const CELL_W = 0.602;
+const TEXT_CELL_ASPECT = 1 / CELL_W;
 
 let runtimePromise = null;
 
@@ -15,7 +19,6 @@ function loadScript(src) {
       existing.addEventListener("error", reject, { once: true });
       return;
     }
-
     const script = document.createElement("script");
     script.type = "module";
     script.src = src;
@@ -33,7 +36,6 @@ async function ensureRuntime() {
       try {
         await loadScript(LOCAL_RUNTIME);
       } catch {
-        // Local package is optional; use the hosted runtime as a fallback.
         await loadScript(REMOTE_RUNTIME);
       }
       await customElements.whenDefined("ascii-art");
@@ -46,10 +48,12 @@ async function ensureRuntime() {
 }
 
 async function getManifest() {
-  const response = await fetch(MANIFEST_URL, { cache: "no-cache" });
+  const response = await fetch(`${MANIFEST_URL}?v=5`, { cache: "no-store" });
   if (!response.ok) throw new Error(`ASCII manifest request failed: ${response.status}`);
   const entries = await response.json();
   if (!Array.isArray(entries)) throw new Error("ASCII manifest must be an array.");
+
+  // Strict allow-list: only pieces explicitly present in manifest.json are eligible.
   return entries.filter((entry) =>
     entry &&
     typeof entry.piece === "string" &&
@@ -60,34 +64,48 @@ async function getManifest() {
 }
 
 function chooseScene(entries) {
-  let previous = null;
-  try {
-    previous = JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null");
-  } catch {
-    previous = null;
-  }
-
-  let candidates = entries.filter((entry) => entry.piece !== previous?.piece);
-  if (!candidates.length) candidates = entries;
-
-  const entry = candidates[Math.floor(Math.random() * candidates.length)];
-  const looks = entry.looks.filter((look) =>
-    ["dots", "ascii", "dense", "numbers", "binary", "letters", "blocks", "squares", "lines", "dither"].includes(look)
-  );
-  const safeLooks = looks.length ? looks : ["dots"];
-  const look = safeLooks[Math.floor(Math.random() * safeLooks.length)];
-  const scene = { piece: entry.piece, look };
-
-  try {
-    sessionStorage.setItem(SESSION_KEY, JSON.stringify(scene));
-  } catch {
-    // Private browsing/storage restrictions should not prevent the theme from working.
-  }
-
-  return scene;
+  if (!entries.length) throw new Error("No ASCII pieces are enabled in manifest.json.");
+  const entry = entries[Math.floor(Math.random() * entries.length)];
+  const looks = entry.looks.filter((look) => typeof look === "string");
+  return {
+    piece: entry.piece,
+    look: looks[Math.floor(Math.random() * looks.length)] || "dots"
+  };
 }
 
-function createBackgroundLayer() {
+async function getPieceMeta(piece) {
+  // Read the actual dimensions before creating the custom element.
+  const mod = await import(`${PIECES_BASE}${piece}.js`);
+  const meta = mod.meta || {};
+  const cols = Number(meta.cols);
+  const rows = Number(meta.rows);
+  if (!Number.isFinite(cols) || !Number.isFinite(rows) || cols < 1 || rows < 1) {
+    throw new Error(`Piece "${piece}" has invalid meta.cols/meta.rows.`);
+  }
+  return {
+    cols,
+    rows,
+    cellAspect: meta.cell === "square" ? 1 : TEXT_CELL_ASPECT
+  };
+}
+
+function calculateFontSize(meta) {
+  const viewportW = window.visualViewport?.width || window.innerWidth;
+  const viewportH = window.visualViewport?.height || window.innerHeight;
+  const mobile = viewportW <= 700;
+
+  // Leave room for the foreground UI. The font size is the actual renderer
+  // input; setting width/height on <ascii-art> alone does NOT resize its canvas.
+  const widthRatio = (viewportW * (mobile ? 0.94 : 0.94)) / (meta.cols * CELL_W);
+  const heightRatio = (viewportH * (mobile ? 0.42 : 0.86)) /
+    (meta.rows * CELL_W * meta.cellAspect);
+
+  // Contain the whole piece. This prevents a 192x108 scene and a 100x36
+  // scene from inheriting the same font size and appearing wildly different.
+  return Math.max(3, Math.min(widthRatio, heightRatio));
+}
+
+function createLayer() {
   document.getElementById(BACKGROUND_ID)?.remove();
 
   const layer = document.createElement("div");
@@ -96,32 +114,50 @@ function createBackgroundLayer() {
   layer.setAttribute("aria-hidden", "true");
 
   const art = document.createElement("ascii-art");
-  art.setAttribute("size", "12");
   art.setAttribute("speed", "0.85");
   art.setAttribute("contrast", "12");
-  layer.appendChild(art);
-  document.body.appendChild(layer);
 
+  // Standardise halftone dot scale and spacing across pieces. Individual
+  // pieces still keep their own palettes and animation.
+  art.setAttribute("dot-size", "48");
+  art.setAttribute("density", "118");
+
+  layer.appendChild(art);
+  document.body.prepend(layer);
   return { layer, art };
 }
 
 export function init() {
   let destroyed = false;
-  const { layer, art } = createBackgroundLayer();
+  let pieceMeta = null;
+  let activePiece = null;
+  const { layer, art } = createLayer();
 
-  // Keep init synchronous: the existing theme registry stores the returned
-  // instance immediately and calls destroy() when another theme is selected.
+  const resize = () => {
+    if (!pieceMeta || destroyed) return;
+    art.setAttribute("size", String(calculateFontSize(pieceMeta)));
+  };
+
+  window.addEventListener("resize", resize, { passive: true });
+  window.visualViewport?.addEventListener("resize", resize, { passive: true });
+
   (async () => {
     try {
       const entries = await getManifest();
-      if (destroyed || !entries.length) return;
+      if (destroyed) return;
 
       const scene = chooseScene(entries);
+      pieceMeta = await getPieceMeta(scene.piece);
+      if (destroyed) return;
+
       await ensureRuntime();
       if (destroyed) return;
 
+      activePiece = scene.piece;
       art.setAttribute("piece", scene.piece);
       art.setAttribute("look", scene.look);
+      art.setAttribute("size", String(calculateFontSize(pieceMeta)));
+
       layer.dataset.piece = scene.piece;
       layer.dataset.look = scene.look;
     } catch (error) {
@@ -133,6 +169,8 @@ export function init() {
   return {
     destroy() {
       destroyed = true;
+      window.removeEventListener("resize", resize);
+      window.visualViewport?.removeEventListener("resize", resize);
       layer.remove();
     }
   };

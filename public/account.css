@@ -2813,3 +2813,54 @@ body.tour-open .canvas-vault-modal { z-index: 3000; }
         grid-template-columns: 1fr;
     }
 }
+/* =========================================================
+   AVATAR EDITOR — RESPONSIVE / MOBILE-FIRST POLISH
+   ========================================================= */
+.account-top-nav { position: fixed; z-index: 3105 !important; isolation: isolate; }
+.blobatar-studio-view { box-sizing: border-box; min-height: 100%; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.blobatar-editor-layout, .blobatar-preview-panel, .blobatar-controls, .blobatar-preview-frame { min-width: 0; box-sizing: border-box; }
+.blobatar-preview-frame { width: 100%; }
+.blobatar-actions { position: sticky; bottom: 0; z-index: 5; padding: 12px 0 max(8px, env(safe-area-inset-bottom)); margin-top: 12px; background: linear-gradient(180deg, transparent, var(--app-bg, #0b0f0d) 22%); }
+
+@media (max-width: 900px) {
+  .blobatar-studio-view { padding: 88px 22px 24px; }
+  .blobatar-studio-header { align-items: center; gap: 14px; margin-bottom: 20px; }
+  .blobatar-editor-layout { grid-template-columns: minmax(0, 1fr); gap: 16px; min-height: 0; }
+  .blobatar-preview-panel { min-height: 0; padding: 22px 14px 18px; }
+  .blobatar-preview-frame { min-height: clamp(220px, 34vh, 320px); width: 100%; }
+  .blobatar-preview, #blobatarPreview { width: min(100%, 300px); height: auto; min-height: 210px; }
+  #blobatarPreview svg, .blobatar-preview svg { width: min(260px, 70vw) !important; height: min(260px, 70vw) !important; max-width: 100%; max-height: 100%; }
+  .blobatar-controls { padding: 18px; }
+}
+
+@media (max-width: 600px) {
+  .account-top-nav { top: max(8px, env(safe-area-inset-top)); right: 8px; left: 8px; justify-content: flex-end; gap: 6px; pointer-events: none; }
+  .account-top-nav > * { pointer-events: auto; min-width: 0; }
+  .account-top-nav .theme-nav-btn, .account-top-nav .gui-action-btn { min-height: 38px; padding: 7px 9px; font-size: 9px; line-height: 1.2; }
+  .account-top-nav .theme-nav-btn { max-width: min(58vw, 230px); overflow: hidden; }
+  .account-top-nav #currentThemeName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .blobatar-studio-view { padding: 66px 12px max(18px, env(safe-area-inset-bottom)); }
+  .blobatar-studio-header { align-items: flex-start; flex-direction: column; gap: 12px; margin-bottom: 14px; }
+  .blobatar-studio-header h1 { font-size: clamp(1.2rem, 6vw, 1.65rem); letter-spacing: 1px; }
+  .blobatar-studio-header p { font-size: .78rem; }
+  .blobatar-studio-header #btnBlobatarBack { width: 100%; min-height: 42px; justify-content: center; }
+  .blobatar-editor-layout { gap: 12px; }
+  .blobatar-preview-panel { min-height: 0; padding: 28px 10px 12px; border-radius: 12px; }
+  .studio-panel-label { top: 10px; left: 12px; font-size: 9px; }
+  .blobatar-preview-frame { min-height: clamp(190px, 30vh, 250px); border-radius: 14px; }
+  .blobatar-preview, #blobatarPreview { min-height: 180px; }
+  #blobatarPreview svg, .blobatar-preview svg { width: min(210px, 62vw) !important; height: min(210px, 62vw) !important; }
+  .blobatar-preview-meta { bottom: 8px; font-size: 9px; padding: 5px 9px; }
+  .blobatar-controls { gap: 12px; padding: 14px 12px; border-radius: 12px; }
+  .blob-control-section { padding-bottom: 12px; }
+  .blob-expression-grid, .blob-expression-btn-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .blob-expression-btn { min-height: 38px; padding: 7px 3px; font-size: 9px; }
+  .blob-shape-picker { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+  .blob-shape-card { min-height: 76px; padding: 6px; }
+  .blob-slider-row { gap: 10px; }
+  .blob-slider-row input[type="range"] { min-width: 0; width: 100%; }
+  .blob-toggle-row { min-height: 42px; }
+  .blobatar-actions { position: sticky; bottom: 0; grid-template-columns: 1fr 1.2fr; gap: 8px; margin: 0 -12px -14px; padding: 12px 12px max(12px, env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--app-bg, #0b0f0d) 94%, transparent); border-top: 1px solid var(--border-color, rgba(255,255,255,.1)); backdrop-filter: blur(14px); }
+  .blobatar-actions button { min-height: 46px; padding: 10px 7px; font-size: 10px; white-space: nowrap; }
+}
+@media (max-width: 360px) { .blobatar-actions { grid-template-columns: 1fr; } }

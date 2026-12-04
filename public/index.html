@@ -387,6 +387,37 @@
 
   </section>
 
+
+  <!-- Returning-user theme notice: uses the active site's theme variables. -->
+  <div class="ascii-theme-notice" id="asciiThemeWelcome" aria-hidden="true">
+    <section class="ascii-theme-notice__panel" role="dialog" aria-modal="true" aria-labelledby="asciiWelcomeTitle">
+      <header class="ascii-theme-notice__header">
+        <span class="ascii-theme-notice__marker" aria-hidden="true"></span>
+        <span class="ascii-theme-notice__eyebrow">SITE UPDATE</span>
+        <span class="ascii-theme-notice__version">BACKGROUND</span>
+        <button type="button" class="ascii-theme-notice__close" id="asciiWelcomeClose" aria-label="Kapat">×</button>
+      </header>
+      <div class="ascii-theme-notice__body">
+        <div class="ascii-theme-notice__message">
+          <h2 id="asciiWelcomeTitle">Varsayılan arka plan değişti</h2>
+          <p>Siteye yeni bir varsayılan arka plan eklendi: <strong>ASCII Art</strong>. Animasyonlu sahneleri görmek ister misin?</p>
+          <p class="ascii-theme-notice__hint">Mevcut temanı değiştirmek zorunda değilsin. Tercihini istediğin zaman tema menüsünden değiştirebilirsin.</p>
+        </div>
+        <div class="ascii-theme-notice__preview-wrap">
+          <div class="ascii-theme-notice__preview-heading">YENİ ARKA PLANLARDAN ÖRNEKLER</div>
+          <div class="ascii-theme-notice__previews" id="asciiWelcomePreviews">
+            <div class="ascii-theme-notice__loading">Örnekler yükleniyor…</div>
+          </div>
+        </div>
+      </div>
+      <footer class="ascii-theme-notice__actions">
+        <button type="button" class="ascii-theme-notice__button ascii-theme-notice__button--primary" id="asciiWelcomeChange">ASCII Art'a geç</button>
+        <button type="button" class="ascii-theme-notice__button" id="asciiWelcomeKeep">Değiştirme</button>
+        <button type="button" class="ascii-theme-notice__later" id="asciiWelcomeLater">Daha sonra yeniden sor</button>
+      </footer>
+    </section>
+  </div>
+
   <script type="module" src="script.js"></script>
 
   <script type="module" src="avatarRenderer.js">

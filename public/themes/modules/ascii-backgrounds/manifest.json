@@ -1,74 +1,88 @@
 [
   {
+    "piece": "campfire-under-stars",
+    "name": "Campfire Under Stars",
+    "looks": [
+      "dots"
+    ]
+  },
+  {
+    "piece": "cliff-lighthouse-night",
+    "name": "Lighthouse",
+    "looks": [
+      "dots"
+    ]
+  }
+  ,
+  {
     "piece": "arctic-icebergs",
     "name": "Arctic Icebergs",
     "looks": [
-      "dots",
-      "ascii",
-      "blocks"
+      "dots"
     ]
-  },
+  }
+  ,
   {
-    "piece": "matrix-rain",
-    "name": "Matrix Rain",
+    "piece": "fuji-dawn-lake",
+    "name": "Fuji",
     "looks": [
-      "dots",
-      "binary",
-      "ascii"
+      "dots"
     ]
-  },
+  }
+  ,
   {
-    "piece": "spinning-torus",
-    "name": "Spinning Torus",
+    "piece": "harbour-neon-skyline",
+    "name": "Harbour",
     "looks": [
-      "dots",
-      "ascii",
-      "dense"
+      "dots"
     ]
-  },
+  }
+  ,
+  {
+    "piece": "moonlit-mausoleum",
+    "name": "Moolight Mausoleum",
+    "looks": [
+      "dots"
+    ]
+  }
+  ,
   {
     "piece": "moonlit-sea",
-    "name": "Moonlit Sea",
+    "name": "Moolight Sea",
     "looks": [
-      "dots",
-      "ascii",
-      "lines"
+      "dots"
     ]
-  },
+  }
+  ,
   {
     "piece": "starry-ridge",
-    "name": "Starry Ridge",
+    "name": "Starry Bridge",
     "looks": [
-      "dots",
-      "blocks",
-      "ascii"
+      "dots"
     ]
-  },
+  }
+  ,
   {
-    "piece": "ocean-sunset",
-    "name": "Ocean Sunset",
+    "piece": "switchback-dusk-drive",
+    "name": "Dusk Drive",
     "looks": [
-      "dots",
-      "ascii",
-      "blocks"
+      "dots"
     ]
-  },
+  }
+  ,
   {
-    "piece": "heart-3d",
-    "name": "Heart 3D",
+    "piece": "liquid-chrome",
+    "name": "Liquid Chrome",
     "looks": [
-      "dots",
-      "dense",
-      "ascii"
+      "dots"
     ]
-  },
+  }
+  ,
   {
-    "piece": "sleeping-cat",
-    "name": "Sleeping Cat",
+    "piece": "penguin-waddle-slide",
+    "name": "Penguen",
     "looks": [
-      "dots",
-      "ascii",
-      "blocks"
+      "dots"
     ]
   }
 ]
