@@ -40,7 +40,7 @@ export const listAdminUsers = async (req, res, next) => {
     const rows = await query(`
       SELECT id, user_name, real_name, email, tel_nr, relation, role,
              email_verified, email_confirmed_by_user, join_date, updated_at,
-             last_online, profile_pic_path, avatar_type
+             last_online, profile_pic_path, avatar_type, avatar_data
       FROM users ${where}
       ORDER BY join_date DESC
       LIMIT $${values.length + 1} OFFSET $${values.length + 2}

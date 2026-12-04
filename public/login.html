@@ -269,9 +269,9 @@
 
         if (response.ok && data.status === 'success') {
           localStorage.setItem('token', data.data.token);
-          showAlert('[AUTH] Handshake verified. Forwarding...', true, 'ok');
+          showAlert('[SUCESS] Forwarding...', true, 'ok');
           setTimeout(() => {
-            window.location.replace('/account');
+            window.location.replace('/');
           }, 600);
         } else {
           showAlert(`[ERR] ${data.message || 'Invalid credentials.'}`, true, 'err');

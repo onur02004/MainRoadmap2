@@ -13,6 +13,7 @@
   "author": "runo",
   "license": "ISC",
   "dependencies": {
+    "ascii-magic-art": "^1.1.0",
     "bcrypt": "^6.0.0",
     "blobatar": "^2.7.0",
     "cookie-parser": "^1.4.7",

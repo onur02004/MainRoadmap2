@@ -50,9 +50,11 @@
           <span id="uiScaleValue">100%</span>
           <button id="uiScaleUp" type="button" aria-label="Büyüt">+</button>
         </div>
+        <div class="draw-pile-mini-count" id="drawPileMiniCount"><span class="draw-pile-mini-icon">▤</span><span><b id="drawPileMiniNumber">106</b><small>ORTA DESTE</small></span></div>
         <div class="turn-mini-status" id="turnMiniStatus" aria-live="polite">
           <strong id="turnMiniWho">SIRA BEKLENİYOR</strong>
           <span id="turnMiniMoves">3 HAMLE KALDI</span>
+          <span class="turn-elapsed" id="turnElapsed">◷ 00:00</span>
         </div>
       </div>
       <aside class="recent-moves-panel" id="recentMovesPanel" aria-label="Oyun sohbeti">
@@ -135,7 +137,7 @@
   <div class="deal-modal" id="rentActionModal" hidden>
     <section class="deal-dialog" role="dialog" aria-modal="true" aria-labelledby="rentActionTitle">
       <header><div><small>KİRA KARTI</small><h2 id="rentActionTitle">Kira işlemini seç</h2><p id="rentActionDesc">Renk grubunu seç.</p></div><button type="button" data-close-rent>×</button></header>
-      <div id="rentColorChoices" class="deal-choice-grid"></div>
+      <button type="button" class="modal-board-toggle" data-toggle-board="rent">Oyun masasını göster</button><div class="modal-board-preview" id="rentBoardPreview" hidden></div><div id="rentColorChoices" class="deal-choice-grid"></div>
       <div id="rentTargetChoices" class="deal-choice-grid" hidden></div>
       <footer><button type="button" class="deal-secondary" data-close-rent>Vazgeç</button><button type="button" id="rentBankButton" class="deal-secondary">Bankaya koy</button></footer>
     </section>
@@ -143,7 +145,7 @@
   <div class="deal-modal" id="actionModal" hidden>
     <section class="deal-dialog" role="dialog" aria-modal="true" aria-labelledby="actionModalTitle">
       <header><div><small>AKSİYON KARTI</small><h2 id="actionModalTitle">İşlem seç</h2><p id="actionModalDesc">Kartın işlemini seç.</p></div><button type="button" id="closeActionModal">×</button></header>
-      <button type="button" class="modal-board-toggle" data-toggle-board="action">Oyun masasını göster</button><div class="modal-board-preview" id="actionBoardPreview" hidden></div><div id="actionChoices" class="deal-choice-grid"></div>
+      <button type="button" class="modal-board-toggle" data-toggle-board="action">Oyun masasını göster</button><div class="modal-board-preview" id="actionBoardPreview" hidden><button type="button" class="board-preview-close" data-close-board-preview>Masayı gizle ×</button></div><div id="actionChoices" class="deal-choice-grid"></div>
       <footer><button type="button" class="deal-secondary" id="closeActionModalFooter" onclick="document.getElementById('closeActionModal').click()">Vazgeç</button></footer>
     </section>
   </div>
@@ -156,7 +158,7 @@
   </div>
   <div class="deal-modal" id="actionResponseModal" hidden>
     <section class="deal-dialog" role="dialog" aria-modal="true" aria-labelledby="actionResponseTitle">
-      <header><div><small>AKSİYON SANA YÖNELTİLDİ</small><h2 id="actionResponseTitle">Aksiyon</h2><p id="actionResponseDesc">Kabul et veya Reddet kartı kullan.</p></div></header><button type="button" class="modal-board-toggle" data-toggle-board="response">Oyun masasını göster</button><div class="modal-board-preview" id="responseBoardPreview" hidden></div><div class="response-action-card" id="responseActionCard"></div>
+      <header><div><small>AKSİYON SANA YÖNELTİLDİ</small><h2 id="actionResponseTitle">Aksiyon</h2><p id="actionResponseDesc">Kabul et veya Reddet kartı kullan.</p></div></header><button type="button" class="modal-board-toggle" data-toggle-board="response">Oyun masasını göster</button><div class="modal-board-preview" id="responseBoardPreview" hidden><button type="button" class="board-preview-close" data-close-board-preview>Masayı gizle ×</button></div><div class="response-action-card" id="responseActionCard"></div>
       <footer><button type="button" class="deal-secondary" id="actionRespondNope">Reddet kartını kullan</button><button type="button" id="actionRespondAccept">Kabul et</button></footer>
     </section>
   </div>

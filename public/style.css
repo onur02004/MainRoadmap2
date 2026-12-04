@@ -3239,3 +3239,254 @@ svg.blobatar-global
   filter: brightness(1.08);
   box-shadow: 0 0 16px var(--accent-glow);
 }
+
+
+/* =========================================
+   HOMEPAGE SCROLL INDICATOR — HIGH VISIBILITY
+========================================= */
+
+.scroll-down-hint {
+
+    position: absolute;
+
+    bottom: 35px;
+    left: 50%;
+
+    transform: translateX(-50%);
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 16px;
+
+    min-width: 420px;
+
+    padding: 26px 45px;
+
+    background: rgba(5, 15, 11, 0.94);
+
+    border: 2px solid var(--accent-action);
+    border-radius: 12px;
+
+    box-shadow:
+        0 0 0 4px rgba(62, 207, 142, 0.1),
+        0 0 35px rgba(62, 207, 142, 0.3);
+
+    z-index: 100;
+
+    opacity: 1;
+
+    animation: homepageScrollPulse 1.8s infinite ease-in-out;
+}
+
+.scroll-hint-text {
+
+    font-size: 1.15rem !important;
+
+    font-weight: 900 !important;
+
+    letter-spacing: 3px !important;
+
+    color: var(--accent-action) !important;
+
+    text-align: center;
+
+    text-shadow:
+        0 0 12px rgba(62, 207, 142, 0.7);
+}
+
+/* Larger animated arrows */
+
+.scroll-down-hint .scroll-arrow-anim {
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    gap: 0;
+
+    color: var(--accent-action);
+
+    filter:
+        drop-shadow(0 0 10px var(--accent-action));
+}
+
+.scroll-down-hint .scroll-arrow-anim span {
+
+    display: block;
+
+    width: 24px;
+    height: 24px;
+
+    border-right: 4px solid var(--accent-action);
+    border-bottom: 4px solid var(--accent-action);
+
+    transform: rotate(45deg);
+
+    animation: homepageArrowBounce 1s infinite;
+}
+
+.scroll-down-hint .scroll-arrow-anim span:nth-child(2) {
+    margin-top: -12px;
+    animation-delay: 0.15s;
+}
+
+@keyframes homepageScrollPulse {
+
+    0%, 100% {
+        box-shadow:
+            0 0 0 3px rgba(62, 207, 142, 0.08),
+            0 0 20px rgba(62, 207, 142, 0.2);
+    }
+
+    50% {
+        box-shadow:
+            0 0 0 7px rgba(62, 207, 142, 0.16),
+            0 0 55px rgba(62, 207, 142, 0.5);
+    }
+}
+
+@keyframes homepageArrowBounce {
+
+    0%, 100% {
+        transform: translateY(-3px) rotate(45deg);
+        opacity: 0.5;
+    }
+
+    50% {
+        transform: translateY(7px) rotate(45deg);
+        opacity: 1;
+    }
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+
+    .scroll-down-hint {
+        min-width: 0;
+        width: calc(100% - 40px);
+
+        padding: 22px 15px;
+
+        box-sizing: border-box;
+    }
+
+    .scroll-hint-text {
+        font-size: 0.85rem !important;
+        letter-spacing: 1.5px !important;
+    }
+}
+
+
+/* =========================================
+   HOMEPAGE SCROLL INDICATOR — REFINED
+========================================= */
+
+.scroll-down-hint {
+    position: absolute;
+
+    bottom: 32px;
+    left: 50%;
+
+    transform: translateX(-50%);
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+
+    min-width: 0;
+
+    padding: 14px 26px;
+
+    background: rgba(10, 15, 13, 0.65);
+
+    border: 1px solid rgba(62, 207, 142, 0.35);
+    border-radius: 8px;
+
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+
+    z-index: 100;
+
+    animation: none;
+
+    transition:
+        border-color 0.2s ease,
+        background 0.2s ease;
+}
+
+.scroll-down-hint:hover {
+    background: rgba(62, 207, 142, 0.07);
+    border-color: var(--accent-action);
+}
+
+.scroll-hint-text {
+    font-size: 0.9rem !important;
+
+    font-weight: 800 !important;
+
+    letter-spacing: 1.8px !important;
+
+    color: var(--text-bright) !important;
+
+    text-align: center;
+}
+
+.scroll-down-hint .scroll-arrow-anim {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    gap: 0;
+
+    color: var(--accent-action);
+
+    filter: drop-shadow(0 0 5px var(--accent-glow));
+}
+
+.scroll-down-hint .scroll-arrow-anim span {
+    display: block;
+
+    width: 12px;
+    height: 12px;
+
+    border-right: 2px solid var(--accent-action);
+    border-bottom: 2px solid var(--accent-action);
+
+    transform: rotate(45deg);
+
+    animation: subtleHomepageArrow 1.5s infinite ease-in-out;
+}
+
+.scroll-down-hint .scroll-arrow-anim span:nth-child(2) {
+    margin-top: -6px;
+    animation-delay: 0.15s;
+}
+
+@keyframes subtleHomepageArrow {
+    0%, 100% {
+        transform: translateY(-2px) rotate(45deg);
+        opacity: 0.35;
+    }
+
+    50% {
+        transform: translateY(4px) rotate(45deg);
+        opacity: 1;
+    }
+}
+
+@media (max-width: 600px) {
+    .scroll-down-hint {
+        width: calc(100% - 40px);
+        box-sizing: border-box;
+        padding: 12px 15px;
+    }
+
+    .scroll-hint-text {
+        font-size: 0.76rem !important;
+        letter-spacing: 1px !important;
+    }
+}

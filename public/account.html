@@ -1,857 +1,1004 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en" data-theme="supabase-dark" data-protected>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Account Settings // Sys-Cluster Console</title>
 
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Account Settings // Sys-Cluster Console</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700;800&family=Orbitron:wght@600;800&family=Press+Start+2P&family=VT323&display=swap"
+      rel="stylesheet"
+    />
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700;800&family=Orbitron:wght@600;800&family=Press+Start+2P&family=VT323&display=swap"
-    rel="stylesheet">
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="account.css" />
+    <link rel="stylesheet" href="avatar-canvas.css" />
+    <link rel="stylesheet" href="/js/socket/presence-ui.css" />
+  </head>
 
-  <link rel="stylesheet" href="style.css" />
-  <link rel="stylesheet" href="account.css" />
-  <link rel="stylesheet" href="avatar-canvas.css" />
-  <link rel="stylesheet" href="/js/socket/presence-ui.css">
-</head>
-
-<body>
-
-  <!-- FIXED BACKGROUND GRID LAYER -->
-  <div class="fixed-background-grid-layer" id="bgGridLayer">
-    <div class="render-corner-grid" id="cornerGrid"></div>
-  </div>
-
-  <!-- FIXED TOP-RIGHT NAVIGATION -->
-  <header class="top-nav-bar account-top-nav">
-    <a href="/" class="gui-action-btn back-home-nav">&larr; MAIN MENU</a>
-    <a
-  href="/admin/admin.html"
-  class="gui-action-btn"
-  id="accountAdminLink"
-  hidden
->
-  ADMIN CONSOLE ↗
-</a>
-    <button id="themeModalOpenBtn" class="theme-nav-btn" type="button" aria-label="Open Theme Palette">
-      <span class="theme-dot" id="navThemeDot"></span>
-      <span id="currentThemeName">THEME: SUPABASE EMERALD</span>
-      <span class="kbd-badge">⌘K</span>
-    </button>
-
-    <button id="helpTourOpenBtn" class="gui-action-btn tour-open-btn" type="button">? QUICK GUIDE</button>
-
-  </header>
-
-  <!-- ACCOUNT QUICK GUIDE -->
-  <div class="tour-backdrop" id="helpTourBackdrop" aria-hidden="true">
-    <section class="tour-card" role="dialog" aria-modal="true" aria-labelledby="tourTitle">
-      <div class="tour-card-top"><span class="tour-kicker">ACCOUNT GUIDE</span><button type="button" class="tour-close" id="tourCloseBtn" aria-label="Close guide">×</button></div>
-      <div class="tour-step-label" id="tourStepLabel">STEP 1 OF 5</div>
-      <h2 id="tourTitle">Your account</h2><p id="tourBody">A quick look around your account page.</p>
-      <div class="tour-progress-track"><span id="tourProgressFill"></span></div>
-      <div class="tour-actions"><button type="button" class="tour-skip" id="tourSkipBtn">Skip guide</button><div class="tour-nav"><button type="button" class="tour-prev" id="tourPrevBtn">Back</button><button type="button" class="tour-next" id="tourNextBtn">Next</button></div></div>
-    </section>
-  </div>
-
-  <!-- THEME SELECTOR MODAL / COMMAND PALETTE -->
-  <div class="theme-modal-backdrop" id="themeModalBackdrop" style="display: none;">
-    <div class="theme-modal-window" role="dialog" aria-modal="true">
-      <div class="modal-search-header">
-        <span class="modal-search-icon">&#128269;</span>
-        <input type="text" id="themeSearchInput" class="modal-search-field"
-          placeholder="Search themes... (e.g. GTA, FNAF, Minecraft, Cyberpunk)" spellcheck="false" autocomplete="off" />
-        <button id="themeModalCloseBtn" class="modal-close-btn" type="button">&times;</button>
-      </div>
-
-      <div class="modal-category-bar">
-        <button type="button" class="cat-chip active" data-cat="all">ALL THEMES</button>
-        <button type="button" class="cat-chip" data-cat="cli">CLI ENGINES</button>
-        <button type="button" class="cat-chip" data-cat="retro">RETRO &amp; GAMING</button>
-        <button type="button" class="cat-chip" data-cat="custom">CUSTOM STUDIOS</button>
-      </div>
-
-      <div class="modal-themes-grid" id="modalThemesGrid"></div>
-
-      <div class="modal-footer-hint">
-        <span>Use <code>[ESC]</code> to close</span>
-        <span id="themeCountBadge">Themes Available</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- ================= HERO VIEWPORT (İLK AÇILIŞ: FERAH & SOL ALTA ANKRAJLI) ================= -->
-  <main class="viewport-hero account-hero-viewport">
-
-    <div class="left-pane account-hero-left">
-      <!-- Breadcrumb -->
-      <div class="brand-header">
-        <svg class="supabase-bolt" viewBox="0 0 24 24" fill="currentColor">
-          <path
-            d="M21.362 9.354H12V.362a.362.362 0 0 0-.618-.256L.106 11.344a.362.362 0 0 0 .256.618H9.72v9.014a.362.362 0 0 0 .618.256l11.278-11.26a.362.362 0 0 0-.254-.618z" />
-        </svg>
-        <span class="brand-text">onur02004/MainRoadmap2</span>
-        <span class="breadcrumb-slash">/</span>
-        <span class="project-tag">account-console</span>
-      </div>
-
-      <div class="account-card-header-tag">
-        <span class="account-badge">● ACCOUNT_PROFILE</span>
-        <h1 class="account-main-title">USER ACCOUNT</h1>
-      </div>
-
-      <!-- SOL ALT: MODERN KULLANICI BİLGİ KARTI -->
-      <div class="gui-user-card-panel account-profile-hero-card">
-
-        <div class="gui-card-body">
-          <div class="avatar-change-wrapper" id="btnOpenAvatarVault" title="Click to Open 2D Avatar Vault">
-            <div class="gui-avatar-wrapper">
-              <div id="guiUserAvatar" class="gui-avatar-large global-avatar" data-avatar data-avatar-size="64">
-              </div>
-              <span class="gui-status-indicator online" id="userStatusDot"></span>
-            </div>
-            <div class="avatar-edit-overlay">CHANGE_IMG 🕸️</div>
-          </div>
-
-          <div class="gui-user-details">
-            <div class="gui-name-row">
-              <h2 id="userNameLabel" class="gui-username">Loading...</h2>
-              <span id="userRoleBadge" class="gui-role-badge">ROLE: ---</span>
-            </div>
-            <p class="gui-session-text">EMAIL: <strong id="userEmailLabel">-</strong></p>
-            <div class="gui-badge-row">
-              <span class="gui-chip" id="accountSessionStatus">NODE_ONLINE</span>
-              <span class="gui-chip cluster-chip" id="userNodeIdBadge">#8921-X</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="gui-actions-bar account-hero-actions">
-          <button type="button" class="gui-action-btn primary" id="btnHeroVaultTrigger">🕸️ OPEN AVATAR VAULT</button>
-          <a href="#accountSettingsSection" class="gui-action-btn scroll-hint-btn">↓ CONFIGURE NODE</a>
-          <button type="button" class="gui-action-btn logout" id="btnAccountLogout">LOGOUT</button>
-        </div>
-      </div>
+  <body>
+    <!-- FIXED BACKGROUND GRID LAYER -->
+    <div class="fixed-background-grid-layer" id="bgGridLayer">
+      <div class="render-corner-grid" id="cornerGrid"></div>
     </div>
 
-    <!-- Sağ Taraf: Ferah Alan / Kaydırma Yönlendiricisi -->
-    <div class="right-hero-spacer account-hero-right-spacer">
-      <div class="scroll-down-indicator">
-        <span>SCROLL DOWN FOR NODE SETTINGS</span>
-        <div class="scroll-arrow-anim">↓</div>
-      </div>
-    </div>
-
-  </main>
-
-  <!-- ================= KAYDIRINCA ÇIKAN OPSİYONLAR & TELEMETRİ SECTION ================= -->
-  <section id="accountSettingsSection" class="services-container account-content-section">
-
-    <!-- ACCOUNT TELEMETRY BAR -->
-    <div class="telemetry-bar">
-      <div class="telemetry-item">
-        <span class="telemetry-lbl">IDENTITY_AUTH_LEVEL</span>
-        <div class="telemetry-val-row">
-          <strong class="telemetry-val highlight-green" id="telemetryRoleVal">SECURE</strong>
-          <span class="telemetry-unit">JWT</span>
-        </div>
-        <div class="telemetry-sub"><span class="dot-mini green"></span> 256-bit signature active</div>
-      </div>
-
-      <div class="telemetry-item">
-        <span class="telemetry-lbl">SESSION_UPTIME</span>
-        <div class="telemetry-val-row">
-          <strong class="telemetry-val" id="telemetryUptime">99.98%</strong>
-          <span class="telemetry-unit">healthy</span>
-        </div>
-        <div class="mini-progress-bar">
-          <div class="progress-fill" style="width: 98%;"></div>
-        </div>
-      </div>
-
-      <div class="telemetry-item">
-        <span class="telemetry-lbl">NODE_REGION</span>
-        <div class="telemetry-val-row">
-          <strong class="telemetry-val">EU-CENTRAL</strong>
-          <span class="telemetry-unit">01</span>
-        </div>
-        <div class="telemetry-sub">latency: <code>~14ms</code></div>
-      </div>
-
-      <div class="telemetry-item">
-        <span class="telemetry-lbl">DATABASE_SYNC</span>
-        <div class="telemetry-val-row">
-          <strong class="telemetry-val highlight-green">LIVE</strong>
-          <svg class="sparkline" viewBox="0 0 60 18">
-            <path d="M0,12 L10,10 L20,14 L30,4 L40,11 L50,6 L60,8" fill="none" stroke="var(--accent-action)"
-              stroke-width="1.8" />
-          </svg>
-        </div>
-        <div class="telemetry-sub">channel: <code>#user-profile-sync</code></div>
-      </div>
-    </div>
-
-    <!-- SETTINGS PANELS GRID -->
-    <div class="section-header">
-      <span class="section-label">&gt; ACCOUNT SETTINGS</span>
-      <p class="section-desc">See and change your account preferences and security settings.</p>
-    </div>
-
-    <div class="account-settings-notice" role="status">
-      <strong>ACCOUNT SETTINGS — TEMPORARILY UNAVAILABLE</strong>
-      <span>These settings are currently under development. Profile and password changes are disabled for now; your avatar and theme controls remain available.</span>
-    </div>
-
-    <div class="account-settings-grid">
-
-      <!-- 1. Bilgi Düzenleme Kartı -->
-      <div class="service-block account-panel-block">
-        <div class="block-header">
-          <span class="tag">USER_PROFILE</span>
-          <span class="dot online"></span>
-        </div>
-        <h3>Username</h3>
-        <p>Update your display name</p>
-
-        <form id="profileForm" class="settings-form-layout" onsubmit="return false;">
-          <div class="field-row">
-            <label>DISPLAY USERNAME</label>
-            <input type="text" id="inpUsername" placeholder="username" />
-          </div>
-          <div class="field-row">
-            <label>REGISTERED EMAIL</label>
-            <input type="email" id="inpEmail" placeholder="user@domain.com" disabled />
-          </div>
-          <button type="submit" class="gui-action-btn primary" id="btnSaveProfile">Save Profile Changes</button>
-        </form>
-      </div>
-
-      <!-- 2. Şifre ve Güvenlik Kartı -->
-      <div class="service-block account-panel-block">
-        <div class="block-header"><span class="tag">CREDENTIALS_AUTH</span><span class="dot online"></span></div>
-        <h3>Password</h3><p>Verify your current password before choosing a new one.</p>
-
-        <form id="passwordForm" class="settings-form-layout">
-          <div class="field-row"><label for="inpCurrentPassword">CURRENT PASSWORD</label><input id="inpCurrentPassword" type="password" autocomplete="current-password" maxlength="128" required /></div>
-          <div class="field-row"><label for="inpNewPassword">NEW PASSWORD</label><input id="inpNewPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" required /></div>
-          <div class="field-row"><label for="inpConfirmPassword">CONFIRM NEW PASSWORD</label><input id="inpConfirmPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" required /></div>
-          <p id="passwordFormStatus" role="status" aria-live="polite"></p>
-          <button type="submit" class="gui-action-btn primary" id="btnChangePassword">Update Password</button>
-        </form>
-      </div>
-
-      <!-- 3. Avatar Vault Hızlı Başlatıcı Kartı -->
-      <div class="service-block account-panel-block highlight-vault-card" id="btnCardLaunchVault">
-        <div class="block-header">
-          <span class="tag">VISUAL_IDENTITY</span>
-          <span class="dot online"></span>
-        </div>
-        <h3>2D Infinite Avatar Map</h3>
-        <p>Update your visual identity and explore the avatar map.</p>
-        <div class="card-launch-row">
-          <span class="launch-txt">Launch Visual Canvas &rarr;</span>
-        </div>
-      </div>
-
-    </div>
-
-  </section>
-
-  <!-- ================= AVATAR VAULT MODAL (2D MAP & LIST) ================= -->
-  <div id="canvasVaultModal" class="canvas-vault-modal">
-
-    <header class="vault-hud-header">
-      <div class="hud-left-group">
-        <span class="hud-title">AVATAR VAULT</span>
-        <span class="hud-mode-pill" id="hudActiveModeBadge">VIEW: LIST</span>
-      </div>
-
-      <div class="hud-right-actions">
-        <div class="hud-search-shell">
-          <span>🔍</span>
-          <input type="text" id="vaultSearchInp" class="hud-search-inp" placeholder="Search..." />
-        </div>
-        <button id="btnCloseVault" class="hud-close-btn">&times; CLOSE</button>
-      </div>
+    <header class="top-nav-bar account-top-nav">
+      <button
+        id="themeModalOpenBtn"
+        class="theme-nav-btn"
+        type="button"
+        aria-label="Open Theme Palette"
+      >
+        <span class="theme-dot" id="navThemeDot"></span>
+        <span id="currentThemeName">THEME: SUPABASE EMERALD</span>
+        <span class="kbd-badge">⌘K</span>
+      </button>
     </header>
 
-    <aside class="vault-mode-selector-panel" id="vaultSideNav">
-      <div class="mode-card-btn active" id="btnSideList">
-        <div class="mode-icon-box">📁</div>
-        <div class="mode-card-text">
-          <strong>CLASSIC LIST</strong>
-          <span>Folder directories tree</span>
+    <!-- ACCOUNT QUICK GUIDE -->
+    <div class="tour-backdrop" id="helpTourBackdrop" aria-hidden="true">
+      <section
+        class="tour-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="tourTitle"
+      >
+        <div class="tour-card-top">
+          <span class="tour-kicker">ACCOUNT GUIDE</span
+          ><button
+            type="button"
+            class="tour-close"
+            id="tourCloseBtn"
+            aria-label="Close guide"
+          >
+            ×
+          </button>
         </div>
-        <span class="mode-active-indicator" id="indicatorSideList">ACTIVE</span>
-      </div>
-
-      <div class="mode-card-btn highlight-map" id="btnSideMap">
-        <div class="mode-icon-box">🕸️</div>
-        <div class="mode-card-text">
-          <strong>2D INFINITE MAP</strong>
-          <span>Interactive visual space</span>
+        <div class="tour-step-label" id="tourStepLabel">STEP 1 OF 5</div>
+        <h2 id="tourTitle">Your account</h2>
+        <p id="tourBody">A quick look around your account page.</p>
+        <div class="tour-progress-track">
+          <span id="tourProgressFill"></span>
         </div>
-        <span class="mode-launch-badge" id="indicatorSideMap">EXPLORE &rarr;</span>
-      </div>
-
-      <div class="mode-card-btn blobatar-mode" id="btnSideBlobatar">
-        <div class="mode-icon-box">🧬</div>
-
-        <div class="mode-card-text">
-          <strong>BLOBATAR STUDIO</strong>
-          <span>Build your own living avatar</span>
+        <div class="tour-actions">
+          <button type="button" class="tour-skip" id="tourSkipBtn">
+            Skip guide
+          </button>
+          <div class="tour-nav">
+            <button type="button" class="tour-prev" id="tourPrevBtn">
+              Back</button
+            ><button type="button" class="tour-next" id="tourNextBtn">
+              Next
+            </button>
+          </div>
         </div>
-
-        <span class="mode-launch-badge">CREATE →</span>
-      </div>
-
-      <div class="mode-card-btn pixel-studio-mode" id="btnSidePixelStudio" role="button" tabindex="0">
-        <div class="mode-icon-box">▦</div>
-        <div class="mode-card-text">
-          <strong>PIXEL STUDIO</strong>
-          <span>Limited preview — some tools may not work</span>
-        </div>
-        <span class="mode-launch-badge">BETA</span>
-      </div>
-    </aside>
-
-    <main class="vault-list-layout" id="vaultListView">
-      <section class="vault-list-content">
-        <div class="list-view-header">
-          <span class="list-section-title">ALL DIRECTORIES</span>
-          <span class="list-count-badge" id="listTotalFolders">0 folders loaded</span>
-        </div>
-        <div class="list-nodes-tree-scroll" id="mindmapNodesTree"></div>
       </section>
+    </div>
+
+    <!-- THEME SELECTOR MODAL / COMMAND PALETTE -->
+    <div
+      class="theme-modal-backdrop"
+      id="themeModalBackdrop"
+      style="display: none"
+    >
+      <div class="theme-modal-window" role="dialog" aria-modal="true">
+        <div class="modal-search-header">
+          <span class="modal-search-icon">&#128269;</span>
+          <input
+            type="text"
+            id="themeSearchInput"
+            class="modal-search-field"
+            placeholder="Search themes... (e.g. GTA, FNAF, Minecraft, Cyberpunk)"
+            spellcheck="false"
+            autocomplete="off"
+          />
+          <button id="themeModalCloseBtn" class="modal-close-btn" type="button">
+            &times;
+          </button>
+        </div>
+
+        <div class="modal-category-bar">
+          <button type="button" class="cat-chip active" data-cat="all">
+            ALL THEMES
+          </button>
+          <button type="button" class="cat-chip" data-cat="cli">
+            CLI ENGINES
+          </button>
+          <button type="button" class="cat-chip" data-cat="retro">
+            RETRO &amp; GAMING
+          </button>
+          <button type="button" class="cat-chip" data-cat="custom">
+            CUSTOM STUDIOS
+          </button>
+        </div>
+
+        <div class="modal-themes-grid" id="modalThemesGrid"></div>
+
+        <div class="modal-footer-hint">
+          <span>Use <code>[ESC]</code> to close</span>
+          <span id="themeCountBadge">Themes Available</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= HERO VIEWPORT (İLK AÇILIŞ: FERAH & SOL ALTA ANKRAJLI) ================= -->
+    <main class="viewport-hero account-hero-viewport">
+      <div class="left-pane account-hero-left">
+        <!-- Breadcrumb -->
+        <div class="brand-header">
+          <svg class="supabase-bolt" viewBox="0 0 24 24" fill="currentColor">
+            <path
+              d="M21.362 9.354H12V.362a.362.362 0 0 0-.618-.256L.106 11.344a.362.362 0 0 0 .256.618H9.72v9.014a.362.362 0 0 0 .618.256l11.278-11.26a.362.362 0 0 0-.254-.618z"
+            />
+          </svg>
+          <span class="brand-text">onur02004/MainRoadmap2</span>
+          <span class="breadcrumb-slash">/</span>
+          <span class="project-tag">account-console</span>
+        </div>
+
+        <div class="account-card-header-tag">
+          <span class="account-badge">● ACCOUNT_PROFILE</span>
+          <h1 class="account-main-title">USER ACCOUNT</h1>
+        </div>
+
+        <!-- SOL ALT: MODERN KULLANICI BİLGİ KARTI -->
+        <div class="gui-user-card-panel account-profile-hero-card">
+          <div class="gui-card-body">
+            <div
+              class="avatar-change-wrapper"
+              id="btnOpenAvatarVault"
+              title="Click to Open 2D Avatar Vault"
+            >
+              <div class="gui-avatar-wrapper">
+                <div
+                  id="guiUserAvatar"
+                  class="gui-avatar-large global-avatar"
+                  data-avatar
+                  data-avatar-size="64"
+                ></div>
+                <span
+                  class="gui-status-indicator online"
+                  id="userStatusDot"
+                ></span>
+              </div>
+              <div class="avatar-edit-overlay">CHANGE_IMG 🕸️</div>
+            </div>
+
+            <div class="gui-user-details">
+              <div class="gui-name-row">
+                <h2 id="userNameLabel" class="gui-username">Loading...</h2>
+                <span id="userRoleBadge" class="gui-role-badge">ROLE: ---</span>
+              </div>
+              <p class="gui-session-text">
+                EMAIL: <strong id="userEmailLabel">-</strong>
+              </p>
+              <div class="gui-badge-row">
+                <span class="gui-chip cluster-chip" id="userNodeIdBadge"
+                  >user_id</span
+                >
+              </div>
+            </div>
+          </div>
+
+          <div class="gui-actions-bar account-hero-actions">
+            <button
+              type="button"
+              class="gui-action-btn primary"
+              id="btnHeroVaultTrigger"
+            >
+              Change Avatar
+            </button>
+            <a
+              href="#accountSettingsSection"
+              class="gui-action-btn scroll-hint-btn"
+              >↓ Account Settings</a
+            >
+
+            <button
+              type="button"
+              class="gui-action-btn logout"
+              id="btnAccountLogout"
+            >
+              LOGOUT
+            </button>
+
+            <div class="account-utility-actions">
+              <a
+                href="/admin/admin.html"
+                class="gui-action-btn account-admin-action"
+                id="accountAdminLink"
+                hidden
+              >
+                ⚙ ADMIN PANEL ↗
+              </a>
+
+              <button
+                id="helpTourOpenBtn"
+                class="gui-action-btn tour-open-btn"
+                type="button"
+              >
+                ? QUICK GUIDE
+              </button>
+            </div>
+          </div>
+        </div>
+        <a href="/" class="back-home-nav">
+          <span class="back-home-arrow">←</span>
+          <span>BACK TO MAIN MENU</span>
+        </a>
+      </div>
+
+      <!-- Sağ Taraf: Ferah Alan / Kaydırma Yönlendiricisi -->
+      <div class="right-hero-spacer account-hero-right-spacer">
+        <div class="scroll-down-indicator">
+          <span>SCROLL DOWN FOR MORE</span>
+          <div class="scroll-arrow-anim">↓</div>
+        </div>
+      </div>
     </main>
 
-    <!-- =========================================================
+    <!-- ================= KAYDIRINCA ÇIKAN OPSİYONLAR & TELEMETRİ SECTION ================= -->
+    <section
+      id="accountSettingsSection"
+      class="services-container account-content-section"
+    >
+      <!-- ACCOUNT TELEMETRY BAR -->
+      <div class="telemetry-bar">
+        <div class="telemetry-item">
+          <span class="telemetry-lbl">IDENTITY_AUTH_LEVEL</span>
+          <div class="telemetry-val-row">
+            <strong class="telemetry-val highlight-green" id="telemetryRoleVal"
+              >SECURE</strong
+            >
+            <span class="telemetry-unit">JWT</span>
+          </div>
+          <div class="telemetry-sub">
+            <span class="dot-mini green"></span> 256-bit signature active
+          </div>
+        </div>
+
+        <div class="telemetry-item">
+          <span class="telemetry-lbl">SESSION_UPTIME</span>
+          <div class="telemetry-val-row">
+            <strong class="telemetry-val" id="telemetryUptime">99.98%</strong>
+            <span class="telemetry-unit">healthy</span>
+          </div>
+          <div class="mini-progress-bar">
+            <div class="progress-fill" style="width: 98%"></div>
+          </div>
+        </div>
+
+        <div class="telemetry-item">
+          <span class="telemetry-lbl">NODE_REGION</span>
+          <div class="telemetry-val-row">
+            <strong class="telemetry-val">EU-CENTRAL</strong>
+            <span class="telemetry-unit">01</span>
+          </div>
+          <div class="telemetry-sub">latency: <code>~14ms</code></div>
+        </div>
+
+        <div class="telemetry-item">
+          <span class="telemetry-lbl">DATABASE_SYNC</span>
+          <div class="telemetry-val-row">
+            <strong class="telemetry-val highlight-green">LIVE</strong>
+            <svg class="sparkline" viewBox="0 0 60 18">
+              <path
+                d="M0,12 L10,10 L20,14 L30,4 L40,11 L50,6 L60,8"
+                fill="none"
+                stroke="var(--accent-action)"
+                stroke-width="1.8"
+              />
+            </svg>
+          </div>
+          <div class="telemetry-sub">
+            channel: <code>#user-profile-sync</code>
+          </div>
+        </div>
+      </div>
+
+      <!-- SETTINGS PANELS GRID -->
+      <div class="section-header">
+        <span class="section-label">&gt; ACCOUNT SETTINGS</span>
+        <p class="section-desc">
+          See and change your account preferences and security settings.
+        </p>
+      </div>
+
+      <div class="account-settings-notice" role="status">
+        <strong>ACCOUNT SETTINGS — TEMPORARILY UNAVAILABLE</strong>
+        <span
+          >These settings are currently under development. Profile and password
+          changes are disabled for now; your avatar and theme controls remain
+          available.</span
+        >
+      </div>
+
+      <div class="account-settings-grid">
+        <!-- 1. Bilgi Düzenleme Kartı -->
+        <div class="service-block account-panel-block">
+          <div class="block-header">
+            <span class="tag">USER_PROFILE</span>
+            <span class="dot online"></span>
+          </div>
+          <h3>Username</h3>
+          <p>Update your display name</p>
+
+          <form
+            id="profileForm"
+            class="settings-form-layout"
+            onsubmit="return false;"
+          >
+            <div class="field-row">
+              <label>DISPLAY USERNAME</label>
+              <input type="text" id="inpUsername" placeholder="username" />
+            </div>
+            <div class="field-row">
+              <label>REGISTERED EMAIL</label>
+              <input
+                type="email"
+                id="inpEmail"
+                placeholder="user@domain.com"
+                disabled
+              />
+            </div>
+            <button
+              type="submit"
+              class="gui-action-btn primary"
+              id="btnSaveProfile"
+            >
+              Save Profile Changes
+            </button>
+          </form>
+        </div>
+
+        <!-- 2. Şifre ve Güvenlik Kartı -->
+        <div class="service-block account-panel-block">
+          <div class="block-header">
+            <span class="tag">CREDENTIALS_AUTH</span
+            ><span class="dot online"></span>
+          </div>
+          <h3>Password</h3>
+          <p>Verify your current password before choosing a new one.</p>
+
+          <form id="passwordForm" class="settings-form-layout">
+            <div class="field-row">
+              <label for="inpCurrentPassword">CURRENT PASSWORD</label
+              ><input
+                id="inpCurrentPassword"
+                type="password"
+                autocomplete="current-password"
+                maxlength="128"
+                required
+              />
+            </div>
+            <div class="field-row">
+              <label for="inpNewPassword">NEW PASSWORD</label
+              ><input
+                id="inpNewPassword"
+                type="password"
+                autocomplete="new-password"
+                minlength="8"
+                maxlength="128"
+                required
+              />
+            </div>
+            <div class="field-row">
+              <label for="inpConfirmPassword">CONFIRM NEW PASSWORD</label
+              ><input
+                id="inpConfirmPassword"
+                type="password"
+                autocomplete="new-password"
+                minlength="8"
+                maxlength="128"
+                required
+              />
+            </div>
+            <p id="passwordFormStatus" role="status" aria-live="polite"></p>
+            <button
+              type="submit"
+              class="gui-action-btn primary"
+              id="btnChangePassword"
+            >
+              Update Password
+            </button>
+          </form>
+        </div>
+
+        <!-- 3. Avatar Vault Hızlı Başlatıcı Kartı -->
+        <div
+          class="service-block account-panel-block highlight-vault-card"
+          id="btnCardLaunchVault"
+        >
+          <div class="block-header">
+            <span class="tag">VISUAL_IDENTITY</span>
+            <span class="dot online"></span>
+          </div>
+          <h3>2D Infinite Avatar Map</h3>
+          <p>Update your visual identity and explore the avatar map.</p>
+          <div class="card-launch-row">
+            <span class="launch-txt">Launch Visual Canvas &rarr;</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= AVATAR VAULT MODAL (2D MAP & LIST) ================= -->
+    <div id="canvasVaultModal" class="canvas-vault-modal">
+      <header class="vault-hud-header">
+        <div class="hud-left-group">
+          <span class="hud-title">AVATAR VAULT</span>
+          <span class="hud-mode-pill" id="hudActiveModeBadge">VIEW: LIST</span>
+        </div>
+
+        <div class="hud-right-actions">
+          <div class="hud-search-shell">
+            <span>🔍</span>
+            <input
+              type="text"
+              id="vaultSearchInp"
+              class="hud-search-inp"
+              placeholder="Search..."
+            />
+          </div>
+          <button id="btnCloseVault" class="hud-close-btn">
+            &times; CLOSE
+          </button>
+        </div>
+      </header>
+
+      <aside class="vault-mode-selector-panel" id="vaultSideNav">
+        <div class="mode-card-btn active" id="btnSideList">
+          <div class="mode-icon-box">📁</div>
+          <div class="mode-card-text">
+            <strong>CLASSIC LIST</strong>
+            <span>Folder directories tree</span>
+          </div>
+          <span class="mode-active-indicator" id="indicatorSideList"
+            >ACTIVE</span
+          >
+        </div>
+
+        <div class="mode-card-btn highlight-map" id="btnSideMap">
+          <div class="mode-icon-box">🕸️</div>
+          <div class="mode-card-text">
+            <strong>2D INFINITE MAP</strong>
+            <span>Interactive visual space</span>
+          </div>
+          <span class="mode-launch-badge" id="indicatorSideMap"
+            >EXPLORE &rarr;</span
+          >
+        </div>
+
+        <div class="mode-card-btn blobatar-mode" id="btnSideBlobatar">
+          <div class="mode-icon-box">🧬</div>
+
+          <div class="mode-card-text">
+            <strong>BLOBATAR STUDIO</strong>
+            <span>Build your own living avatar</span>
+          </div>
+
+          <span class="mode-launch-badge">CREATE →</span>
+        </div>
+
+        <div
+          class="mode-card-btn pixel-studio-mode"
+          id="btnSidePixelStudio"
+          role="button"
+          tabindex="0"
+        >
+          <div class="mode-icon-box">▦</div>
+          <div class="mode-card-text">
+            <strong>PIXEL STUDIO</strong>
+            <span>Limited preview — some tools may not work</span>
+          </div>
+          <span class="mode-launch-badge">BETA</span>
+        </div>
+      </aside>
+
+      <main class="vault-list-layout" id="vaultListView">
+        <section class="vault-list-content">
+          <div class="list-view-header">
+            <span class="list-section-title">ALL DIRECTORIES</span>
+            <span class="list-count-badge" id="listTotalFolders"
+              >0 folders loaded</span
+            >
+          </div>
+          <div class="list-nodes-tree-scroll" id="mindmapNodesTree"></div>
+        </section>
+      </main>
+
+      <!-- =========================================================
      PIXEL STUDIO
 ========================================================= -->
 
-    <main id="pixelStudioView" class="pixel-studio-view" style="display:none;">
+      <main
+        id="pixelStudioView"
+        class="pixel-studio-view"
+        style="display: none"
+      >
+        <div class="pixel-studio-header">
+          <div>
+            <div class="pixel-studio-eyebrow">CREATIVE TOOLS</div>
 
-      <div class="pixel-studio-header">
+            <h1 class="pixel-studio-title">Pixel Studio</h1>
 
-        <div>
-          <div class="pixel-studio-eyebrow">CREATIVE TOOLS</div>
+            <p class="pixel-studio-subtitle">Create your own pixel art.</p>
+          </div>
 
-          <h1 class="pixel-studio-title">
-            Pixel Studio
-          </h1>
-
-          <p class="pixel-studio-subtitle">
-            Create your own pixel art.
-          </p>
+          <button id="btnPixelStudioBack" class="pixel-studio-back">
+            <span>←</span>
+            Back
+          </button>
         </div>
 
-        <button id="btnPixelStudioBack" class="pixel-studio-back">
-          <span>←</span>
-          Back
-        </button>
-
-      </div>
-
-
-      <div class="pixel-studio-notice" role="status"><strong>Pixel Studio is still a work in progress.</strong> Some editing, saving and avatar-application features may not work reliably yet.</div>
-      <div class="pixel-studio-layout">
-
-
-        <!-- =================================================
+        <div class="pixel-studio-notice" role="status">
+          <strong>Pixel Studio is still a work in progress.</strong> Some
+          editing, saving and avatar-application features may not work reliably
+          yet.
+        </div>
+        <div class="pixel-studio-layout">
+          <!-- =================================================
              LEFT : EDITOR
         ================================================== -->
 
-        <section class="pixel-editor-panel">
+          <section class="pixel-editor-panel">
+            <div class="pixel-editor-topbar">
+              <div class="pixel-editor-size">
+                <span class="pixel-status-dot"></span>
+                <span>32 × 32</span>
+              </div>
 
-          <div class="pixel-editor-topbar">
+              <div class="pixel-editor-actions">
+                <button id="pixelUndo" class="pixel-icon-btn" title="Undo">
+                  ↶
+                </button>
 
-            <div class="pixel-editor-size">
-              <span class="pixel-status-dot"></span>
-              <span>32 × 32</span>
+                <button id="pixelRedo" class="pixel-icon-btn" title="Redo">
+                  ↷
+                </button>
+
+                <button id="pixelClear" class="pixel-small-btn">Clear</button>
+              </div>
             </div>
 
-            <div class="pixel-editor-actions">
+            <!-- CANVAS -->
 
-              <button id="pixelUndo" class="pixel-icon-btn" title="Undo">
-                ↶
-              </button>
-
-              <button id="pixelRedo" class="pixel-icon-btn" title="Redo">
-                ↷
-              </button>
-
-              <button id="pixelClear" class="pixel-small-btn">
-                Clear
-              </button>
-
+            <div id="pixelCanvasWrapper" class="pixel-canvas-wrapper">
+              <canvas id="pixelEditorCanvas" width="640" height="640"></canvas>
             </div>
 
-          </div>
+            <!-- TOOLBAR -->
 
-
-          <!-- CANVAS -->
-
-          <div id="pixelCanvasWrapper" class="pixel-canvas-wrapper">
-
-            <canvas id="pixelEditorCanvas" width="640" height="640"></canvas>
-
-          </div>
-
-
-          <!-- TOOLBAR -->
-
-          <div class="pixel-toolbar">
-
-            <button class="pixel-tool active" data-pixel-tool="brush" title="Brush">
-              <span>✎</span>
-              <label>Brush</label>
-            </button>
-
-            <button class="pixel-tool" data-pixel-tool="eraser" title="Eraser">
-              <span>⌫</span>
-              <label>Eraser</label>
-            </button>
-
-            <button class="pixel-tool" data-pixel-tool="fill" title="Fill">
-              <span>▧</span>
-              <label>Fill</label>
-            </button>
-
-            <button class="pixel-tool" data-pixel-tool="picker" title="Color Picker">
-              <span>◎</span>
-              <label>Picker</label>
-            </button>
-
-            <div class="pixel-toolbar-divider"></div>
-
-            <button id="pixelGridToggle" class="pixel-tool active">
-              <span>⊞</span>
-              <label>Grid</label>
-            </button>
-
-          </div>
-
-
-          <!-- COLOR -->
-
-          <div class="pixel-color-section">
-
-            <div class="pixel-section-label">
-              COLOR
-            </div>
-
-            <div class="pixel-color-row">
-
-              <input id="pixelColor" type="color" value="#4F46E5">
-
-              <div id="pixelColorPreview" class="pixel-color-preview"></div>
-
-              <input id="pixelColorHex" class="pixel-color-hex" value="#4F46E5" maxlength="7">
-
-            </div>
-
-
-            <div id="pixelPalette" class="pixel-palette"></div>
-
-          </div>
-
-
-          <!-- ZOOM -->
-
-          <div class="pixel-zoom-row">
-
-            <button id="pixelZoomOut">
-              −
-            </button>
-
-            <span id="pixelZoomValue">
-              100%
-            </span>
-
-            <button id="pixelZoomIn">
-              +
-            </button>
-
-            <button id="pixelZoomReset">
-              Reset
-            </button>
-
-          </div>
-
-
-          <!-- SAVE -->
-
-          <div class="pixel-save-area">
-
-            <input id="pixelDesignName" class="pixel-design-name" type="text" maxlength="32"
-              placeholder="Design name...">
-
-            <div class="pixel-save-buttons">
-
-              <button id="pixelSaveDesign" class="pixel-save-btn" type="button">
-                SAVE DESIGN
+            <div class="pixel-toolbar">
+              <button
+                class="pixel-tool active"
+                data-pixel-tool="brush"
+                title="Brush"
+              >
+                <span>✎</span>
+                <label>Brush</label>
               </button>
 
-              <button id="pixelUseAsAvatar" class="pixel-save-btn pixel-avatar-btn" type="button">
-                USE AS AVATAR
+              <button
+                class="pixel-tool"
+                data-pixel-tool="eraser"
+                title="Eraser"
+              >
+                <span>⌫</span>
+                <label>Eraser</label>
               </button>
 
+              <button class="pixel-tool" data-pixel-tool="fill" title="Fill">
+                <span>▧</span>
+                <label>Fill</label>
+              </button>
+
+              <button
+                class="pixel-tool"
+                data-pixel-tool="picker"
+                title="Color Picker"
+              >
+                <span>◎</span>
+                <label>Picker</label>
+              </button>
+
+              <div class="pixel-toolbar-divider"></div>
+
+              <button id="pixelGridToggle" class="pixel-tool active">
+                <span>⊞</span>
+                <label>Grid</label>
+              </button>
             </div>
 
-          </div>
+            <!-- COLOR -->
 
-        </section>
+            <div class="pixel-color-section">
+              <div class="pixel-section-label">COLOR</div>
 
+              <div class="pixel-color-row">
+                <input id="pixelColor" type="color" value="#4F46E5" />
 
+                <div id="pixelColorPreview" class="pixel-color-preview"></div>
 
-        <!-- =================================================
+                <input
+                  id="pixelColorHex"
+                  class="pixel-color-hex"
+                  value="#4F46E5"
+                  maxlength="7"
+                />
+              </div>
+
+              <div id="pixelPalette" class="pixel-palette"></div>
+            </div>
+
+            <!-- ZOOM -->
+
+            <div class="pixel-zoom-row">
+              <button id="pixelZoomOut">−</button>
+
+              <span id="pixelZoomValue"> 100% </span>
+
+              <button id="pixelZoomIn">+</button>
+
+              <button id="pixelZoomReset">Reset</button>
+            </div>
+
+            <!-- SAVE -->
+
+            <div class="pixel-save-area">
+              <input
+                id="pixelDesignName"
+                class="pixel-design-name"
+                type="text"
+                maxlength="32"
+                placeholder="Design name..."
+              />
+
+              <div class="pixel-save-buttons">
+                <button
+                  id="pixelSaveDesign"
+                  class="pixel-save-btn"
+                  type="button"
+                >
+                  SAVE DESIGN
+                </button>
+
+                <button
+                  id="pixelUseAsAvatar"
+                  class="pixel-save-btn pixel-avatar-btn"
+                  type="button"
+                >
+                  USE AS AVATAR
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- =================================================
              RIGHT : PRESETS
         ================================================== -->
 
-        <aside class="pixel-presets-panel">
-
-          <div class="pixel-presets-header">
-
-            <div>
-              <div class="pixel-presets-eyebrow">
-                LIBRARY
-              </div>
-
-              <h2>
-                Presets
-              </h2>
-            </div>
-
-            <span id="pixelPresetCount">
-              0
-            </span>
-
-          </div>
-
-
-          <div id="pixelPresetGrid" class="pixel-preset-grid"></div>
-
-
-          <div class="pixel-my-designs">
-
+          <aside class="pixel-presets-panel">
             <div class="pixel-presets-header">
-
               <div>
-                <div class="pixel-presets-eyebrow">
-                  PERSONAL
-                </div>
+                <div class="pixel-presets-eyebrow">LIBRARY</div>
 
-                <h2>
-                  My Designs
-                </h2>
+                <h2>Presets</h2>
               </div>
 
+              <span id="pixelPresetCount"> 0 </span>
             </div>
 
-            <div id="pixelSavedDesigns" class="pixel-saved-designs"></div>
+            <div id="pixelPresetGrid" class="pixel-preset-grid"></div>
 
+            <div class="pixel-my-designs">
+              <div class="pixel-presets-header">
+                <div>
+                  <div class="pixel-presets-eyebrow">PERSONAL</div>
+
+                  <h2>My Designs</h2>
+                </div>
+              </div>
+
+              <div id="pixelSavedDesigns" class="pixel-saved-designs"></div>
+            </div>
+          </aside>
+        </div>
+      </main>
+
+      <!-- ================= BLOBATAR STUDIO ================= -->
+      <main
+        id="blobatarStudioView"
+        class="blobatar-studio-view"
+        style="display: none"
+      >
+        <div class="blobatar-studio-header">
+          <div>
+            <span class="studio-eyebrow">PROCEDURAL IDENTITY</span>
+
+            <h1>BLOBATAR STUDIO</h1>
+
+            <p>Create your own living profile avatar.</p>
           </div>
 
-        </aside>
-
-      </div>
-
-    </main>
-
-    <!-- ================= BLOBATAR STUDIO ================= -->
-    <main id="blobatarStudioView" class="blobatar-studio-view" style="display: none;">
-
-      <div class="blobatar-studio-header">
-
-        <div>
-          <span class="studio-eyebrow">PROCEDURAL IDENTITY</span>
-
-          <h1>BLOBATAR STUDIO</h1>
-
-          <p>
-            Create your own living profile avatar.
-          </p>
+          <button type="button" id="btnBlobatarBack" class="gui-action-btn">
+            ← BACK TO VAULT
+          </button>
         </div>
 
-        <button type="button" id="btnBlobatarBack" class="gui-action-btn">
-          ← BACK TO VAULT
-        </button>
+        <div class="blobatar-editor-layout">
+          <!-- ================= PREVIEW ================= -->
 
-      </div>
+          <section class="blobatar-preview-panel">
+            <div class="studio-panel-label">LIVE PREVIEW</div>
 
+            <div class="blobatar-preview-frame">
+              <div id="blobatarPreview" class="blobatar-preview"></div>
 
-      <div class="blobatar-editor-layout">
+              <div class="blobatar-preview-meta">
+                <span id="blobPreviewExpression"> IDLE </span>
 
+                <span class="preview-meta-separator"> • </span>
 
-        <!-- ================= PREVIEW ================= -->
-
-        <section class="blobatar-preview-panel">
-
-          <div class="studio-panel-label">
-            LIVE PREVIEW
-          </div>
-
-          <div class="blobatar-preview-frame">
-
-            <div id="blobatarPreview" class="blobatar-preview"></div>
-
-            <div class="blobatar-preview-meta">
-
-              <span id="blobPreviewExpression">
-                IDLE
-              </span>
-
-              <span class="preview-meta-separator">
-                •
-              </span>
-
-              <span id="blobPreviewShape">
-                AUTO
-              </span>
-
+                <span id="blobPreviewShape"> AUTO </span>
+              </div>
             </div>
 
-          </div>
+            <div class="blobatar-preview-status">
+              <span class="pulse-dot"></span>
 
-          <div class="blobatar-preview-status">
+              <span> AVATAR ENGINE ONLINE </span>
+            </div>
+          </section>
 
+          <!-- ================= EDITOR ================= -->
+
+          <section class="blobatar-controls">
+            <!-- EXPRESSION -->
+
+            <div class="blob-control-section">
+              <div class="blob-control-heading">EXPRESSION</div>
+
+              <div class="blob-expression-grid">
+                <button
+                  type="button"
+                  class="blob-expression-btn active"
+                  data-blob-expression="idle"
+                >
+                  IDLE
+                </button>
+
+                <button
+                  type="button"
+                  class="blob-expression-btn"
+                  data-blob-expression="happy"
+                >
+                  HAPPY
+                </button>
+
+                <button
+                  type="button"
+                  class="blob-expression-btn"
+                  data-blob-expression="sad"
+                >
+                  SAD
+                </button>
+
+                <button
+                  type="button"
+                  class="blob-expression-btn"
+                  data-blob-expression="mad"
+                >
+                  MAD
+                </button>
+
+                <button
+                  type="button"
+                  class="blob-expression-btn"
+                  data-blob-expression="surprised"
+                >
+                  SURPRISED
+                </button>
+
+                <button
+                  type="button"
+                  class="blob-expression-btn"
+                  data-blob-expression="wink"
+                >
+                  WINK
+                </button>
+
+                <button
+                  type="button"
+                  class="blob-expression-btn"
+                  data-blob-expression="sleepy"
+                >
+                  SLEEPY
+                </button>
+
+                <button
+                  type="button"
+                  class="blob-expression-btn"
+                  data-blob-expression="love"
+                >
+                  LOVE
+                </button>
+              </div>
+            </div>
+
+            <!-- SHAPE -->
+
+            <div class="blob-control-section blob-shape-section">
+              <div class="blob-control-heading">
+                <span>BODY SHAPE</span>
+                <span class="blob-control-value" id="blobShapeValue">AUTO</span>
+              </div>
+
+              <div
+                class="blob-shape-picker"
+                id="blobShapePicker"
+                aria-label="Choose body shape"
+              ></div>
+            </div>
+
+            <!-- COLOR -->
+
+            <div class="blob-control-section">
+              <div class="blob-control-heading">COLOR</div>
+
+              <div class="blob-slider-row">
+                <input
+                  type="range"
+                  id="blobHue"
+                  min="0"
+                  max="360"
+                  value="160"
+                />
+                <span id="blobHueValue">160°</span>
+              </div>
+            </div>
+
+            <!-- TONE -->
+
+            <div class="blob-control-section">
+              <div class="blob-control-heading">TONE</div>
+
+              <div class="blob-slider-row">
+                <input
+                  type="range"
+                  id="blobTone"
+                  min="0"
+                  max="100"
+                  value="50"
+                />
+                <span id="blobToneValue"> MID </span>
+              </div>
+            </div>
+
+            <!-- MOTION -->
+
+            <div class="blob-control-section">
+              <div class="blob-control-heading">MOTION</div>
+
+              <label class="blob-toggle-row">
+                <input type="checkbox" id="blobMotion" checked />
+
+                <span class="blob-toggle"></span>
+
+                <span> ALWAYS ANIMATE </span>
+              </label>
+
+              <label class="blob-toggle-row">
+                <input type="checkbox" id="blobGaze" checked />
+
+                <span class="blob-toggle"></span>
+
+                <span> FOLLOW POINTER </span>
+              </label>
+            </div>
+
+            <!-- ACTIONS -->
+
+            <div class="blobatar-actions">
+              <button type="button" id="btnBlobRandom" class="gui-action-btn">
+                🎲 RANDOMIZE
+              </button>
+
+              <button
+                type="button"
+                id="btnBlobSave"
+                class="gui-action-btn primary"
+              >
+                ✓ SAVE AVATAR
+              </button>
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <div class="canvas-viewport" id="canvasViewport" style="display: none">
+        <div class="canvas-world" id="canvasWorld">
+          <div class="canvas-grid-bg"></div>
+          <svg id="canvasConnectionsSvg" class="canvas-connections-svg"></svg>
+          <div id="cardsClusterContainer"></div>
+        </div>
+      </div>
+
+      <aside
+        class="hud-integrated-radar"
+        id="hudRadarStack"
+        style="display: none"
+      >
+        <div class="radar-top-meta">
+          <div class="meta-status-line">
             <span class="pulse-dot"></span>
-
-            <span>
-              AVATAR ENGINE ONLINE
-            </span>
-
+            <span class="meta-tag">IN VIEW:</span>
+            <strong id="visiblePersonsList" class="meta-val">NONE</strong>
           </div>
-
-        </section>
-
-
-        <!-- ================= EDITOR ================= -->
-
-        <section class="blobatar-controls">
-
-
-          <!-- EXPRESSION -->
-
-          <div class="blob-control-section">
-
-            <div class="blob-control-heading">
-              EXPRESSION
-            </div>
-
-            <div class="blob-expression-grid">
-
-              <button type="button" class="blob-expression-btn active" data-blob-expression="idle">
-                IDLE
-              </button>
-
-              <button type="button" class="blob-expression-btn" data-blob-expression="happy">
-                HAPPY
-              </button>
-
-              <button type="button" class="blob-expression-btn" data-blob-expression="sad">
-                SAD
-              </button>
-
-              <button type="button" class="blob-expression-btn" data-blob-expression="mad">
-                MAD
-              </button>
-
-              <button type="button" class="blob-expression-btn" data-blob-expression="surprised">
-                SURPRISED
-              </button>
-
-              <button type="button" class="blob-expression-btn" data-blob-expression="wink">
-                WINK
-              </button>
-
-              <button type="button" class="blob-expression-btn" data-blob-expression="sleepy">
-                SLEEPY
-              </button>
-
-              <button type="button" class="blob-expression-btn" data-blob-expression="love">
-                LOVE
-              </button>
-            </div>
-
+          <div class="meta-coords-line">
+            <span
+              >X:<strong id="hudCoordX">0</strong> Y:<strong id="hudCoordY"
+                >0</strong
+              ></span
+            >
+            <span class="zoom-pill" id="minimapZoomVal">1.0x</span>
           </div>
+        </div>
 
+        <div class="minimap-canvas-box" id="minimapContainer">
+          <div class="minimap-viewport-box" id="minimapBox"></div>
+          <div id="minimapNodesContainer"></div>
+        </div>
 
-          <!-- SHAPE -->
+        <div class="radar-action-grid">
+          <button class="tool-chip-btn" id="btnToolCenter">⌖ CENTER</button>
+          <button class="tool-chip-btn" id="btnToolRandom">🎲 RANDOM</button>
+          <button class="tool-chip-btn" id="btnToolZoomReset">🔍 1.0X</button>
+        </div>
+      </aside>
 
-          <div class="blob-control-section blob-shape-section">
-
-            <div class="blob-control-heading">
-              <span>BODY SHAPE</span>
-              <span class="blob-control-value" id="blobShapeValue">AUTO</span>
-            </div>
-
-            <div class="blob-shape-picker" id="blobShapePicker" aria-label="Choose body shape"></div>
-
+      <aside class="hud-inspector-card" id="hudInspector">
+        <div class="inspector-header">SELECTED ASSET</div>
+        <div class="inspector-preview-frame">
+          <img id="inspectorImg" src="" alt="None" style="display: none" />
+          <div id="inspectorPlaceholder" class="inspector-empty">
+            NO SELECTION
           </div>
-
-
-          <!-- COLOR -->
-
-          <div class="blob-control-section">
-
-            <div class="blob-control-heading">
-              COLOR
-            </div>
-
-            <div class="blob-slider-row">
-
-              <input type="range" id="blobHue" min="0" max="360" value="160">
-              <span id="blobHueValue">160°</span>
-
-            </div>
-
+        </div>
+        <div class="inspector-meta-box">
+          <div class="meta-row">
+            <span class="lbl">OWNER:</span>
+            <strong id="inspectorOwner">---</strong>
           </div>
-
-
-          <!-- TONE -->
-
-          <div class="blob-control-section">
-
-            <div class="blob-control-heading">
-              TONE
-            </div>
-
-            <div class="blob-slider-row">
-
-              <input type="range" id="blobTone" min="0" max="100" value="50">
-              <span id="blobToneValue">
-                MID
-              </span>
-
-            </div>
-
+          <div class="meta-row">
+            <span class="lbl">FILE:</span>
+            <span id="inspectorAsset" class="mono-txt">none</span>
           </div>
-
-
-          <!-- MOTION -->
-
-          <div class="blob-control-section">
-
-            <div class="blob-control-heading">
-              MOTION
-            </div>
-
-            <label class="blob-toggle-row">
-
-              <input type="checkbox" id="blobMotion" checked>
-
-              <span class="blob-toggle"></span>
-
-              <span>
-                ALWAYS ANIMATE
-              </span>
-
-            </label>
-
-
-            <label class="blob-toggle-row">
-
-              <input type="checkbox" id="blobGaze" checked>
-
-              <span class="blob-toggle"></span>
-
-              <span>
-                FOLLOW POINTER
-              </span>
-
-            </label>
-
-          </div>
-
-
-          <!-- ACTIONS -->
-
-          <div class="blobatar-actions">
-
-            <button type="button" id="btnBlobRandom" class="gui-action-btn">
-              🎲 RANDOMIZE
-            </button>
-
-            <button type="button" id="btnBlobSave" class="gui-action-btn primary">
-              ✓ SAVE AVATAR
-            </button>
-
-          </div>
-
-        </section>
-
-      </div>
-
-    </main>
-
-    <div class="canvas-viewport" id="canvasViewport" style="display: none;">
-      <div class="canvas-world" id="canvasWorld">
-        <div class="canvas-grid-bg"></div>
-        <svg id="canvasConnectionsSvg" class="canvas-connections-svg"></svg>
-        <div id="cardsClusterContainer"></div>
-      </div>
+        </div>
+        <button
+          id="btnApplyCanvasAvatar"
+          class="gui-action-btn primary avatar-apply-btn"
+          style="width: 100%; margin-top: 8px"
+          disabled
+        >
+          <span class="apply-btn-icon" aria-hidden="true">↗</span
+          ><span class="apply-btn-label">Choose an avatar</span>
+        </button>
+        <p class="apply-avatar-hint" id="applyAvatarHint">
+          Select an avatar to enable this button.
+        </p>
+      </aside>
     </div>
 
-    <aside class="hud-integrated-radar" id="hudRadarStack" style="display: none;">
-      <div class="radar-top-meta">
-        <div class="meta-status-line">
-          <span class="pulse-dot"></span>
-          <span class="meta-tag">IN VIEW:</span>
-          <strong id="visiblePersonsList" class="meta-val">NONE</strong>
-        </div>
-        <div class="meta-coords-line">
-          <span>X:<strong id="hudCoordX">0</strong> Y:<strong id="hudCoordY">0</strong></span>
-          <span class="zoom-pill" id="minimapZoomVal">1.0x</span>
-        </div>
-      </div>
+    <script type="module" src="account.js"></script>
 
-      <div class="minimap-canvas-box" id="minimapContainer">
-        <div class="minimap-viewport-box" id="minimapBox"></div>
-        <div id="minimapNodesContainer"></div>
-      </div>
-
-      <div class="radar-action-grid">
-        <button class="tool-chip-btn" id="btnToolCenter">⌖ CENTER</button>
-        <button class="tool-chip-btn" id="btnToolRandom">🎲 RANDOM</button>
-        <button class="tool-chip-btn" id="btnToolZoomReset">🔍 1.0X</button>
-      </div>
-    </aside>
-
-    <aside class="hud-inspector-card" id="hudInspector">
-      <div class="inspector-header">SELECTED ASSET</div>
-      <div class="inspector-preview-frame">
-        <img id="inspectorImg" src="" alt="None" style="display: none;" />
-        <div id="inspectorPlaceholder" class="inspector-empty">NO SELECTION</div>
-      </div>
-      <div class="inspector-meta-box">
-        <div class="meta-row">
-          <span class="lbl">OWNER:</span>
-          <strong id="inspectorOwner">---</strong>
-        </div>
-        <div class="meta-row">
-          <span class="lbl">FILE:</span>
-          <span id="inspectorAsset" class="mono-txt">none</span>
-        </div>
-      </div>
-      <button id="btnApplyCanvasAvatar" class="gui-action-btn primary avatar-apply-btn" style="width: 100%; margin-top: 8px;" disabled><span class="apply-btn-icon" aria-hidden="true">↗</span><span class="apply-btn-label">Choose an avatar</span></button>
-      <p class="apply-avatar-hint" id="applyAvatarHint">Select an avatar to enable this button.</p>
-    </aside>
-
-  </div>
-
-  <script type="module" src="account.js"></script>
-
-  <script type="module" src="avatarRenderer.js">
-  </script>
-  <!-- Socket.IO client -->
-<script src="/socket.io/socket.io.js"></script>
-<script src="/js/socket/socket-client.js"></script>
-<script src="/js/socket/presence-client.js"></script>
-<script src="/js/socket/presence-ui.js"></script>
-</body>
-
+    <script type="module" src="avatarRenderer.js"></script>
+    <!-- Socket.IO client -->
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/js/socket/socket-client.js"></script>
+    <script src="/js/socket/presence-client.js"></script>
+    <script src="/js/socket/presence-ui.js"></script>
+  </body>
 </html>

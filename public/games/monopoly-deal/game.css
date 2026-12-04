@@ -2946,3 +2946,184 @@ body.ui-large .hand-preview-copy>strong{font-size:calc(16px * var(--ui-scale))}
  .inspector-value{font-size:28px!important}
  .inspector-deck-count{font-size:7px!important}
 }
+
+/* V39: clearer payment selection and deed artwork */
+.payment-dialog{width:min(1120px,96vw)!important;max-height:92vh!important}
+.payment-assets{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))!important;max-height:55vh!important;gap:12px!important}
+.payment-asset{min-height:228px!important;padding:12px!important;gap:8px!important;border-radius:15px!important}
+.payment-card-art{display:flex;align-items:center;justify-content:center;width:108px!important;height:150px!important;flex:0 0 150px!important;overflow:visible!important}
+.payment-card-art>.deal-card,.payment-card-art>.card-canvas,.payment-card-art>.card-art{width:108px!important;height:150px!important;max-width:none!important;max-height:none!important}
+.payment-asset strong{font-size:12px!important;line-height:1.25;min-height:28px}
+.payment-asset small{font-size:11px!important}
+.payment-asset.is-selected{transform:translateY(-2px);box-shadow:0 0 0 2px #9cc0ff66,0 12px 25px #0005!important}
+.deed-choice{min-height:245px!important;padding:13px!important;gap:9px!important}
+.choice-card-art{display:flex;align-items:center;justify-content:center;width:116px!important;height:162px!important;overflow:visible!important}
+.choice-card-art>.deal-card,.choice-card-art>.card-canvas,.choice-card-art>.card-art{width:116px!important;height:162px!important;max-width:none!important;max-height:none!important}
+.deed-choice strong{font-size:13px!important}
+.deed-choice small{font-size:11px!important;line-height:1.35}
+.action-bank-choice{border-color:#e8c879!important;background:linear-gradient(145deg,#d9b45a22,#fff8e508)!important}
+@media(max-width:620px){
+ .payment-assets{grid-template-columns:repeat(2,minmax(0,1fr))!important;max-height:58vh!important}
+ .payment-asset{min-height:190px!important;padding:8px!important}
+ .payment-card-art{width:82px!important;height:116px!important;flex-basis:116px!important}
+ .payment-card-art>.deal-card,.payment-card-art>.card-canvas,.payment-card-art>.card-art{width:82px!important;height:116px!important}
+ .deed-choice{min-height:205px!important}
+ .choice-card-art{width:88px!important;height:123px!important}
+ .choice-card-art>.deal-card,.choice-card-art>.card-canvas,.choice-card-art>.card-art{width:88px!important;height:123px!important}
+}
+
+
+/* V42 — full-table decision workspace, deck HUD, readable activity and tighter opponent asset layout. */
+.draw-pile-mini-count{display:flex;align-items:center;gap:9px;min-height:48px;padding:7px 12px;border:1px solid rgba(169,197,255,.28);border-radius:13px;background:linear-gradient(145deg,rgba(26,38,59,.96),rgba(12,19,32,.96));box-shadow:0 8px 22px #0005;color:#dce8ff}
+.draw-pile-mini-icon{display:grid;place-items:center;width:29px;height:34px;border:1px solid #c5d5f655;border-radius:6px;background:linear-gradient(135deg,#dce7d4,#91a98e);color:#254334;font-size:19px;font-weight:900}
+.draw-pile-mini-count b{display:block;font:900 15px 'DM Mono',monospace;line-height:1.1}
+.draw-pile-mini-count small{display:block;margin-top:3px;color:#91a5c4;font:800 7px 'DM Mono',monospace;letter-spacing:.13em}
+/* Opponents: compact hidden hand indicator, wider public bank and property zones. */
+.player-board:not(.is-you) .opponent-board-grid{grid-template-columns:minmax(0,1.18fr) 42px minmax(0,1.18fr)!important;gap:5px!important}
+.player-board:not(.is-you) .opponent-hand-zone{padding:3px 1px!important;min-width:0!important;overflow:hidden!important}
+.player-board:not(.is-you) .opponent-hand-zone .opponent-hand{max-width:40px!important;min-height:28px!important;overflow:hidden!important;justify-content:center!important}
+.player-board:not(.is-you) .opponent-hand-zone .opponent-card-back{width:13px!important;height:20px!important;margin-left:-7px!important}
+.player-board:not(.is-you) .opponent-hand-zone .opponent-zone-heading{justify-content:center!important}
+.player-board:not(.is-you) .opponent-hand-zone .asset-label{font-size:5px!important;white-space:nowrap!important;letter-spacing:0!important}
+.player-board:not(.is-you) .opponent-bank-zone,.player-board:not(.is-you) .opponent-properties-zone{min-width:0!important;overflow:hidden!important}
+.player-board:not(.is-you) .opponent-bank-zone .bank-cards,.player-board:not(.is-you) .opponent-properties-zone .property-sets{min-width:0!important;max-width:100%!important;overflow-x:auto!important;overflow-y:hidden!important}
+/* Full-screen board preview. Cards retain the renderer's original 2.5:3.5 proportions. */
+.deal-dialog.board-preview-open{width:min(1540px,98vw)!important;height:min(94vh,980px)!important;max-height:94vh!important;overflow:hidden!important;display:grid!important;grid-template-columns:minmax(280px,.62fr) minmax(0,1.55fr)!important;grid-template-rows:auto auto minmax(0,1fr) auto!important;gap:0 18px!important;padding:22px!important}
+.deal-dialog.board-preview-open>header{grid-column:1/-1;grid-row:1;margin-bottom:12px!important}
+.deal-dialog.board-preview-open>.modal-board-toggle{grid-column:1/-1;grid-row:2;justify-self:start;margin-bottom:10px!important}
+.deal-dialog.board-preview-open>.modal-board-preview{grid-column:2;grid-row:3;display:flex!important;flex-direction:column;min-width:0;max-height:none!important;height:100%;margin:0!important;padding:16px!important;overflow:auto!important;border-color:#a9c5ff44!important;background:linear-gradient(145deg,#0d1728,#080e19)!important}
+.deal-dialog.board-preview-open>.modal-board-preview[hidden]{display:none!important}
+.deal-dialog.board-preview-open>#actionChoices,.deal-dialog.board-preview-open>#rentColorChoices,.deal-dialog.board-preview-open>#rentTargetChoices,.deal-dialog.board-preview-open>#responseActionCard,.deal-dialog.board-preview-open>.response-action-card{grid-column:1;grid-row:3;min-width:0;max-height:100%;overflow:auto}
+.deal-dialog.board-preview-open>footer{grid-column:1/-1;grid-row:4}
+.board-preview-close{position:sticky;top:0;z-index:8;align-self:flex-end;margin:-5px -5px 12px;padding:8px 12px;border:1px solid #a9c5ff55;border-radius:9px;background:#1a2a45;color:#dce8ff;font-size:11px;font-weight:800;cursor:pointer}
+.context-own-hand{flex:0 0 auto;padding:12px 12px 16px;margin-bottom:14px;border:1px solid #a9c5ff33;border-radius:13px;background:#a9c5ff0b}
+.context-board-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:13px;align-content:start}
+.context-player{padding:13px;border-color:#ffffff20;background:linear-gradient(145deg,#ffffff0b,#ffffff03)}
+.context-card-row{gap:12px;min-height:34px}
+.context-card{flex:0 0 clamp(104px,8.5vw,132px);width:clamp(104px,8.5vw,132px);gap:6px}
+.context-card-art{display:block;width:100%;aspect-ratio:2.5/3.5;overflow:hidden;border-radius:8px;filter:drop-shadow(0 7px 12px #0008)}
+.context-card-art>.deal-card{width:100%!important;height:100%!important;min-width:0!important;max-width:none!important;transform:none!important;pointer-events:none}
+.context-card small{font-size:10px;white-space:normal;line-height:1.25;overflow:visible;text-overflow:clip}
+.context-group{padding:10px 0 2px;border-top:1px solid #ffffff0c}
+.context-group>label{font-size:9px;margin-bottom:9px}
+@media(max-width:900px){.deal-dialog.board-preview-open{grid-template-columns:minmax(230px,.7fr) minmax(0,1.2fr)!important;padding:14px!important;gap:0 10px!important}.context-card{flex-basis:88px;width:88px}.draw-pile-mini-count{min-height:42px;padding:6px 8px}}
+@media(max-width:620px){.deal-dialog.board-preview-open{display:flex!important;flex-direction:column!important;width:98vw!important;height:94vh!important;max-height:94vh!important;overflow:auto!important;padding:12px!important}.deal-dialog.board-preview-open>.modal-board-preview{order:3;flex:1 1 auto;min-height:44vh;width:100%;max-height:none!important}.deal-dialog.board-preview-open>#actionChoices,.deal-dialog.board-preview-open>.response-action-card{order:2;max-height:none;overflow:visible}.deal-dialog.board-preview-open>footer{order:4}.context-board-list{grid-template-columns:1fr}.context-card{flex-basis:76px;width:76px}.draw-pile-mini-count{gap:5px;padding:5px 7px}.draw-pile-mini-icon{width:23px;height:28px;font-size:15px}.draw-pile-mini-count b{font-size:12px}.draw-pile-mini-count small{font-size:6px}}
+
+
+/* V43 — vertical lower-left HUD, opponent card-count lane, and turn clock. */
+.bottom-left-hud{
+  flex-direction:column!important;align-items:flex-start!important;justify-content:flex-end!important;
+  gap:8px!important;width:max-content!important;max-width:min(230px,28vw)!important;
+}
+.bottom-left-hud .ui-scale-controls{order:0!important}
+.bottom-left-hud .turn-mini-status{order:1!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:5px!important;min-width:190px!important}
+.bottom-left-hud .draw-pile-mini-count{order:2!important;width:100%!important;box-sizing:border-box!important}
+.turn-elapsed{display:block!important;font:800 11px/1.2 'DM Mono',monospace!important;color:#9fc4ff!important;letter-spacing:.06em!important}
+.turn-elapsed.is-capped{color:#8e9bb0!important}
+.player-board:not(.is-you) .opponent-board-grid{grid-template-columns:minmax(0,1fr) minmax(74px,.52fr) minmax(0,1fr)!important;gap:7px!important}
+.player-board:not(.is-you) .opponent-hand-zone{padding:5px 4px!important;overflow:visible!important}
+.player-board:not(.is-you) .opponent-hand-zone .opponent-hand{max-width:none!important;width:100%!important;min-height:44px!important;overflow:visible!important;display:flex!important;align-items:center!important;justify-content:center!important}
+.player-board:not(.is-you) .opponent-hand-zone .opponent-card-back{display:none!important}
+.player-board:not(.is-you) .opponent-hand-zone .opponent-zone-heading{justify-content:center!important}
+.player-board:not(.is-you) .opponent-hand-zone .asset-label{font-size:8px!important;letter-spacing:.04em!important;white-space:normal!important;text-align:center!important}
+.player-board:not(.is-you) .opponent-hand-zone .opponent-hand-count{font:900 19px/1 'DM Mono',monospace;color:#e5edff}.player-board:not(.is-you) .opponent-hand-zone .opponent-hand small{font-size:7px;font-weight:900;letter-spacing:.1em;color:#9eb0ca}
+.double-rent-pair-choice{display:grid!important;grid-template-columns:66px minmax(0,1fr)!important;align-items:center!important;text-align:left!important;gap:5px 12px!important}
+.double-rent-pair-choice .choice-card-art{grid-row:1/3!important;width:66px!important;height:92px!important}
+.double-rent-pair-choice .choice-card-art>.deal-card{width:66px!important;height:92px!important}
+@media(max-width:620px){.bottom-left-hud{max-width:180px!important;gap:5px!important}.bottom-left-hud .turn-mini-status{min-width:150px!important}.player-board:not(.is-you) .opponent-board-grid{grid-template-columns:minmax(0,1fr) 58px minmax(0,1fr)!important;gap:4px!important}}
+
+/* V44 — full-size, uncropped card artwork in every action/response popup. */
+#actionChoices .deed-choice,
+#actionChoices .double-rent-pair-choice{
+  overflow:visible!important;
+  min-height:285px!important;
+  padding:13px 10px 12px!important;
+  justify-content:flex-start!important;
+  gap:8px!important;
+}
+#actionChoices .choice-card-art{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:150px!important;height:210px!important;flex:0 0 210px!important;
+  overflow:visible!important;border-radius:9px!important;
+}
+#actionChoices .choice-card-art>.deal-card,
+#actionChoices .choice-card-art>.card-canvas,
+#actionChoices .choice-card-art>.card-art{
+  display:block!important;width:150px!important;height:210px!important;
+  max-width:none!important;max-height:none!important;aspect-ratio:5/7!important;
+  transform:none!important;object-fit:contain!important;
+}
+.choice-type-label{display:block;color:#a9bddc;font:800 8px 'DM Mono',monospace;letter-spacing:.14em;text-align:center}
+#actionChoices .deed-choice strong{font-size:13px!important;line-height:1.2!important}
+#actionChoices .deed-choice small{font-size:11px!important;line-height:1.35!important}
+.response-action-card{display:flex!important;align-items:flex-start!important;justify-content:center!important;gap:22px!important;max-height:none!important;overflow:visible!important;flex-wrap:wrap!important;margin:8px auto 16px!important}
+.response-card-pair,.response-requested-card{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:170px;max-width:230px;padding:12px;border:1px solid #ffffff1b;border-radius:15px;background:linear-gradient(145deg,#ffffff0b,#ffffff04)}
+.response-card-item{display:flex;flex-direction:column;align-items:center;gap:8px}
+.response-card-item>small,.response-requested-heading>small{color:#a9bddc;font:800 8px 'DM Mono',monospace;letter-spacing:.14em}
+.response-card-item>.deal-card,.response-requested-art>.deal-card{display:block!important;width:150px!important;height:210px!important;max-width:none!important;max-height:none!important;aspect-ratio:5/7!important;transform:none!important}
+.response-card-item>b{font-size:12px;color:#eaf0fb}
+.response-requested-heading{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center}
+.response-requested-heading>strong{font-size:12px;color:#ffe4a3}
+.response-requested-art{width:150px;height:210px;overflow:visible!important}
+.response-requested-meta{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.response-requested-meta>b{font-size:13px;color:#fff}
+.response-requested-meta>span{font-size:10px;color:#b8c5da}
+/* Never crop card artwork inside dialogs; retain the card's native 5:7 shape. */
+.deal-dialog .choice-card-art,.deal-dialog .payment-card-art,.deal-dialog .context-card-art,
+.deal-dialog .response-action-card,.deal-dialog .response-requested-art{overflow:visible!important}
+@media(max-width:620px){
+ #actionChoices .choice-card-art{width:120px!important;height:168px!important;flex-basis:168px!important}
+ #actionChoices .choice-card-art>.deal-card,#actionChoices .choice-card-art>.card-canvas,#actionChoices .choice-card-art>.card-art{width:120px!important;height:168px!important}
+ #actionChoices .deed-choice{min-height:245px!important}
+ .response-card-pair,.response-requested-card{min-width:135px;padding:8px}
+ .response-card-item>.deal-card,.response-requested-art>.deal-card,.response-requested-art{width:120px!important;height:168px!important}
+}
+
+/* V45 — Deal Breaker selects a complete visible set; no single-deed ambiguity. */
+.deal-set-choice{width:100%;min-height:0!important;align-items:stretch!important;gap:10px!important;padding:14px!important}
+.deal-set-choice>strong{font-size:15px!important;color:#ffe4ad!important}
+.deal-set-card-row{display:flex;flex-wrap:wrap;align-items:flex-start;gap:9px;width:100%;padding:5px 1px 9px}
+.deal-set-card-art{display:block;flex:0 0 84px;width:84px;height:118px;overflow:visible}
+.deal-set-card-art>.deal-card{display:block!important;width:84px!important;height:118px!important;max-width:none!important;max-height:none!important;aspect-ratio:5/7!important;transform:none!important}
+.deal-set-choice>small{font-size:11px!important;color:#b9c8df!important}
+
+/* V45 — card inspector rent ladder: explain every set-size price clearly. */
+.inspector-rent-color{display:flex;flex-direction:column;gap:4px;padding:7px 0;border-top:1px solid #ffffff14}
+.inspector-rent-color-title{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:10px;color:#dce7fa}
+.inspector-rent-color-title>span{font-size:9px;color:#9eafc9}
+.inspector-rent-step{display:flex;justify-content:space-between;align-items:center;padding:4px 7px;border-radius:6px;background:#ffffff08;color:#b9c6d9;font-size:10px}
+.inspector-rent-step strong{font:800 11px 'DM Mono',monospace;color:#f0f4fc}
+.inspector-rent-step.is-current{background:#d8b66a24;outline:1px solid #e8c77a88;color:#ffe5a7}
+.inspector-rent-step.is-current strong{color:#ffe5a7}
+
+/* V45 — reclaim opponent space for visible deeds; the hidden hand is count-only. */
+.player-board:not(.is-you) .opponent-board-grid{grid-template-columns:minmax(0,1fr) 54px minmax(0,2.1fr)!important;gap:7px!important;align-items:stretch!important}
+.player-board:not(.is-you) .opponent-hand-zone{min-width:0!important;padding:4px 2px!important}
+.player-board:not(.is-you) .opponent-hand-zone .opponent-hand{min-height:38px!important;padding:2px!important}
+.player-board:not(.is-you) .opponent-hand-zone .opponent-hand-count{font-size:16px!important}
+.player-board:not(.is-you) .opponent-properties-zone{min-width:0!important;overflow:visible!important}
+.player-board:not(.is-you) .opponent-properties-zone .property-sets{
+  display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-content:flex-start!important;
+  align-items:flex-start!important;justify-content:flex-start!important;gap:7px!important;
+  min-height:76px!important;max-height:none!important;height:auto!important;overflow:visible!important;
+  width:100%!important;padding:5px 4px 8px!important;box-sizing:border-box!important
+}
+.player-board:not(.is-you) .opponent-properties-zone .public-property-set{
+  flex:0 0 auto!important;max-width:100%!important;overflow:visible!important;padding:4px!important;
+  margin:0!important;gap:3px!important
+}
+.player-board:not(.is-you) .opponent-properties-zone .public-property-card{
+  flex:0 0 55px!important;width:55px!important;min-width:55px!important;height:auto!important;
+  aspect-ratio:5/7!important;margin:0!important;overflow:visible!important
+}
+.player-board:not(.is-you) .opponent-properties-zone .public-property-card>.deal-card{
+  width:100%!important;height:auto!important;aspect-ratio:5/7!important;max-height:none!important
+}
+.player-board:not(.is-you) .opponent-properties-zone .public-property-card:hover,
+.player-board:not(.is-you) .opponent-properties-zone .public-property-card:focus-visible{z-index:80!important;transform:translateY(-5px) scale(1.08)!important}
+@media(max-width:620px){
+ .player-board:not(.is-you) .opponent-board-grid{grid-template-columns:minmax(0,1fr) 42px minmax(0,1.7fr)!important;gap:4px!important}
+ .player-board:not(.is-you) .opponent-properties-zone .public-property-card{flex-basis:43px!important;width:43px!important;min-width:43px!important}
+ .deal-set-card-art{flex-basis:68px;width:68px;height:95px}
+ .deal-set-card-art>.deal-card{width:68px!important;height:95px!important}
+}

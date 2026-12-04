@@ -1,0 +1,12 @@
+{
+  "default-ascii-art": {
+    "name": "Default (Ascii art)",
+    "category": "retro",
+    "hasCli": false,
+    "showGrid": false,
+    "dotColor": "#8bd5ff",
+    "statusText": "ASCII BACKGROUND // RANDOM SCENE",
+    "stylesheet": "themes/default-ascii-art.css",
+    "module": "default-ascii-art.js"
+  }
+}

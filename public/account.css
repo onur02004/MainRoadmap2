@@ -2470,3 +2470,346 @@ body.tour-open .canvas-vault-modal { z-index: 3000; }
 .account-settings-grid .settings-unavailable button {
   cursor: not-allowed;
 }
+
+
+/* =========================================
+   BACK TO MAIN MENU — PROMINENT NAVIGATION
+========================================= */
+
+.account-top-nav .back-home-nav {
+    position: fixed;
+
+    top: 28px;
+    left: 50px;
+
+    width: 620px;
+    min-height: 64px;
+
+    box-sizing: border-box;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+
+    padding: 16px 24px;
+
+    background: linear-gradient(
+        110deg,
+        rgba(62, 207, 142, 0.18),
+        rgba(10, 20, 17, 0.96)
+    );
+
+    border: 2px solid var(--accent-action);
+    border-radius: 8px;
+
+    color: var(--text-bright);
+
+    font-size: 1.05rem;
+    font-weight: 900;
+    letter-spacing: 2px;
+
+    text-decoration: none;
+
+    box-shadow:
+        0 0 0 3px rgba(62, 207, 142, 0.12),
+        0 0 25px rgba(62, 207, 142, 0.18),
+        0 10px 30px rgba(0, 0, 0, 0.4);
+
+    z-index: 1000;
+
+    transition: all 0.25s ease;
+}
+
+.back-home-arrow {
+    font-size: 1.8rem;
+    font-weight: 900;
+
+    transition: transform 0.25s ease;
+}
+
+.account-top-nav .back-home-nav:hover {
+    background: var(--accent-action);
+
+    color: #06120c;
+
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 0 0 5px rgba(62, 207, 142, 0.15),
+        0 0 35px rgba(62, 207, 142, 0.4);
+}
+
+.account-top-nav .back-home-nav:hover .back-home-arrow {
+    transform: translateX(-6px);
+}
+
+/* Mobile */
+@media (max-width: 1100px) {
+    .account-top-nav .back-home-nav {
+        left: 24px;
+        width: min(620px, calc(100vw - 48px));
+    }
+}
+
+@media (max-width: 600px) {
+    .account-top-nav .back-home-nav {
+        top: 12px;
+        left: 12px;
+
+        width: calc(100vw - 24px);
+        min-height: 54px;
+
+        font-size: 0.85rem;
+    }
+}
+
+/* =========================================
+   ACCOUNT SCROLL INDICATOR — EXTREME VISIBILITY
+========================================= */
+
+.account-hero-right-spacer {
+    padding-bottom: 45px;
+}
+
+.account-hero-right-spacer .scroll-down-indicator {
+
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 18px;
+
+    padding: 35px 55px;
+
+    background: rgba(5, 15, 11, 0.92);
+
+    border: 2px solid var(--accent-action);
+    border-radius: 12px;
+
+    color: var(--accent-action);
+
+    font-size: 1.15rem;
+    font-weight: 900;
+
+    letter-spacing: 3px;
+
+    opacity: 1;
+
+    box-shadow:
+        0 0 0 5px rgba(62, 207, 142, 0.08),
+        0 0 35px rgba(62, 207, 142, 0.25),
+        inset 0 0 30px rgba(62, 207, 142, 0.07);
+
+    animation: accountScrollGlow 1.8s infinite ease-in-out;
+}
+
+.account-hero-right-spacer .scroll-down-indicator span {
+    text-shadow:
+        0 0 12px rgba(62, 207, 142, 0.7);
+}
+
+.account-hero-right-spacer .scroll-arrow-anim {
+    font-size: 3.5rem;
+    font-weight: 900;
+
+    color: var(--accent-action);
+
+    text-shadow:
+        0 0 15px var(--accent-action),
+        0 0 35px var(--accent-action);
+
+    animation: accountArrowBounce 0.9s infinite ease-in-out;
+}
+
+@keyframes accountScrollGlow {
+    0%, 100% {
+        box-shadow:
+            0 0 0 3px rgba(62, 207, 142, 0.08),
+            0 0 20px rgba(62, 207, 142, 0.2);
+    }
+
+    50% {
+        box-shadow:
+            0 0 0 7px rgba(62, 207, 142, 0.15),
+            0 0 55px rgba(62, 207, 142, 0.5);
+    }
+}
+
+@keyframes accountArrowBounce {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(13px);
+    }
+}
+
+/* =========================================
+   BACK TO MAIN MENU — CLEAN DESIGN
+========================================= */
+
+.account-hero-left .back-home-nav {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    width: 100%;
+    min-height: 48px;
+
+    box-sizing: border-box;
+    margin-top: 12px;
+
+    padding: 12px 18px;
+
+    background: rgba(255, 255, 255, 0.025);
+
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+
+    color: var(--text-main);
+
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+
+    text-decoration: none;
+
+    box-shadow: none;
+
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease;
+}
+
+.account-hero-left .back-home-nav:hover {
+    background: rgba(62, 207, 142, 0.07);
+
+    border-color: var(--accent-action);
+
+    color: var(--accent-action);
+
+    transform: none;
+
+    box-shadow: 0 0 14px rgba(62, 207, 142, 0.07);
+}
+
+.account-hero-left .back-home-arrow {
+    font-size: 1.2rem;
+    transition: transform 0.2s ease;
+}
+
+.account-hero-left .back-home-nav:hover .back-home-arrow {
+    transform: translateX(-4px);
+}
+
+/* =========================================
+   ACCOUNT SCROLL INDICATOR
+========================================= */
+
+.account-hero-right-spacer .scroll-down-indicator {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 9px;
+
+    padding: 12px 20px;
+
+    background: transparent;
+    border: none;
+
+    color: var(--text-dim);
+
+    font-size: 0.9rem;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+
+    opacity: 0.9;
+
+    box-shadow: none;
+
+    animation: none;
+}
+
+.account-hero-right-spacer .scroll-down-indicator span {
+    color: var(--text-main);
+    text-shadow: none;
+}
+
+.account-hero-right-spacer .scroll-arrow-anim {
+    font-size: 2rem;
+
+    color: var(--accent-action);
+
+    text-shadow: 0 0 12px var(--accent-glow);
+
+    animation: subtleScrollArrow 1.5s ease-in-out infinite;
+}
+
+@keyframes subtleScrollArrow {
+    0%, 100% {
+        transform: translateY(0);
+        opacity: 0.65;
+    }
+
+    50% {
+        transform: translateY(7px);
+        opacity: 1;
+    }
+}
+
+/* =========================================
+   ACCOUNT UTILITY ACTIONS
+========================================= */
+
+.account-utility-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+    width: 100%;
+    margin-bottom: -5px;
+}
+
+.account-utility-actions > * {
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.account-utility-actions #accountAdminLink[hidden] {
+    display: none !important;
+}
+
+.account-utility-actions .account-admin-action {
+    color: var(--accent-action);
+    border-color: var(--accent-action);
+    text-decoration: none;
+}
+
+.account-utility-actions .account-admin-action:hover {
+    background: rgba(62, 207, 142, 0.08);
+}
+
+.account-utility-actions .tour-open-btn {
+    margin-left: 0;
+}
+
+@media (max-width: 600px) {
+    .account-utility-actions {
+        grid-template-columns: 1fr;
+    }
+}

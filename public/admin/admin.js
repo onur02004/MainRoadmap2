@@ -1,3 +1,4 @@
+import { renderAvatar } from './avatarRenderer.js';
 const $ = (s) => document.querySelector(s);
 const state = { page: 1, limit: 20, totalPages: 1, q: '', role: '', users: [] };
 const serviceState = { services: [], search: '', status: '', loaded: false };
@@ -10,6 +11,22 @@ function shortDate(v) {
   if (!v) return '—';
   const d = new Date(v);
   return Number.isNaN(d.getTime()) ? '—' : d.toLocaleDateString(undefined, {year:'numeric',month:'short',day:'numeric'});
+}
+function dateTime(v) {
+  if (!v) return '—';
+  const d = new Date(v);
+  return Number.isNaN(d.getTime()) ? '—' : d.toLocaleString(undefined, {year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+}
+function avatarMarkup(u, size = 38) {
+  const name = u.real_name || u.user_name || '?';
+  const initials = name.trim().split(/\s+/).slice(0, 2).map(x => x[0] || '').join('').toUpperCase();
+  const rawSrc = String(u.profile_pic_path || u.avatar_url || '').trim();
+  const src = /^(javascript|vbscript):/i.test(rawSrc) ? '' :
+    (/^(https?:|data:image\/|\/\/)/i.test(rawSrc) || !rawSrc ? rawSrc : `/${rawSrc.replace(/^\.\//, '')}`);
+  return `<span class="avatar avatar-user" style="--avatar-size:${size}px">
+    <span class="avatar-fallback">${esc(initials || '?')}</span>
+    ${src ? `<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}
+  </span>`;
 }
 function notice(message, type = '') {
   const el = $('#notice');
@@ -41,9 +58,58 @@ function rolePill(role) {
 }
 function userCell(u) {
   const n = u.real_name || u.user_name || '?';
-  const initials = n.trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();
-  return `<div class="user-cell"><span class="avatar">${esc(initials)}</span><div><strong>${esc(u.user_name)}</strong><small>${esc(n)}</small></div></div>`;
+  return `<div class="user-cell"><span class="avatar-render-slot" data-render-avatar="${esc(u.id)}"></span><div class="user-meta"><strong>${esc(u.user_name || 'Unknown')}</strong><small>${esc(n)}</small></div></div>`;
 }
+function timeAgo(value) {
+  if (!value) return 'Kayıt yok';
+  const d = new Date(value); if (Number.isNaN(d.getTime())) return 'Bilinmiyor';
+  const sec = Math.max(0, Math.floor((Date.now() - d.getTime()) / 1000));
+  if (sec < 60) return 'Az önce'; if (sec < 3600) return `${Math.floor(sec/60)} dk önce`;
+  if (sec < 86400) return `${Math.floor(sec/3600)} saat önce`; if (sec < 2592000) return `${Math.floor(sec/86400)} gün önce`;
+  return d.toLocaleString('tr-TR', {dateStyle:'medium',timeStyle:'short'});
+}
+function detailDate(value) {
+  if (!value) return '—'; const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? '—' : d.toLocaleString('tr-TR',{dateStyle:'medium',timeStyle:'short'});
+}
+function safeExternalUrl(value) {
+  const raw = String(value || '').trim();
+  return /^https?:\/\//i.test(raw) ? raw : '';
+}
+async function openUserDetails(id) {
+  const dialog = $('#userDetailModal'), content = $('#userDetailContent');
+  dialog.showModal(); content.innerHTML = '<div class="detail-loading">Kullanıcı bilgileri yükleniyor…</div>';
+  try {
+    const data = await api(`/api/admin/presence/users/${encodeURIComponent(id)}`);
+    const u=data.user, shares=data.shares||[], logins=data.logins||[], comments=data.comments||[];
+    content.innerHTML = `
+      <section class="detail-hero"><div id="detailAvatar" class="detail-avatar"></div>
+        <div class="detail-identity"><div class="detail-name-row"><h3>${esc(u.real_name||u.user_name)}</h3>${rolePill(u.role)}</div>
+          <div class="detail-username">@${esc(u.user_name)} · ${u.is_online?'<span class="detail-online">Şu anda online</span>':'<span class="detail-offline">Offline</span>'}</div>
+          <div class="detail-meta">${esc(u.email||'E-posta yok')} · Üyelik: ${esc(shortDate(u.join_date))}</div></div>
+        <button type="button" class="secondary detail-edit" data-detail-edit="${esc(u.id)}">Profili düzenle</button>
+      </section>
+      <section class="detail-stats">
+        <div><small>Son online</small><strong>${esc(u.is_online ? 'Şu anda online' : timeAgo(u.last_online))}</strong><span>${esc(detailDate(u.last_online))}</span></div>
+        <div><small>SongShare paylaşımları</small><strong>${shares.length}</strong><span>Son 50 kayıt</span></div>
+        <div><small>Yaptığı yorumlar</small><strong>${comments.length}</strong><span>Son 30 kayıt</span></div>
+        <div><small>Giriş kayıtları</small><strong>${logins.length}</strong><span>Son 20 kayıt</span></div>
+      </section>
+      <section class="detail-grid"><div class="detail-section"><div class="detail-section-head"><h3>SongShare paylaşımları</h3><span>${shares.length} kayıt</span></div>
+        ${shares.length?`<div class="share-list">${shares.map(x=>`<article class="share-item">${safeExternalUrl(x.song_cover_url)?`<img src="${esc(safeExternalUrl(x.song_cover_url))}" alt="" loading="lazy">`:'<div class="share-cover-placeholder">♪</div>'}
+          <div class="share-info"><strong>${esc(x.song_name||'İsimsiz şarkı')}</strong><span>${esc(x.song_artist||'Bilinmeyen sanatçı')}</span><small>${esc(detailDate(x.date_added))} · ${esc(x.visibility||'public')} · ${Number(x.comment_count||0)} yorum · ${Number(x.community_rating_count||0)} puan</small>${x.comment_by_user?`<p>${esc(x.comment_by_user)}</p>`:''}</div>
+          ${safeExternalUrl(x.song_url)?`<a href="${esc(safeExternalUrl(x.song_url))}" target="_blank" rel="noopener noreferrer" class="share-open">Aç ↗</a>`:''}</article>`).join('')}</div>`:'<div class="detail-empty">Bu kullanıcının henüz SongShare paylaşımı yok.</div>'}
+      </div><div class="detail-section"><div class="detail-section-head"><h3>Hesap geçmişi</h3><span>Son girişler</span></div>
+        ${logins.length?`<div class="login-list">${logins.map(x=>`<div class="login-item"><span class="login-mark"></span><div><strong>Giriş yaptı</strong><small>${esc(detailDate(x.logged_in_at))}</small></div><em>${esc(timeAgo(x.logged_in_at))}</em></div>`).join('')}</div>`:'<div class="detail-empty">Giriş geçmişi bulunamadı.</div>'}
+      </div></section><section class="detail-section detail-comments"><div class="detail-section-head"><h3>Yaptığı yorumlar</h3><span>${comments.length} kayıt</span></div>
+        ${comments.length?`<div class="comment-list">${comments.map(x=>`<article><p>${esc(x.comment)}</p><small>${esc(x.song_name||'Şarkı')} — ${esc(x.song_artist||'')} · ${esc(detailDate(x.created_at))}</small></article>`).join('')}</div>`:'<div class="detail-empty">Henüz yorum yapmamış.</div>'}
+      </section>`;
+    renderAvatar($('#detailAvatar'), u, {size:104});
+    content.querySelector('[data-detail-edit]')?.addEventListener('click',()=>{dialog.close();openEdit(u.id);});
+  } catch(error) { content.innerHTML=`<div class="detail-error">${esc(error.message||'Kullanıcı bilgileri yüklenemedi.')}</div>`; }
+}
+$('#closeUserDetail')?.addEventListener('click',()=>$('#userDetailModal').close());
+
 async function loadUsers() {
   const params = new URLSearchParams({page:state.page,limit:state.limit});
   if (state.q) params.set('q',state.q);
@@ -57,15 +123,30 @@ async function loadUsers() {
   $('#pageInfo').textContent = `${(data.pagination?.total || 0).toLocaleString()} users · Page ${state.page} of ${state.totalPages}`;
   $('#prev').disabled = state.page <= 1;
   $('#next').disabled = state.page >= state.totalPages;
-  $('#users').innerHTML = state.users.length ? state.users.map(u=>`
+  $('#userNavCount').textContent = String(data.pagination?.total || 0);
+  $('#users').innerHTML = state.users.length ? state.users.map(u => {
+    const isOnline = (window.adminPresenceUsers || []).some(p =>
+      (p.id || p.userId || p.user_id) != null
+        ? String(p.id || p.userId || p.user_id) === String(u.id)
+        : String(p.user_name || p.username || '').toLowerCase() === String(u.user_name || '').toLowerCase()
+    );
+    return `
     <tr>
-      <td>${userCell(u)}</td>
-      <td>${esc(u.email || '—')}</td>
-      <td>${rolePill(u.role)}</td>
-      <td><span class="pill ${u.email_verified?'verified':'unverified'}">${u.email_verified?'Verified':'Unverified'}</span></td>
-      <td>${esc(shortDate(u.join_date))}</td>
-      <td><button class="edit-btn" data-edit="${esc(u.id)}" type="button">Edit user ↗</button></td>
-    </tr>`).join('') : '<tr><td colspan="6" class="empty">No users found.</td></tr>';
+      <td data-label="User">${userCell(u)}</td>
+      <td data-label="Email">${esc(u.email || '—')}</td>
+      <td data-label="Role">${rolePill(u.role)}</td>
+      <td data-label="Status"><span class="pill ${isOnline ? 'verified' : 'unverified'}">${isOnline ? 'Online' : 'Offline'}</span></td>
+      <td data-label="Verified"><span class="pill ${u.email_verified?'verified':'unverified'}">${u.email_verified?'Verified':'Unverified'}</span></td>
+      <td data-label="Joined">${esc(shortDate(u.join_date))}</td>
+      <td data-label="Last online" title="${esc(dateTime(u.last_online))}">${esc(dateTime(u.last_online))}</td>
+      <td data-label="Actions" class="user-actions"><button class="profile-btn" data-profile="${esc(u.id)}" type="button">Profili aç</button><button class="edit-btn" data-edit="${esc(u.id)}" type="button">Düzenle</button></td>
+    </tr>`;
+  }).join('') : '<tr><td colspan="8" class="empty">No users found.</td></tr>';
+  state.users.forEach(user => {
+    document.querySelectorAll(`[data-render-avatar="${CSS.escape(String(user.id))}"]`).forEach(el => {
+      renderAvatar(el, user, { size: 38 });
+    });
+  });
 }
 function openCreate() {
   $('#userForm').reset();
@@ -143,6 +224,8 @@ $('#userForm').addEventListener('submit', async event => {
   }
 });
 $('#users').addEventListener('click', event => {
+  const profile = event.target.closest('[data-profile]');
+  if (profile) { openUserDetails(profile.dataset.profile); return; }
   const btn = event.target.closest('[data-edit]');
   if (btn) openEdit(btn.dataset.edit);
 });
@@ -166,13 +249,15 @@ let currentView = 'users';
 
 
 function setView(view) {
-  currentView = ['home', 'services'].includes(view) ? view : 'users';
+  currentView = ['home', 'presence', 'services'].includes(view) ? view : 'users';
 
   const showHome = currentView === 'home';
+  const showPresence = currentView === 'presence';
   const showServices = currentView === 'services';
 
   $('#homeView').hidden = !showHome;
-  $('#userView').hidden = showHome || showServices;
+  $('#presenceView').hidden = !showPresence;
+  $('#userView').hidden = showHome || showPresence || showServices;
   $('#serviceView').hidden = !showServices;
 
   document.querySelectorAll('[data-view]').forEach(button => {
@@ -187,21 +272,25 @@ function setView(view) {
 
   if (pageTitle) {
     pageTitle.textContent = showHome
-      ? 'Dashboard'
-      : showServices
-        ? 'Service management'
-        : 'User management';
+      ? 'Overview'
+      : showPresence
+        ? 'Live presence'
+        : showServices
+          ? 'Service management'
+          : 'User management';
   }
 
   if (pageDescription) {
     pageDescription.textContent = showHome
-      ? 'Platform activity and recent user sessions.'
-      : showServices
-        ? 'Enable, disable, create and edit services.'
-        : 'Create accounts and edit existing user details and permissions.';
+      ? 'Live platform presence and recent sign-ins.'
+      : showPresence
+        ? 'Inspect users currently connected through Socket.IO.'
+        : showServices
+          ? 'Enable, disable, create and edit services.'
+          : 'Search accounts, review activity and update permissions.';
   }
 
-  $('#createBtn').hidden = showHome;
+  $('#createBtn').hidden = showHome || showPresence;
   $('#createBtn').textContent = showServices
     ? '＋ Create service'
     : '＋ Create user';
@@ -210,10 +299,21 @@ function setView(view) {
     loadAdminServices().catch(error => notice(error.message, 'error'));
   }
 
+  if (currentView === 'users') {
+    loadUsers().catch(error => notice(error.message, 'error'));
+  }
+
   if (showHome && typeof window.loadAdminHome === 'function') {
     window.loadAdminHome();
   }
+  if (showPresence && typeof window.loadAdminPresence === 'function') {
+    window.loadAdminPresence();
+  }
 }
+
+document.addEventListener('admin:presence-updated', () => {
+  if (currentView === 'users') loadUsers().catch(error => console.error('[Admin users]', error));
+});
 
 document.querySelectorAll('[data-view]').forEach(button => {
   button.addEventListener('click', () => setView(button.dataset.view));

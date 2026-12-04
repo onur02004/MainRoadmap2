@@ -1,162 +1,277 @@
+(() => {
+  const $ = (selector) => document.querySelector(selector);
+  const state = { online: null, logins: null, totalUsers: null, loading: false, lastUpdated: null, errors: {} };
+  const REFRESH_MS = 7000;
+  let refreshTimer = null;
 
-const homeRows = document.getElementById('homeActivityRows');
+  function esc(value = '') {
+    return String(value).replace(/[&<>"']/g, char => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[char]);
+  }
 
-function escapeHome(value = '') {
-  return String(value).replace(/[&<>"']/g, char => ({
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#39;'
-  })[char]);
-}
+  function dateTime(value) {
+    if (!value) return '—';
+    const date = new Date(value);
+    return Number.isNaN(date.getTime())
+      ? '—'
+      : date.toLocaleString(undefined, {
+          year: 'numeric', month: 'short', day: 'numeric',
+          hour: '2-digit', minute: '2-digit', second: '2-digit'
+        });
+  }
 
-function timeAgo(value) {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return 'Unknown';
+  function timeAgo(value) {
+    if (!value) return 'Never recorded';
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return '—';
+    const seconds = Math.max(0, Math.floor((Date.now() - date.getTime()) / 1000));
+    if (seconds < 60) return 'Just now';
+    const minutes = Math.floor(seconds / 60);
+    if (minutes < 60) return `${minutes}m ago`;
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) return `${hours}h ago`;
+    const days = Math.floor(hours / 24);
+    if (days < 30) return `${days}d ago`;
+    return date.toLocaleDateString();
+  }
 
-  const seconds = Math.max(0, Math.floor((Date.now() - date.getTime()) / 1000));
+  function avatar(user, size = 38) {
+    const name = user.real_name || user.user_name || user.username || '?';
+    const initials = name.trim().split(/\s+/).slice(0, 2).map(part => part[0] || '').join('').toUpperCase();
+    const rawSrc = String(user.profile_pic_path || user.avatar_url || '').trim();
+    const src = /^(javascript|vbscript):/i.test(rawSrc) ? '' :
+      (/^(https?:|data:image\/|\/\/)/i.test(rawSrc) || !rawSrc ? rawSrc : `/${rawSrc.replace(/^\.\//, '')}`);
+    return `<span class="avatar avatar-user" style="--avatar-size:${size}px">
+      <span class="avatar-fallback">${esc(initials || '?')}</span>
+      ${src ? `<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}
+    </span>`;
+  }
 
-  if (seconds < 60) return 'Just now';
+  function userCell(user) {
+    const username = user.user_name || user.username || 'Unknown user';
+    const realName = user.real_name || username;
+    return `<div class="user-cell">${avatar(user)}<div class="user-meta">
+      <strong>${esc(username)}</strong><small>${esc(realName)}</small>
+    </div></div>`;
+  }
 
-  const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return `${minutes} minute${minutes === 1 ? '' : 's'} ago`;
+  function activityText(user) {
+    const activity = user.activity;
+    if (activity && typeof activity === 'object') {
+      const main = activity.title || activity.activity || activity.type || activity.name || 'Browsing';
+      return activity.artist ? `${main} — ${activity.artist}` : main;
+    }
+    return activity || user.currentActivity || user.current_activity || 'Browsing';
+  }
 
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours} hour${hours === 1 ? '' : 's'} ago`;
+  function socketInfo(user) {
+    const socketId = user.socketId || user.socket_id || user.id_socket || '';
+    const rawCount = user.socketCount ?? user.socket_count ?? (Array.isArray(user.sockets) ? user.sockets.length : null);
+    const count = rawCount == null ? NaN : Number(rawCount);
+    if (socketId) return `<span class="socket-id" title="${esc(socketId)}">${esc(socketId)}</span>`;
+    if (Number.isFinite(count)) return `${count} connection${count === 1 ? '' : 's'}`;
+    return '<span class="muted">Socket connected</span>';
+  }
 
-  const days = Math.floor(hours / 24);
-  if (days < 30) return `${days} day${days === 1 ? '' : 's'} ago`;
+  function homeOnlineRow(user) {
+    const connectedAt = user.connectedAt || user.connected_at || user.connected_at_time;
+    return `<tr>
+      <td data-label="User">${userCell(user)}</td>
+      <td data-label="Role">${esc(user.role || 'user')}</td>
+      <td data-label="Activity">${esc(activityText(user))}</td>
+      <td data-label="Connected">${esc(timeAgo(connectedAt))}<span class="cell-sub">${esc(dateTime(connectedAt))}</span></td>
+      <td data-label="Socket">${socketInfo(user)}</td>
+    </tr>`;
+  }
 
-  const months = Math.floor(days / 30);
-  if (months < 12) return `${months} month${months === 1 ? '' : 's'} ago`;
+  function loginRow(user) {
+    return `<tr>
+      <td data-label="User">${userCell(user)}</td>
+      <td data-label="Role">${esc(user.role || 'user')}</td>
+      <td data-label="Login time">${esc(timeAgo(user.logged_in_at))}<span class="cell-sub">${esc(dateTime(user.logged_in_at))}</span></td>
+    </tr>`;
+  }
 
-  const years = Math.floor(months / 12);
-  return `${years} year${years === 1 ? '' : 's'} ago`;
-}
+  function presenceRow(user) {
+    const connectedAt = user.connectedAt || user.connected_at || user.connected_at_time;
+    const lastOnline = user.last_online || user.lastOnline || null;
+    return `<tr>
+      <td data-label="User">${userCell(user)}</td>
+      <td data-label="Role">${esc(user.role || 'user')}</td>
+      <td data-label="Activity">${esc(activityText(user))}</td>
+      <td data-label="Connected since" title="${esc(dateTime(connectedAt))}">${esc(timeAgo(connectedAt))}<span class="cell-sub">${esc(dateTime(connectedAt))}</span></td>
+      <td data-label="Socket">${socketInfo(user)}</td>
+      <td data-label="Last online">${lastOnline ? esc(timeAgo(lastOnline)) : '<span class="muted">Currently online</span>'}</td>
+    </tr>`;
+  }
 
-function homeUserRow(user, online = false) {
-  const username = escapeHome(user.user_name || 'Unknown');
-  const realName = escapeHome(user.real_name || user.user_name || '');
-  const role = escapeHome(user.role || 'USER');
+  async function getJson(url) {
+    const response = await fetch(url, {
+      credentials: 'same-origin',
+      cache: 'no-store',
+      headers: { Accept: 'application/json' }
+    });
+    let body = {};
+    try { body = await response.json(); } catch {}
+    if (response.status === 401) {
+      window.location.href = '/login';
+      throw new Error('Your session expired. Please sign in again.');
+    }
+    if (!response.ok || body.status === 'error') throw new Error(body.message || `Request failed (${response.status})`);
+    return body.data || body;
+  }
 
-  const activity = online
-    ? escapeHome(user.activity?.activity || 'Browsing')
-    : 'Last login';
+  function setError(target, columns, message) {
+    const element = $(target);
+    if (element) element.innerHTML = `<tr><td colspan="${columns}" class="empty">${esc(message)}</td></tr>`;
+  }
 
-  const timestamp = online
-    ? user.connectedAt
-    : user.logged_in_at;
+  function renderHome() {
+    $('#homeOnlineCount').textContent = state.online === null ? '—' : String(state.online.length);
+    $('#homeLoginCount').textContent = state.logins === null ? '—' : String(state.logins.length);
+    $('#homeTotalUsers').textContent = state.totalUsers == null ? '—' : Number(state.totalUsers).toLocaleString();
+    $('#homeActivityStatus').textContent = state.online !== null ? 'Connected' : 'Unavailable';
+    $('#homeRefreshLabel').textContent = state.lastUpdated
+      ? `Updated ${state.lastUpdated.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
+      : 'Waiting for refresh';
 
-  const status = online
-    ? '<span class="pill verified">ONLINE</span>'
-    : `<span class="home-time">${escapeHome(timeAgo(timestamp))}</span>`;
+    const onlineRows = $('#homeActivityRows');
+    if (onlineRows) {
+      onlineRows.innerHTML = state.online === null
+        ? `<tr><td colspan="5" class="empty">${esc(state.errors.online || 'Presence data unavailable.')}</td></tr>`
+        : state.online.length
+          ? state.online.map(homeOnlineRow).join('')
+          : '<tr><td colspan="5" class="empty">No users are currently connected.</td></tr>';
+    }
 
-  return `
-    <tr>
-      <td>
-        <div class="user-cell">
-          <span class="avatar">${escapeHome(username.slice(0, 2).toUpperCase())}</span>
-          <div>
-            <strong>${username}</strong>
-            <small>${realName}</small>
-          </div>
-        </div>
-      </td>
-      <td>${role}</td>
-      <td>${activity}</td>
-      <td>${status}</td>
-    </tr>
-  `;
-}
+    const loginRows = $('#homeLoginRows');
+    if (loginRows) {
+      loginRows.innerHTML = state.logins === null
+        ? `<tr><td colspan="3" class="empty">${esc(state.errors.logins || 'Login history unavailable.')}</td></tr>`
+        : state.logins.length
+          ? state.logins.map(loginRow).join('')
+          : '<tr><td colspan="3" class="empty">No login records found.</td></tr>';
+    }
+    const updated = $('#homeLoginUpdated');
+    if (updated) updated.textContent = state.lastUpdated ? `Updated ${dateTime(state.lastUpdated)}` : '—';
+  }
 
-let homeRefreshInterval = null;
-let homeLoading = false;
+  function renderPresence() {
+    const query = ($('#presenceSearch')?.value || '').trim().toLowerCase();
+    const filtered = (state.online || []).filter(user => {
+      const haystack = [user.user_name, user.username, user.real_name, user.role, activityText(user)]
+        .join(' ').toLowerCase();
+      return haystack.includes(query);
+    });
 
-async function loadAdminHome() {
-  if (homeLoading || !homeRows) return;
+    $('#presenceOnlineCount').textContent = state.online === null ? '—' : String(state.online.length);
+    $('#presenceNavCount').textContent = state.online === null ? '—' : String(state.online.length);
 
-  homeLoading = true;
+    const knownSocketCounts = (state.online || [])
+      .map(user => user.socketCount ?? user.socket_count ?? (Array.isArray(user.sockets) ? user.sockets.length : null))
+      .filter(value => value !== null && value !== undefined && Number.isFinite(Number(value)))
+      .map(Number);
 
-  try {
-    const [onlineResponse, loginResponse] = await Promise.all([
-      fetch('/api/admin/presence/online', {
-        credentials: 'same-origin',
-        cache: 'no-store'
-      }),
-      fetch('/api/admin/presence/logins?limit=15', {
-        credentials: 'same-origin',
-        cache: 'no-store'
-      })
+    $('#presenceSocketCount').textContent = knownSocketCounts.length
+      ? String(knownSocketCounts.reduce((sum, count) => sum + count, 0))
+      : '—';
+    $('#presenceSocketNote').textContent = knownSocketCounts.length
+      ? 'Connection count exposed by presence data'
+      : 'Raw socket count is not exposed by the current presence manager';
+    $('#presenceUpdatedAt').textContent = state.lastUpdated
+      ? state.lastUpdated.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+      : '—';
+    $('#presenceConnectionStatus').textContent = state.lastUpdated ? `Refreshes every ${REFRESH_MS / 1000}s` : 'Waiting for server';
+
+    const rows = $('#presenceRows');
+    if (rows) {
+      rows.innerHTML = state.online === null
+        ? `<tr><td colspan="6" class="empty">${esc(state.errors.online || 'Presence data unavailable.')}</td></tr>`
+        : filtered.length
+          ? filtered.map(presenceRow).join('')
+          : `<tr><td colspan="6" class="empty">${state.online.length ? 'No matching users.' : 'No users are currently connected.'}</td></tr>`;
+    }
+  }
+
+  async function refreshPresence() {
+    if (state.loading) return;
+    state.loading = true;
+
+    const results = await Promise.allSettled([
+      getJson('/api/admin/presence/online'),
+      getJson('/api/admin/presence/logins?limit=15'),
+      getJson('/api/admin/users?limit=1&page=1')
     ]);
 
-    if (!onlineResponse.ok || !loginResponse.ok) {
-      throw new Error('Could not load platform activity.');
-    }
+    const [onlineResult, loginResult, usersResult] = results;
+    state.errors = {};
 
-    const onlineResult = await onlineResponse.json();
-    const loginResult = await loginResponse.json();
-
-    const onlineUsers = onlineResult.data?.online || [];
-    const recentLogins = loginResult.data?.logins || [];
-
-    document.getElementById('homeOnlineCount').textContent = onlineUsers.length;
-    document.getElementById('homeLoginCount').textContent = recentLogins.length;
-    document.getElementById('homeActivityStatus').textContent =
-      onlineUsers.length ? 'LIVE' : 'IDLE';
-
-    if (onlineUsers.length > 0) {
-      document.getElementById('homeListTitle').textContent =
-        'Currently online';
-
-      document.getElementById('homeListDescription').textContent =
-        `${onlineUsers.length} user(s) currently connected.`;
-
-      homeRows.innerHTML = onlineUsers
-        .map(user => homeUserRow(user, true))
-        .join('');
-
-      document.getElementById('homeRefreshLabel').textContent = 'LIVE';
-    } else if (recentLogins.length > 0) {
-      document.getElementById('homeListTitle').textContent =
-        'Recent logins';
-
-      document.getElementById('homeListDescription').textContent =
-        'No users are online. Showing the last 15 sign-ins.';
-
-      homeRows.innerHTML = recentLogins
-        .map(user => homeUserRow(user, false))
-        .join('');
-
-      document.getElementById('homeRefreshLabel').textContent = 'RECENT';
+    if (onlineResult.status === 'fulfilled') {
+      state.online = Array.isArray(onlineResult.value.online) ? onlineResult.value.online : [];
+      window.adminPresenceUsers = state.online;
+      document.dispatchEvent(new CustomEvent('admin:presence-updated'));
     } else {
-      document.getElementById('homeListTitle').textContent =
-        'No activity yet';
-
-      document.getElementById('homeListDescription').textContent =
-        'No online users or login records were found.';
-
-      homeRows.innerHTML =
-        '<tr><td colspan="4" class="empty">No activity available.</td></tr>';
+      state.online = null;
+      state.errors.online = onlineResult.reason?.message || 'Presence request failed.';
     }
-  } catch (error) {
-    console.error('[Admin Home]', error);
 
-    homeRows.innerHTML =
-      `<tr><td colspan="4" class="empty">${escapeHome(error.message)}</td></tr>`;
-  } finally {
-    homeLoading = false;
+    if (loginResult.status === 'fulfilled') {
+      state.logins = Array.isArray(loginResult.value.logins) ? loginResult.value.logins : [];
+    } else {
+      state.logins = null;
+      state.errors.logins = loginResult.reason?.message || 'Login history request failed.';
+    }
+
+    if (usersResult.status === 'fulfilled') {
+      state.totalUsers = usersResult.value.pagination?.total ?? null;
+    } else {
+      state.totalUsers = null;
+      state.errors.users = usersResult.reason?.message || 'User count request failed.';
+    }
+
+    state.lastUpdated = results.some(result => result.status === 'fulfilled') ? new Date() : null;
+    renderHome();
+    renderPresence();
+
+    const status = $('#presenceConnectionStatus');
+    if (status) {
+      status.textContent = state.online !== null
+        ? `Refreshes every ${REFRESH_MS / 1000}s`
+        : 'Presence API unavailable';
+    }
+    $('#homeRefreshLabel').textContent = state.lastUpdated
+      ? `Updated ${state.lastUpdated.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
+      : 'Refresh failed';
+
+    state.loading = false;
   }
-}
 
-window.loadAdminHome = loadAdminHome;
+  window.loadAdminHome = refreshPresence;
+  window.loadAdminPresence = refreshPresence;
+  window.adminPresenceUsers = state.online;
 
-if (homeRefreshInterval) clearInterval(homeRefreshInterval);
+  $('#refreshHomeBtn')?.addEventListener('click', refreshPresence);
+  $('#refreshPresenceBtn')?.addEventListener('click', refreshPresence);
+  $('#presenceSearch')?.addEventListener('input', renderPresence);
 
-homeRefreshInterval = setInterval(() => {
-  const homeView = document.getElementById('homeView');
+  document.addEventListener('error', event => {
+    if (event.target instanceof HTMLImageElement && event.target.closest('.avatar-user')) {
+      event.target.hidden = true;
+    }
+  }, true);
 
-  if (homeView && !homeView.hidden) {
-    loadAdminHome();
+  function startPolling() {
+    if (refreshTimer) clearInterval(refreshTimer);
+    refreshTimer = setInterval(() => {
+      if (!document.hidden) refreshPresence();
+    }, REFRESH_MS);
   }
-}, 15000);
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) refreshPresence();
+  });
+
+  refreshPresence();
+  startPolling();
+})();

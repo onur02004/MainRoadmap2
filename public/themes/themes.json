@@ -1,4 +1,14 @@
 {
+  "default-ascii-art": {
+  "name": "DEFAULT (ASCII ART)",
+  "category": "retro",
+  "hasCli": false,
+  "showGrid": false,
+  "dotColor": "#8bd5ff",
+  "statusText": "ASCII BACKGROUND // RANDOM SCENE",
+  "stylesheet": "themes/default-ascii-art.css",
+  "module": "default-ascii-art.js"
+  },
   "supabase-dark": {
     "name": "SUPABASE EMERALD",
     "category": "cli",

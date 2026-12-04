@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="/admin/admin.css" />
     <link rel="stylesheet" href="/admin/presence.css" />
 
-    <script src="/admin/admin.js" defer></script>
+    <script type="module" src="/admin/admin.js"></script>
     <script src="/admin/presence.js" defer></script>
   </head>
   <body>
@@ -20,6 +20,10 @@
         <div class="nav-label">MANAGEMENT</div>
         <button class="nav-item active" type="button" data-view="home">
           <span>⌂</span> Home
+        </button>
+        <button class="nav-item" type="button" data-view="presence">
+          <span>◉</span> Live presence
+          <span class="nav-count" id="presenceNavCount">—</span>
         </button>
         <button class="nav-item" type="button" data-view="users">
           <span>♙</span> Users
@@ -39,9 +43,9 @@
         <header class="header">
           <div>
             <div class="eyebrow">SONGSHARE / ADMIN</div>
-            <h1 id="pageTitle">User management</h1>
+            <h1 id="pageTitle">Overview</h1>
             <p id="pageDescription">
-              Create accounts and edit existing user details and permissions.
+              Live platform presence, user activity and account administration.
             </p>
           </div>
           <button id="createBtn" class="primary" type="button">
@@ -52,51 +56,124 @@
         <div id="notice" class="notice" hidden></div>
 
         <section id="homeView">
-          <section class="stats">
+          <section class="stats stats-overview">
             <div class="stat">
-              <span>Currently online</span>
+              <span>Online users</span>
               <strong id="homeOnlineCount">—</strong>
-              <small>Connected users</small>
+              <small>Connected through Socket.IO presence</small>
             </div>
-
             <div class="stat">
-              <span>Recent logins</span>
+              <span>Total accounts</span>
+              <strong id="homeTotalUsers">—</strong>
+              <small>Registered users</small>
+            </div>
+            <div class="stat">
+              <span>Recent sign-ins</span>
               <strong id="homeLoginCount">—</strong>
-              <small>Latest 15 records</small>
+              <small>Latest records returned</small>
             </div>
-
             <div class="stat">
-              <span>Activity</span>
+              <span>Presence status</span>
               <strong id="homeActivityStatus">—</strong>
-              <small>Live overview</small>
+              <small id="homeRefreshLabel">Waiting for refresh</small>
             </div>
           </section>
 
           <section class="panel">
             <div class="toolbar">
               <div>
-                <h2 id="homeListTitle">Currently online</h2>
-                <p id="homeListDescription">
-                  Users currently connected to the platform.
-                </p>
+                <h2>Currently online</h2>
+                <p>Users currently present in the server-side Socket.IO presence registry.</p>
               </div>
-              <span class="pill verified" id="homeRefreshLabel"> LIVE </span>
+              <button class="secondary" id="refreshHomeBtn" type="button">Refresh</button>
             </div>
-
-            <div class="table-wrap">
-              <table>
+            <div class="table-wrap mobile-cards">
+              <table class="data-table">
                 <thead>
                   <tr>
                     <th>USER</th>
                     <th>ROLE</th>
                     <th>ACTIVITY</th>
-                    <th>LAST SEEN / LOGIN</th>
+                    <th>CONNECTED</th>
+                    <th>SOCKET</th>
                   </tr>
                 </thead>
                 <tbody id="homeActivityRows">
+                  <tr><td colspan="5" class="empty">Loading presence…</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel panel-spaced">
+            <div class="toolbar">
+              <div>
+                <h2>Recent sign-ins</h2>
+                <p>Latest successful login events recorded in the database.</p>
+              </div>
+              <span class="muted" id="homeLoginUpdated">—</span>
+            </div>
+            <div class="table-wrap mobile-cards">
+              <table class="data-table">
+                <thead>
                   <tr>
-                    <td colspan="4" class="empty">Loading activity…</td>
+                    <th>USER</th>
+                    <th>ROLE</th>
+                    <th>LOGIN TIME</th>
                   </tr>
+                </thead>
+                <tbody id="homeLoginRows">
+                  <tr><td colspan="3" class="empty">Loading login history…</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <section id="presenceView" hidden>
+          <section class="stats">
+            <div class="stat">
+              <span>Socket-connected users</span>
+              <strong id="presenceOnlineCount">—</strong>
+              <small>Unique users in presence registry</small>
+            </div>
+            <div class="stat">
+              <span>Socket connections</span>
+              <strong id="presenceSocketCount">—</strong>
+              <small id="presenceSocketNote">Reported by presence data</small>
+            </div>
+            <div class="stat">
+              <span>Last updated</span>
+              <strong class="stat-time" id="presenceUpdatedAt">—</strong>
+              <small id="presenceConnectionStatus">Waiting for server</small>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="toolbar">
+              <div>
+                <h2>Live presence</h2>
+                <p>Only users currently reported by the backend presence manager appear here.</p>
+              </div>
+              <div class="filters">
+                <input id="presenceSearch" type="search" placeholder="Search online users…" />
+                <button class="secondary" id="refreshPresenceBtn" type="button">Refresh</button>
+              </div>
+            </div>
+            <div class="table-wrap mobile-cards">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>USER</th>
+                    <th>ROLE</th>
+                    <th>ACTIVITY</th>
+                    <th>CONNECTED SINCE</th>
+                    <th>SOCKET DETAILS</th>
+                    <th>LAST ONLINE</th>
+                  </tr>
+                </thead>
+                <tbody id="presenceRows">
+                  <tr><td colspan="6" class="empty">Loading live presence…</td></tr>
                 </tbody>
               </table>
             </div>
@@ -139,21 +216,23 @@
                 </select>
               </div>
             </div>
-            <div class="table-wrap">
-              <table>
+            <div class="table-wrap mobile-cards">
+              <table class="data-table">
                 <thead>
                   <tr>
                     <th>USER</th>
                     <th>EMAIL</th>
                     <th>ROLE</th>
+                    <th>STATUS</th>
                     <th>VERIFIED</th>
                     <th>JOINED</th>
+                    <th>LAST ONLINE</th>
                     <th></th>
                   </tr>
                 </thead>
                 <tbody id="users">
                   <tr>
-                    <td colspan="6" class="empty">Loading…</td>
+                    <td colspan="8" class="empty">Loading…</td>
                   </tr>
                 </tbody>
               </table>
@@ -230,9 +309,16 @@
           </section>
         </section>
 
-        <footer>SongShare Admin · User and service management</footer>
+        <footer>SongShare Admin <span>·</span> Live operations and account management</footer>
       </main>
     </div>
+
+    <dialog id="userDetailModal" class="user-detail-dialog">
+      <div class="detail-shell">
+        <header class="detail-topbar"><div><span class="eyebrow">ACCOUNT / OVERVIEW</span><h2>User profile</h2></div><button type="button" class="close" id="closeUserDetail" aria-label="Close">×</button></header>
+        <div id="userDetailContent" class="user-detail-content"><div class="detail-loading">Loading account details…</div></div>
+      </div>
+    </dialog>
 
     <dialog id="userModal">
       <form id="userForm">

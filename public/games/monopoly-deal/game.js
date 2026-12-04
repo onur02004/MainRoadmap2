@@ -3,7 +3,7 @@ import { cardCatalog, renderCard } from './card-renderer.js';
 (() => {
   const $ = selector => document.querySelector(selector);
   const socket = window.mainSocket;
-  const state = { room: null, selected: null, roomCode: null, paymentPrompted: null, rentDraft: null, paymentSelection: new Set(), actionDraft: null, actionPrompted: null };
+  const state = { room: null, selected: null, roomCode: null, paymentPrompted: null, rentDraft: null, paymentSelection: new Set(), actionDraft: null, actionPrompted: null, doubleRentInstanceId: null };
   const playable = cardCatalog.filter(card => card.type !== 'quick-start');
   const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   const colorNames = {
@@ -128,9 +128,13 @@ import { cardCatalog, renderCard } from './card-renderer.js';
         const projected = Math.min(owned + (context.source === 'hand' ? 1 : 0), setSize);
         const active = Math.min(owned, setSize);
         const rent = rentList[Math.max(0, (context.source === 'hand' ? projected : active) - 1)] || 0;
-        return { color, owned, setSize, rent };
+        return { color, owned, setSize, rent, rentList };
       }).filter(item => item.owned > 0 || options.length <= 2);
-      comboHTML = combos.length ? `<div class="inspector-combos"><b>SET KİRA DEĞERİ</b>${combos.map(item => `<div><span>${esc(colorNames[item.color] || item.color)} · ${Math.min(item.owned + (context.source === 'hand' ? 1 : 0), item.setSize)}/${item.setSize} tapu</span><strong>M${item.rent}</strong></div>`).join('')}</div>` : `<div class="inspector-combos"><b>KOMBİNASYON</b><div><span>Bu rengi mevcut setine ekleyebilirsin</span><strong>—</strong></div></div>`;
+      comboHTML = combos.length ? `<div class="inspector-combos"><b>SET KİRA DEĞERİ · KART SAYISINA GÖRE</b>${combos.map(item => {
+        const currentCount = Math.min(item.owned + (context.source === 'hand' ? 1 : 0), item.setSize);
+        const ladder = item.rentList.map((amount, index) => `<div class="inspector-rent-step ${index + 1 === currentCount ? 'is-current' : ''}"><span>${index + 1} tapu${index + 1 === item.setSize ? ' · TAM SET' : ''}</span><strong>M${amount}</strong></div>`).join('');
+        return `<section class="inspector-rent-color"><div class="inspector-rent-color-title"><b>${esc(colorNames[item.color] || item.color)}</b><span>${item.owned} açık · ${currentCount}/${item.setSize} (bu kartla)</span></div>${ladder}</section>`;
+      }).join('')}</div>` : `<div class="inspector-combos"><b>KOMBİNASYON</b><div><span>Bu rengi mevcut setine ekleyebilirsin</span><strong>—</strong></div></div>`;
     } else if (definition.type === 'rent') {
       const rentColors = definition.multicolor ? ALL_COLORS : (definition.colors || []);
       const combos = rentColors.map(color => {
@@ -258,8 +262,8 @@ import { cardCatalog, renderCard } from './card-renderer.js';
   }
 
   function hiddenHandMarkup(count) {
-    const total = Math.max(0, Math.min(12, Number(count) || 0));
-    return `<div class="opponent-hand" aria-label="Kapalı kartlar: ${total}">${total ? Array.from({length:total},(_,i)=>`<span class="opponent-card-back" style="--card-index:${i};--card-total:${total}" aria-hidden="true"><i>✦</i></span>`).join('') : '<span class="empty-hand">EL BOŞ</span>'}</div>`;
+    const total = Math.max(0, Number(count) || 0);
+    return `<div class="opponent-hand" data-card-count="${total}" aria-label="Rakibin elinde ${total} kapalı kart var"><span class="opponent-hand-count">${total}</span><small>KART</small></div>`;
   }
 
   function playerMarkup(player, room, isYou = false) {
@@ -402,6 +406,15 @@ import { cardCatalog, renderCard } from './card-renderer.js';
 
   let lastTurnPlayerId = null;
   let lastTurnMoves = null;
+  let turnStartedAt = Date.now();
+  let turnClockInterval = null;
+  function updateTurnElapsed() {
+    const el = $('#turnElapsed'); if (!el) return;
+    const elapsed = Math.min(300, Math.max(0, Math.floor((Date.now() - turnStartedAt) / 1000)));
+    el.textContent = `◷ ${String(Math.floor(elapsed / 60)).padStart(2,'0')}:${String(elapsed % 60).padStart(2,'0')}`;
+    el.classList.toggle('is-capped', elapsed >= 300);
+  }
+  if (!turnClockInterval) turnClockInterval = setInterval(updateTurnElapsed, 1000);
   let turnAlertTimer = null;
 
   function announceMyTurn() {
@@ -453,6 +466,7 @@ import { cardCatalog, renderCard } from './card-renderer.js';
   function collectRoomActivity(room) {
     const snapshot = {
       currentPlayerId: room.currentPlayerId,
+      message: room.message || '',
       table: (room.table || []).map(entry => ({
         playerId: entry.playerId,
         bank: (entry.bank || []).map(cardIdentity),
@@ -461,6 +475,7 @@ import { cardCatalog, renderCard } from './card-renderer.js';
       discard: (room.discardPile || []).map(cardIdentity)
     };
     if (previousActivitySnapshot) {
+      const activityCountBefore = recentActivity.length;
       if (snapshot.currentPlayerId !== previousActivitySnapshot.currentPlayerId) {
         const player = room.players.find(item => item.id === snapshot.currentPlayerId);
         pushActivity(`${player?.name || 'Bir oyuncu'} sırayı aldı.`, 'turn');
@@ -489,6 +504,9 @@ import { cardCatalog, renderCard } from './card-renderer.js';
         const card = (room.discardPile || []).find(c => cardIdentity(c) === id);
         pushActivity(`${room.players.find(p => p.id === room.currentPlayerId)?.name || 'Oyuncu'} oynadı.`, 'discard', card);
       });
+      if (snapshot.message && snapshot.message !== previousActivitySnapshot.message && recentActivity.length === activityCountBefore) {
+        pushActivity(snapshot.message, 'move');
+      }
     }
     previousActivitySnapshot = snapshot;
     renderActivityFeed();
@@ -496,9 +514,10 @@ import { cardCatalog, renderCard } from './card-renderer.js';
   function renderActivityFeed() {
     const feed = $('#recentMovesList');
     if (!feed) return;
-    feed.innerHTML = recentActivity.length ? recentActivity.slice(0,14).reverse().map(item =>
+    feed.innerHTML = recentActivity.length ? recentActivity.slice(0,14).map(item =>
       `<div class="recent-move-item move-${item.kind}"><span class="chat-time">${item.time.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</span>${item.card ? `<span class="recent-move-card">${renderCard(item.card)}</span><span class="recent-move-arrow">→</span>` : ''}<span class="chat-message">${esc(item.message)}${item.card ? ` <b>${esc(item.card.title || 'Kart')}</b>` : ''}</span></div>`
     ).join('') : '<div class="recent-moves-empty">Henüz hamle yok.</div>';
+    feed.scrollTop = 0;
   }
 
   function renderGame(room) {
@@ -510,6 +529,8 @@ import { cardCatalog, renderCard } from './card-renderer.js';
     const isMyTurn = current?.id === room.you;
     if (current?.id !== lastTurnPlayerId) {
       lastTurnPlayerId = current?.id ?? null;
+      turnStartedAt = Date.now();
+      updateTurnElapsed();
     }
     const me = room.players.find(player => player.id === room.you);
     const moves = isMyTurn ? (me?.movesLeft ?? 0) : (current?.movesLeft ?? 0);
@@ -542,6 +563,8 @@ import { cardCatalog, renderCard } from './card-renderer.js';
     }
 
     $('#drawCount').textContent = `${room.drawPileCount} kart`;
+    const miniDeckCount = $('#drawPileMiniNumber');
+    if (miniDeckCount) miniDeckCount.textContent = String(room.drawPileCount ?? 0);
     renderOpponents(room);
     renderDiscard(room.discardPile || []);
     if (state.selected && !room.hand.some(card => card.instanceId === state.selected)) state.selected = null;
@@ -554,13 +577,13 @@ import { cardCatalog, renderCard } from './card-renderer.js';
       : `${current?.name || 'Rakip'} hamlesini yapıyor…`;
   }
 
-  function closeRentModal() { $('#rentActionModal').hidden = true; state.rentDraft = null; }
-  function promptForRent(card) {
+  function closeRentModal() { $('#rentActionModal').hidden = true; $('#rentActionModal .deal-dialog')?.classList.remove('board-preview-open'); $('#rentBoardPreview').hidden = true; state.rentDraft = null; }
+  function promptForRent(card, doubleRentInstanceId = null) {
     const room = state.room;
     const myProps = getTableFor(room, room.you).properties || [];
     const validColors = (card.colors || []).filter(color => myProps.some(p => (p.assignedColor || p.color || p.colors?.[0]) === color));
     const isWildRent = card.id === 'rent-wild' || card.multicolor === true;
-    state.rentDraft = { card, validColors, color: null, isWildRent };
+    state.rentDraft = { card, validColors, color: null, isWildRent, doubleRentInstanceId };
     $('#rentActionTitle').textContent = isWildRent ? 'Wild kira · Renk ve oyuncu seç' : 'Kira · Renk grubunu seç';
     $('#rentActionDesc').textContent = validColors.length ? 'Kira alacağın tapu grubunu seç. İki renkli kira kartı tüm rakiplerden kira alır.' : 'Bu kartı bankaya koyabilir veya önce uygun tapu açabilirsin.';
     $('#rentColorChoices').hidden = false;
@@ -577,29 +600,31 @@ import { cardCatalog, renderCard } from './card-renderer.js';
       return `<button type="button" class="deal-choice" data-rent-color="${esc(color)}"><strong>${esc(colorNames[color] || color)}</strong><small>${group.length} tapu · taban M${baseRent}${bonus ? ` + bina M${bonus}` : ''} = kişi başı M${rent}</small><small>${isWildRent ? `Seçilecek 1 oyuncudan M${rent}` : `${allTargets} rakibin her birinden M${rent} · toplam M${total}`}</small></button>`;
     }).join('') || '<p class="deal-empty">Eşleşen tapun yok.</p>';
     $('#rentBankButton').hidden = false;
+    $('#rentBoardPreview').hidden = true;
+    $('#rentActionModal .deal-dialog')?.classList.remove('board-preview-open');
     $('#rentActionModal').hidden = false;
   }
   function compactCard(card) {
-    return `<span class="context-card">${renderCard(cardData(card))}<small>${esc(card.title || cardData(card).title || 'Kart')}</small></span>`;
+    return `<span class="context-card"><span class="context-card-art">${renderCard(cardData(card))}</span><small>${esc(card.title || cardData(card).title || 'Kart')}</small></span>`;
   }
   function buildModalBoardHTML() {
     const room = state.room;
     if (!room) return '';
-    const own = getTableFor(room, room.you);
     const hand = room.hand || [];
     const playersHTML = room.players.map(player => {
       const board = getTableFor(room, player.id);
       const bank = board.bank || [], props = board.properties || [];
       const isMe = player.id === room.you;
-      return `<section class="context-player"><header><b>${esc(player.name)}${isMe ? ' · SEN' : ''}</b><small>${isMe ? `${hand.length} el kartı` : `${player.cardCount ?? '?'} el kartı · gizli`} · ${Number(player.bankValue || 0)}M banka</small></header>
-        <div class="context-group"><label>BANKA (${bank.length})</label><div class="context-card-row">${bank.map(compactCard).join('') || '<i>Boş</i>'}</div></div>
-        <div class="context-group"><label>TAPULAR (${props.length})</label><div class="context-card-row">${props.map(compactCard).join('') || '<i>Boş</i>'}</div></div>
+      return `<section class="context-player">
+        <header><b>${esc(player.name)}${isMe ? ' · SEN' : ''}</b><small>${isMe ? `${hand.length} el kartı · sana özel` : `${player.cardCount ?? '?'} kapalı el kartı`} · ${Number(player.bankValue || 0)}M banka</small></header>
+        <div class="context-group"><label>BANKA · ${bank.length} KART</label><div class="context-card-row">${bank.map(compactCard).join('') || '<i>Bankası boş</i>'}</div></div>
+        <div class="context-group"><label>AÇIK TAPULAR · ${props.length} KART</label><div class="context-card-row">${props.map(compactCard).join('') || '<i>Açık tapusu yok</i>'}</div></div>
       </section>`;
     }).join('');
-    return `<div class="context-own-hand"><div class="context-preview-heading"><b>ELİNDEKİ KARTLAR</b><small>${hand.length} kart · yalnızca sana görünür</small></div><div class="context-card-row">${hand.map(compactCard).join('') || '<i>Elin boş</i>'}</div></div><div class="context-board-list">${playersHTML}</div>`;
+    return `<button type="button" class="board-preview-close" data-close-board-preview>Masayı gizle ×</button><div class="context-own-hand"><div class="context-preview-heading"><b>ELİNDEKİ KARTLAR</b><small>${hand.length} kart · yalnızca sana görünür</small></div><div class="context-card-row">${hand.map(compactCard).join('') || '<i>Elin boş</i>'}</div></div><div class="context-board-list">${playersHTML}</div>`;
   }
   function refreshModalBoard(which) {
-    const target = which === 'response' ? $('#responseBoardPreview') : $('#actionBoardPreview');
+    const target = which === 'response' ? $('#responseBoardPreview') : which === 'rent' ? $('#rentBoardPreview') : $('#actionBoardPreview');
     if (target) target.innerHTML = buildModalBoardHTML();
   }
 
@@ -608,15 +633,24 @@ import { cardCatalog, renderCard } from './card-renderer.js';
     const room = state.room, opponents = room.players.filter(player => player.id !== room.you);
     state.actionDraft = { card, stage: 'target', targetId: null, targetPropertyId: null, actorPropertyId: null };
     title.textContent = card.title;
-    if (card.id === 'pass-go') { send('monopoly:turn:play', { instanceId: card.instanceId }); return; }
+    if (card.id === 'pass-go') {
+      desc.textContent = 'İki kart çek veya bu aksiyon kartını bankana koy.';
+      choices.innerHTML = '<button class="deal-choice" data-action-draw="1"><strong>2 kart çek</strong><small>Pass Go etkisini kullan</small></button><button class="deal-choice action-bank-choice" data-action-bank="1"><strong>Bankaya koy</strong><small>1M değerinde para kartı olarak kullan</small></button>';
+      refreshModalBoard('action'); modal.hidden = false; return;
+    }
     if (['debt-collector','sly-deal','forced-deal','deal-breaker'].includes(card.id)) {
-      desc.textContent = card.id === 'debt-collector' ? '5M isteyeceğin oyuncuyu seç.' : 'İşlem yapacağın rakibi seç.';
-      choices.innerHTML = opponents.map(player => `<button class="deal-choice player-choice" data-action-target="${esc(player.id)}"><span class="choice-avatar">${esc((player.name || '?').slice(0,1).toUpperCase())}</span><strong>${esc(player.name)}</strong><small>${player.cardCount} el kartı · M${player.bankValue} banka</small></button>`).join('');
+      desc.textContent = card.id === 'debt-collector' ? '5M isteyeceğin oyuncuyu seç veya kartı bankana koy.' : 'İşlem yapacağın rakibi seç.';
+      choices.innerHTML = opponents.map(player => `<button class="deal-choice player-choice" data-action-target="${esc(player.id)}"><span class="choice-avatar">${esc((player.name || '?').slice(0,1).toUpperCase())}</span><strong>${esc(player.name)}</strong><small>${player.cardCount} el kartı · M${player.bankValue} banka</small></button>`).join('') + '<button class="deal-choice action-bank-choice" data-action-bank="1"><strong>Bankaya koy</strong><small>Bu aksiyon kartını para kartı olarak kullan</small></button>';
     } else if (card.id === 'birthday') {
-      send('monopoly:turn:play', { instanceId: card.instanceId }); return;
-    } else if (['just-say-no','double-rent'].includes(card.id)) {
-      desc.textContent = 'Bu aksiyon kartını bankaya koyabilirsin.';
-      choices.innerHTML = '<button class="deal-choice" data-action-bank="1"><strong>Bankaya koy</strong><small>Para olarak değerlendir</small></button>';
+      desc.textContent = 'Bütün rakiplerden 2M iste veya kartı bankana koy.';
+      choices.innerHTML = '<button class="deal-choice" data-action-birthday="1"><strong>Herkesten 2M iste</strong><small>Diğer tüm oyuncular ödeme yapar</small></button><button class="deal-choice action-bank-choice" data-action-bank="1"><strong>Bankaya koy</strong><small>2M değerinde para kartı olarak kullan</small></button>';
+    } else if (card.id === 'double-rent') {
+      const rentCards = (room.hand || []).filter(item => item.type === 'rent');
+      desc.textContent = 'Tek başına kira isteyemez. Elindeki bir kira kartıyla birlikte oynayabilir veya bankana koyabilirsin.';
+      choices.innerHTML = rentCards.map(item => `<button class="deal-choice double-rent-pair-choice" data-double-rent-pair="${esc(item.instanceId)}"><span class="choice-card-art">${renderCard(cardData(item))}</span><strong>${esc(item.title)}</strong><small>Bu kira kartıyla birlikte 2 kat kira al</small></button>`).join('') + '<button class="deal-choice action-bank-choice" data-action-bank="1"><strong>Bankaya koy</strong><small>1M değerinde para kartı olarak kullan</small></button>';
+    } else if (card.id === 'just-say-no') {
+      desc.textContent = 'Bu aksiyon kartını bankana koyabilirsin.';
+      choices.innerHTML = '<button class="deal-choice" data-action-bank="1"><strong>Bankaya koy</strong><small>4M değerinde para kartı olarak kullan</small></button>';
     } else if (['house','hotel'].includes(card.id)) {
       const mine = getTableFor(room, room.you).properties || [];
       const colors = [...new Set(mine.map(p => p.assignedColor || p.color || p.colors?.[0]).filter(Boolean))];
@@ -642,67 +676,111 @@ import { cardCatalog, renderCard } from './card-renderer.js';
       const group = candidates.filter(p => (p.assignedColor || p.color || p.colors?.[0]) === color);
       return group.length < (card.setSize || setSizes[color] || 3);
     });
-    if (draft.card.id === 'deal-breaker') candidates = candidates.filter(card => {
-      const color = card.assignedColor || card.color || card.colors?.[0];
-      const group = candidates.filter(p => (p.assignedColor || p.color || p.colors?.[0]) === color);
-      return group.length >= (card.setSize || setSizes[color] || 3);
-    });
     const choices = $('#actionChoices');
+    if (draft.card.id === 'deal-breaker') {
+      // Deal Breaker targets an entire completed color set, never an individual deed.
+      const groups = new Map();
+      for (const card of candidates) {
+        const color = card.assignedColor || card.color || card.colors?.[0] || 'wild';
+        if (!groups.has(color)) groups.set(color, []);
+        groups.get(color).push(card);
+      }
+      const completeGroups = [...groups.entries()].filter(([color, group]) =>
+        group.length >= (group[0]?.setSize || setSizes[color] || 3)
+      );
+      $('#actionModalDesc').textContent = 'Haciz, seçtiğin oyuncunun tamamlanmış TAPU SETİNİN TAMAMINI alır. Almak istediğin seti seç.';
+      choices.innerHTML = completeGroups.map(([color, group]) => `
+        <button class="deal-choice deed-choice deal-set-choice" data-action-property="${esc(group[0].instanceId)}">
+          <span class="choice-type-label">TAM SET · HACİZ EDİLECEK</span>
+          <strong>${esc(colorNames[color] || color)} · ${group.length}/${group[0]?.setSize || setSizes[color] || group.length} TAPU</strong>
+          <span class="deal-set-card-row">${group.map(card => `<span class="deal-set-card-art">${renderCard(cardData(card))}</span>`).join('')}</span>
+          <small>Setin tamamı ve varsa ev/otel birlikte alınır</small>
+        </button>`).join('') || '<p class="deal-empty">Rakibin haczedilebilecek tamamlanmış seti yok.</p>';
+      return;
+    }
     if (draft.card.id === 'forced-deal') {
       $('#actionModalDesc').textContent = 'Önce rakibinden alacağın tapuyu seç.';
-    } else $('#actionModalDesc').textContent = draft.card.id === 'deal-breaker' ? 'Haciz edeceğin tamamlanmış setten bir tapu seç.' : 'Almak istediğin tamamlanmamış set tapusunu seç.';
-    choices.innerHTML = candidates.map(card => `<button class="deal-choice deed-choice" data-action-property="${esc(card.instanceId)}"><span class="choice-card-art">${renderCard(cardData(card))}</span><strong>${esc(card.title)}</strong><small>${esc(colorNames[card.assignedColor || card.color] || card.assignedColor || card.color || 'Joker')} · M${Number(card.value ?? card.price ?? 0)}</small></button>`).join('') || '<p class="deal-empty">Uygun tapu bulunamadı.</p>';
+    } else $('#actionModalDesc').textContent = 'Almak istediğin tamamlanmamış set tapusunu seç.';
+    choices.innerHTML = candidates.map(card => `<button class="deal-choice deed-choice" data-action-property="${esc(card.instanceId)}"><span class="choice-type-label">TAPU KARTI</span><span class="choice-card-art">${renderCard(cardData(card))}</span><strong>${esc(card.title)}</strong><small>${esc(colorNames[card.assignedColor || card.color] || card.assignedColor || card.color || 'Joker')} · M${Number(card.value ?? card.price ?? 0)}</small></button>`).join('') || '<p class="deal-empty">Uygun tapu bulunamadı.</p>';
   }
   function showForcedOwnPropertyChoices() {
     const ownAll = getTableFor(state.room, state.room.you).properties || [];
     const own = ownAll.filter(card => { const color = card.assignedColor || card.color || card.colors?.[0]; const count = ownAll.filter(p => (p.assignedColor || p.color || p.colors?.[0]) === color).length; return count < (card.setSize || setSizes[color] || 3); });
     $('#actionModalDesc').textContent = 'Karşılığında kendi vereceğin tapuyu seç.';
-    $('#actionChoices').innerHTML = own.map(card => `<button class="deal-choice deed-choice" data-action-own-property="${esc(card.instanceId)}"><span class="choice-card-art">${renderCard(cardData(card))}</span><strong>${esc(card.title)}</strong><small>${esc(colorNames[card.assignedColor || card.color] || card.color || 'Joker')} · M${Number(card.value ?? card.price ?? 0)}</small></button>`).join('') || '<p class="deal-empty">Takas edilecek tapun yok.</p>';
+    $('#actionChoices').innerHTML = own.map(card => `<button class="deal-choice deed-choice" data-action-own-property="${esc(card.instanceId)}"><span class="choice-type-label">VERİLECEK TAPU</span><span class="choice-card-art">${renderCard(cardData(card))}</span><strong>${esc(card.title)}</strong><small>${esc(colorNames[card.assignedColor || card.color] || card.color || 'Joker')} · M${Number(card.value ?? card.price ?? 0)}</small></button>`).join('') || '<p class="deal-empty">Takas edilecek tapun yok.</p>';
   }
 
   function openPaymentModal(payment) {
     const mine = getTableFor(state.room, state.room.you);
     const assets = [...(mine.bank || []), ...(mine.properties || [])];
-    const bankTotal = (mine.bank || []).reduce((sum, card) => sum + Number(card.value ?? card.bankValue ?? 0), 0);
-    state.paymentSelection = new Set((mine.bank || []).map(card => card.instanceId));
+    const bank = mine.bank || [];
+    const bankTotal = bank.reduce((sum, card) => sum + Number(card.value ?? card.bankValue ?? 0), 0);
+    // When the bank can cover the debt, let the payer explicitly choose which
+    // bank cards to hand over. If it cannot, every bank card is compulsory.
+    state.paymentSelection = new Set();
+    if (bankTotal < payment.amount) {
+      bank.forEach(card => state.paymentSelection.add(card.instanceId));
+    }
     const debtor = state.room.players.find(player => player.id === payment.debtorId);
     const creditor = state.room.players.find(player => player.id === payment.creditorId);
     $('#paymentTitle').textContent = `${payment.amount}M ödeme · ${creditor?.name || 'Oyuncu'}’ya`;
-    $('#paymentDescription').textContent = `${debtor?.name || 'Sen'} olarak ${creditor?.name || 'rakibine'} ${payment.amount}M ödeyeceksin. Önce bankandaki tüm para kartları otomatik seçildi${bankTotal < payment.amount ? '; kalan tutarı tapularından tamamla.' : '.'}`;
+    $('#paymentDescription').textContent = `${debtor?.name || 'Sen'} olarak ${creditor?.name || 'rakibine'} ${payment.amount}M ödeyeceksin. ${bankTotal >= payment.amount ? 'Ödemek istediğin banka kartlarını kendin seç. En az borç kadar değer seçmelisin; para üstü verilmez.' : `Bankandaki ${bankTotal}M paranın tamamı otomatik seçildi; kalan tutarı tapularından tamamla.`}`;
+    const bankIds = new Set(bank.map(card => card.instanceId));
     $('#paymentAssets').innerHTML = assets.map(card => {
       const value = Number(card.value ?? card.bankValue ?? card.price ?? 0);
-      const type = card.bankedFromProperty ? 'BANKA' : (card.type === 'property' || card.type === 'property-wild' ? 'TAPU' : 'BANKA');
-      const isBank = type === 'BANKA';
-      const cashLocked = isBank || bankTotal >= payment.amount;
-      return `<button type="button" class="payment-asset ${isBank ? 'is-selected is-mandatory' : ''} ${cashLocked && !isBank ? 'is-unavailable' : ''}" draggable="${cashLocked ? 'false' : 'true'}" data-payment-card="${esc(card.instanceId)}" data-payment-type="${type}" ${cashLocked && !isBank ? 'disabled' : ''}><span class="payment-asset-type">${isBank ? 'ZORUNLU BANKA' : 'TAPU'}</span><span class="payment-card-art">${renderCard(cardData(card))}</span><strong>${esc(card.title)}</strong><small>${value}M · ${isBank ? 'otomatik ödeme' : 'seç / sürükle'}</small></button>`;
+      const isBank = bankIds.has(card.instanceId);
+      const forcedBank = isBank && bankTotal < payment.amount;
+      const displayCard = cardData(card);
+      return `<button type="button" class="payment-asset ${state.paymentSelection.has(card.instanceId) ? 'is-selected' : ''} ${forcedBank ? 'is-mandatory' : ''}" draggable="${!forcedBank}" data-payment-card="${esc(card.instanceId)}" data-payment-type="${isBank ? 'BANKA' : 'TAPU'}" ${forcedBank ? 'aria-disabled="true"' : ''}><span class="payment-asset-type">${forcedBank ? 'ZORUNLU BANKA' : isBank ? 'BANKA · SEÇİLEBİLİR' : 'TAPU · SEÇİLEBİLİR'}</span><span class="payment-card-art">${renderCard(displayCard)}</span><strong>${esc(displayCard.title || card.title)}</strong><small>${value}M · ${forcedBank ? 'zorunlu ödeme' : 'seç veya sürükle'}</small></button>`;
     }).join('') || '<p class="deal-empty">Masanda ödeme yapabileceğin kart kalmadı.</p>';
-    $('#paymentHint').textContent = bankTotal >= payment.amount ? `Bankandaki ${bankTotal}M tutarın tamamı ödenecek. Tapularına dokunulmayacak.` : `Borç: ${payment.amount}M · Önce ${bankTotal}M banka paran gider; kalan borç için tapu seç. Tüm varlıkların yetmezse kalan borç silinir.`;
+    $('#paymentHint').textContent = bankTotal >= payment.amount
+      ? `Bankanda ${bankTotal}M var. Ödemek istediğin para kartlarına tıkla veya sürükle. En az ${payment.amount}M seçmelisin; para üstü verilmez. Tapular bu durumda kullanılamaz.`
+      : `Borç: ${payment.amount}M · Bankandaki ${bankTotal}M paranın tamamı ödenecek; kalan borç için tapu seç. Tüm varlıkların yetmezse kalan borç silinir.`;
     updatePaymentSelection(payment, assets);
     $('#paymentModal').hidden = false;
   }
   function updatePaymentSelection(payment, assets) {
-    const bank = assets.filter(card => card.bankedFromProperty || (card.type !== 'property' && card.type !== 'property-wild'));
-    const properties = assets.filter(card => card.type === 'property' || card.type === 'property-wild');
+    const mine = getTableFor(state.room, state.room.you);
+    const bankIds = new Set((mine.bank || []).map(card => card.instanceId));
+    const bank = assets.filter(card => bankIds.has(card.instanceId));
+    const properties = assets.filter(card => !bankIds.has(card.instanceId));
     const bankTotal = bank.reduce((sum, card) => sum + Number(card.value ?? card.bankValue ?? 0), 0);
-    bank.forEach(card => state.paymentSelection.add(card.instanceId));
-    if (bankTotal >= payment.amount) properties.forEach(card => state.paymentSelection.delete(card.instanceId));
-    const total = assets.filter(card => state.paymentSelection.has(card.instanceId)).reduce((sum, card) => sum + Number(card.value ?? card.bankValue ?? card.price ?? 0), 0);
-    const allSelected = assets.length > 0 && state.paymentSelection.size === assets.length;
+    const selectedBankTotal = bank.filter(card => state.paymentSelection.has(card.instanceId))
+      .reduce((sum, card) => sum + Number(card.value ?? card.bankValue ?? 0), 0);
+
+    // When cash is insufficient, every bank card is mandatory. Otherwise the
+    // payer chooses a cash combination; deeds stay unavailable while cash can cover.
+    if (bankTotal < payment.amount) bank.forEach(card => state.paymentSelection.add(card.instanceId));
+    else properties.forEach(card => state.paymentSelection.delete(card.instanceId));
+
+    const total = assets.filter(card => state.paymentSelection.has(card.instanceId))
+      .reduce((sum, card) => sum + Number(card.value ?? card.bankValue ?? card.price ?? 0), 0);
+    const allSelected = assets.length > 0 && assets.every(card => state.paymentSelection.has(card.instanceId));
+    const enough = total >= payment.amount || allSelected || assets.length === 0;
     $('#paymentTotal').textContent = `${total}M / ${payment.amount}M`;
-    $('#confirmPayment').disabled = !(total >= payment.amount || allSelected || assets.length === 0);
+    $('#confirmPayment').disabled = !enough;
     $('#confirmPayment').textContent = assets.length === 0 ? 'Borcu kapat' : 'Ödemeyi yap';
     $('#paymentAssets').querySelectorAll('[data-payment-card]').forEach(el => {
       const id = el.dataset.paymentCard;
-      const mandatory = el.dataset.paymentType === 'BANKA';
-      const unavailable = bankTotal >= payment.amount && !mandatory;
+      const isBank = el.dataset.paymentType === 'BANKA';
+      const forcedBank = isBank && bankTotal < payment.amount;
+      const unavailable = !isBank && bankTotal >= payment.amount;
       el.classList.toggle('is-selected', state.paymentSelection.has(id));
-      el.classList.toggle('is-mandatory', mandatory);
+      el.classList.toggle('is-mandatory', forcedBank);
       el.classList.toggle('is-unavailable', unavailable);
-      el.disabled = unavailable;
-      el.draggable = !mandatory && !unavailable;
+      el.disabled = unavailable || forcedBank;
+      el.draggable = !unavailable && !forcedBank;
     });
     $('#paymentDropzone').classList.toggle('has-cards', state.paymentSelection.size > 0);
-    $('#paymentDropzone').textContent = state.paymentSelection.size ? `${bank.length} banka kartı zorunlu · ${Math.max(0, state.paymentSelection.size - bank.length)} tapu seçildi · toplam ${total}M` : 'Tapuları buraya sürükle veya listeden seç';
+    const selectedDeeds = properties.filter(card => state.paymentSelection.has(card.instanceId)).length;
+    $('#paymentDropzone').textContent = bankTotal < payment.amount
+      ? `${bank.length} banka kartının tamamı zorunlu · ${selectedDeeds} tapu seçildi · toplam ${total}M`
+      : `${bank.filter(card => state.paymentSelection.has(card.instanceId)).length}/${bank.length} banka kartı seçildi · en az ${payment.amount}M gerekli · toplam ${total}M`;
+    $('#paymentHint').textContent = bankTotal >= payment.amount
+      ? (selectedBankTotal >= payment.amount
+          ? `Seçtiğin para kartları ${selectedBankTotal}M ediyor. Ödeme hazır; para üstü verilmez.`
+          : `Henüz ${selectedBankTotal}M seçtin. Borcu karşılamak için en az ${payment.amount - selectedBankTotal}M daha seçmelisin.`)
+      : `Bankandaki ${bankTotal}M paranın tamamı zorunlu. Kalan ${Math.max(0, payment.amount - bankTotal)}M için tapu seç.`;
   }
 
   function maybePromptPayment(room) {
@@ -721,8 +799,13 @@ import { cardCatalog, renderCard } from './card-renderer.js';
     state.actionPrompted = pending.id;
     const actor = room.players.find(player => player.id === pending.actorId);
     $('#actionResponseTitle').textContent = `${actor?.name || 'Rakip'} · ${pending.cardTitle}`;
-    const actionDef = playable.find(card => card.title === pending.cardTitle || card.id === pending.cardId);
-    $('#responseActionCard').innerHTML = actionDef ? renderCard(actionDef) : `<div class="response-card-fallback">${esc(pending.cardTitle || 'Aksiyon kartı')}</div>`;
+    const actionDef = playable.find(card => card.title === pending.cardTitle || card.id === pending.cardId || card.id === pending.kind);
+    $('#responseActionCard').innerHTML = actionDef ? `<div class="response-card-pair"><div class="response-card-item"><small>OYNANAN AKSİYON</small>${renderCard(actionDef)}<b>${esc(actionDef.title || pending.cardTitle || 'Aksiyon')}</b></div></div>` : `<div class="response-card-fallback">${esc(pending.cardTitle || 'Aksiyon kartı')}</div>`;
+    const requestedProperty = (getTableFor(room, room.you).properties || []).find(card => card.instanceId === pending.targetPropertyId);
+    if (requestedProperty) {
+      const requested = cardData(requestedProperty);
+      $('#responseActionCard').insertAdjacentHTML('beforeend', `<div class="response-requested-card"><div class="response-requested-heading"><small>İSTENEN KART</small><strong>${esc(actor?.name || 'Rakip')} bu tapuyu istiyor</strong></div><div class="response-requested-art">${renderCard(requested)}</div><div class="response-requested-meta"><b>${esc(requested.title || 'Tapu')}</b><span>${esc(colorNames[requested.assignedColor || requested.color] || requested.assignedColor || requested.color || requested.type || 'Tapu')} · M${Number(requested.value ?? requested.price ?? 0)}</span></div></div>`);
+    }
     refreshModalBoard('response');
     $('#actionResponseDesc').textContent = 'Bu aksiyonu kabul edebilir veya elindeki Reddet kartıyla iptal edebilirsin.';
     const hasNope = (room.hand || []).some(card => card.id === 'just-say-no');
@@ -776,7 +859,11 @@ import { cardCatalog, renderCard } from './card-renderer.js';
     previousPendingPayment = room.pendingPayment ? { ...room.pendingPayment } : null;
     if (!room.pendingPayment) state.paymentPrompted = null;
     if (room.status === 'waiting') renderWaiting(room);
-    else { renderGame(room); maybePromptPayment(room); maybePromptAction(room); maybePromptActionWaiting(room); }
+    else {
+      renderGame(room);
+      if (propertyOrganizer && !propertyOrganizer.hidden) renderPropertyOrganizer();
+      maybePromptPayment(room); maybePromptAction(room); maybePromptActionWaiting(room);
+    }
   }
 
   let uiScale = 1;
@@ -1056,6 +1143,10 @@ import { cardCatalog, renderCard } from './card-renderer.js';
       if (allowed.includes(targetColor)) {
         if (card.type === 'property-wild' && currentColor !== targetColor) {
           send('monopoly:property:switch-color',{instanceId:card.instanceId,assignedColor:targetColor});
+          const optimistic = { ...card, assignedColor: targetColor };
+          const currentTable = getTableFor(state.room, state.room?.you);
+          currentTable.properties = (currentTable.properties || []).map(item => item.instanceId === card.instanceId ? optimistic : item);
+          renderPropertyOrganizer();
           toast(`${colorNames[targetColor] || targetColor} grubuna taşınıyor…`);
         } else {
           const deed = organizerContent.querySelector(`[data-organizer-instance="${CSS.escape(cardId)}"]`);
@@ -1116,7 +1207,7 @@ import { cardCatalog, renderCard } from './card-renderer.js';
     const button = event.target.closest('[data-rent-color]'); if (!button || !state.rentDraft) return;
     const draft = state.rentDraft; draft.color = button.dataset.rentColor;
     if (!draft.isWildRent) {
-      send('monopoly:turn:play', { instanceId: draft.card.instanceId, rentColor: draft.color });
+      send('monopoly:turn:play', { instanceId: draft.card.instanceId, rentColor: draft.color, ...(draft.doubleRentInstanceId ? { doubleRentInstanceId: draft.doubleRentInstanceId } : {}) });
       closeRentModal(); return;
     }
     const opponents = state.room.players.filter(player => player.id !== state.room.you);
@@ -1126,7 +1217,7 @@ import { cardCatalog, renderCard } from './card-renderer.js';
   });
   $('#rentTargetChoices').addEventListener('click', event => {
     const button = event.target.closest('[data-rent-target]'); if (!button || !state.rentDraft) return;
-    send('monopoly:turn:play', { instanceId: state.rentDraft.card.instanceId, rentColor: state.rentDraft.color, targetId: button.dataset.rentTarget });
+    send('monopoly:turn:play', { instanceId: state.rentDraft.card.instanceId, rentColor: state.rentDraft.color, targetId: button.dataset.rentTarget, ...(state.rentDraft.doubleRentInstanceId ? { doubleRentInstanceId: state.rentDraft.doubleRentInstanceId } : {}) });
     closeRentModal();
   });
   $('#rentBankButton').addEventListener('click', () => {
@@ -1139,6 +1230,13 @@ import { cardCatalog, renderCard } from './card-renderer.js';
     const button = event.target.closest('button'); if (!button || !state.actionDraft) return;
     const draft = state.actionDraft;
     if (button.dataset.actionBank) { send('monopoly:turn:play', { instanceId: draft.card.instanceId, bankCard: true }); closeActionModal(); return; }
+    if (button.dataset.doubleRentPair) {
+      const rentCard = (state.room?.hand || []).find(item => item.instanceId === button.dataset.doubleRentPair);
+      if (!rentCard) { toast('Seçtiğin kira kartı artık elinde değil.'); return; }
+      const doubleId = draft.card.instanceId; closeActionModal(); promptForRent(rentCard, doubleId); return;
+    }
+    if (button.dataset.actionDraw) { send('monopoly:turn:play', { instanceId: draft.card.instanceId }); closeActionModal(); return; }
+    if (button.dataset.actionBirthday) { send('monopoly:turn:play', { instanceId: draft.card.instanceId }); closeActionModal(); return; }
     if (button.dataset.buildingColor) { send('monopoly:turn:play', { instanceId: draft.card.instanceId, buildingColor: button.dataset.buildingColor }); closeActionModal(); return; }
     if (button.dataset.actionTarget) {
       if (draft.card.id === 'debt-collector') { send('monopoly:turn:play', { instanceId: draft.card.instanceId, targetId: button.dataset.actionTarget }); closeActionModal(); }
@@ -1165,13 +1263,24 @@ import { cardCatalog, renderCard } from './card-renderer.js';
   });
 
   document.addEventListener('click', event => {
+    const closePreview = event.target.closest('[data-close-board-preview]');
+    if (closePreview) {
+      const panel = closePreview.closest('.modal-board-preview');
+      const dialog = panel?.closest('.deal-dialog');
+      if (panel) panel.hidden = true;
+      dialog?.classList.remove('board-preview-open');
+      dialog?.querySelector('[data-toggle-board]')?.replaceChildren(document.createTextNode('Oyun masasını göster'));
+      return;
+    }
     const toggle = event.target.closest('[data-toggle-board]');
     if (!toggle) return;
     const which = toggle.dataset.toggleBoard;
-    const panel = which === 'response' ? $('#responseBoardPreview') : $('#actionBoardPreview');
+    const panel = which === 'response' ? $('#responseBoardPreview') : which === 'rent' ? $('#rentBoardPreview') : $('#actionBoardPreview');
     if (!panel) return;
     const opening = panel.hidden;
     panel.hidden = !opening;
+    const dialog = panel.closest('.deal-dialog');
+    dialog?.classList.toggle('board-preview-open', opening);
     toggle.textContent = opening ? 'Oyun masasını gizle' : 'Oyun masasını göster';
     if (opening) refreshModalBoard(which);
   });
@@ -1179,12 +1288,12 @@ import { cardCatalog, renderCard } from './card-renderer.js';
   $('#paymentAssets').addEventListener('click', event => {
     const card = event.target.closest('[data-payment-card]'); if (!card || !state.room?.pendingPayment) return;
     const id = card.dataset.paymentCard;
-    if (card.dataset.paymentType === 'BANKA' || card.disabled) return;
+    if (card.disabled) return;
     state.paymentSelection.has(id) ? state.paymentSelection.delete(id) : state.paymentSelection.add(id);
     updatePaymentSelection(state.room.pendingPayment, [...(getTableFor(state.room, state.room.you).bank || []), ...(getTableFor(state.room, state.room.you).properties || [])]);
   });
   $('#paymentAssets').addEventListener('dragstart', event => {
-    const card = event.target.closest('[data-payment-card]'); if (card && card.dataset.paymentType !== 'BANKA' && !card.disabled) event.dataTransfer.setData('text/plain', card.dataset.paymentCard); else event.preventDefault();
+    const card = event.target.closest('[data-payment-card]'); if (card && !card.disabled) event.dataTransfer.setData('text/plain', card.dataset.paymentCard); else event.preventDefault();
   });
   $('#paymentDropzone').addEventListener('dragover', event => event.preventDefault());
   $('#paymentDropzone').addEventListener('drop', event => {
@@ -1196,7 +1305,8 @@ import { cardCatalog, renderCard } from './card-renderer.js';
   $('#confirmPayment').addEventListener('click', () => {
     if (!state.room?.pendingPayment) return;
     send('monopoly:payment:make', { instanceIds: [...state.paymentSelection] });
-    $('#paymentModal').hidden = true;
+    // Keep the dialog visible until the server confirms the payment; on validation
+    // errors the player can adjust the selected deeds without reopening the modal.
   });
 
   $('#drawPile').addEventListener('click', () => toast('Kart çekme otomatik olarak turun başında gerçekleşir.'));

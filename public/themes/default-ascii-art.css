@@ -1,0 +1,45 @@
+/* Default (Ascii art) — decorative animated background */
+:root[data-theme="default-ascii-art"] body {
+  isolation: isolate;
+  background-color: #05080d;
+  background-image:
+    radial-gradient(ellipse at 50% 45%, rgba(12, 24, 38, 0.34), rgba(3, 6, 11, 0.94));
+  background-attachment: fixed;
+}
+
+:root[data-theme="default-ascii-art"] .default-ascii-art-background {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.34;
+  contain: strict;
+}
+
+:root[data-theme="default-ascii-art"] .default-ascii-art-background ascii-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  color: #b7d9ee;
+}
+
+:root[data-theme="default-ascii-art"] .default-ascii-art-background canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Keep the animation subtle and reduce work on smaller screens. */
+@media (max-width: 700px) {
+  :root[data-theme="default-ascii-art"] .default-ascii-art-background {
+    opacity: 0.22;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme="default-ascii-art"] .default-ascii-art-background {
+    opacity: 0.16;
+  }
+}

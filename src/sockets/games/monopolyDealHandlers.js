@@ -442,6 +442,8 @@ export function registerMonopolyDealHandlers(io, socket) {
       const player = currentPlayerFor(room, socket);
       if (room.pendingPayment || room.pendingAction) throw new Error('Önce bekleyen işlem tamamlanmalı.');
       if (player.movesLeft <= 0) throw new Error('Hamle hakkın kalmadı. Turunu bitirebilirsin.');
+      const doubleRentInstanceId = String(payload?.doubleRentInstanceId || '');
+      if (doubleRentInstanceId && player.movesLeft < 2) throw new Error('Double Rent ve kira kartı birlikte 2 hamle kullanır; yeterli hamlen yok.');
       const instanceId = String(payload?.instanceId || '');
       const cardIndex = player.hand.findIndex(card => card.instanceId === instanceId);
       if (cardIndex < 0) throw new Error('Bu kart elinde bulunamadı.');
@@ -481,13 +483,20 @@ export function registerMonopolyDealHandlers(io, socket) {
         } else {
           if (!rentColors.includes(chosenColor)) throw new Error('Kira için geçerli bir renk seçmelisin.');
           if (!matching.length) throw new Error('Seçtiğin renkte açık tapun yok.');
+          let doubleRentCard = null;
+          if (doubleRentInstanceId) {
+            if (card.id === 'rent-wild' || card.multicolor === true) throw new Error('Double Rent bu oyun sürümünde yalnızca normal kira kartıyla kullanılabilir.');
+            const doubleIndex = player.hand.findIndex(item => item.instanceId === doubleRentInstanceId);
+            if (doubleIndex < 0 || player.hand[doubleIndex].id !== 'double-rent') throw new Error('Birlikte kullanmak için elinde Double Rent kartı bulunamadı.');
+            doubleRentCard = player.hand[doubleIndex];
+          }
           const rentCard = matching[0];
           const rentValues = rentCard.rentByColor?.[chosenColor] || rentCard.rent || [];
           const baseRent = Number(rentValues[Math.min(matching.length, rentValues.length) - 1] || 0);
           if (!baseRent) throw new Error('Bu tapu grubu için kira miktarı hesaplanamadı.');
           const buildings = (player.buildings || []).filter(building => building.color === chosenColor);
           const buildingBonus = buildings.reduce((sum, building) => sum + (building.buildingType === 'hotel' ? 4 : 3), 0);
-          const amount = (baseRent + buildingBonus) * (payload?.doubleRent ? 2 : 1);
+          const amount = (baseRent + buildingBonus) * (doubleRentCard ? 2 : 1);
           const opponents = room.players.filter(entry => entry.userId !== player.userId);
           const isWildRent = card.id === 'rent-wild' || card.multicolor === true;
           const targetId = String(payload?.targetId || '');
@@ -496,6 +505,10 @@ export function registerMonopolyDealHandlers(io, socket) {
             : opponents;
           if (!debtors.length) throw new Error(isWildRent ? 'Kira ödeyecek oyuncuyu seçmelisin.' : 'Ödeme yapacak rakip bulunamadı.');
           room.discard.push(card);
+          if (doubleRentCard) {
+            const doubleIndex = player.hand.findIndex(item => item.instanceId === doubleRentInstanceId);
+            if (doubleIndex >= 0) { player.hand.splice(doubleIndex, 1); room.discard.push(doubleRentCard); }
+          }
           room.pendingPayment = {
             id: randomUUID(), creditorId: player.userId, debtorId: debtors[0].userId,
             remainingDebtorIds: debtors.slice(1).map(entry => entry.userId),
@@ -564,8 +577,8 @@ export function registerMonopolyDealHandlers(io, socket) {
       }
 
       if (card.type === 'action' && !payload?.bankCard && !['house','hotel'].includes(card.id)) room.discard.push(card);
-      player.hand.splice(cardIndex, 1);
-      player.movesLeft -= 1;
+      player.hand.splice(player.hand.findIndex(item => item.instanceId === instanceId), 1);
+      player.movesLeft -= (doubleRentInstanceId && card.type === 'rent' && !payload?.bankCard) ? 2 : 1;
       room.message = `${player.name}, ${card.title} kartını ${destination} koydu.`;
       console.info(`[MonopolyDeal][${room.code}] PLAY: ${player.name} -> ${card.title} (${card.type}); moves=${player.movesLeft}; hand=${player.hand.length}`);
       emitState(io, room);
@@ -603,18 +616,25 @@ export function registerMonopolyDealHandlers(io, socket) {
       if (room.pendingAction) throw new Error('Önce bekleyen aksiyon yanıtlanmalı.');
       if (!pending) throw new Error('Bekleyen bir ödeme yok.');
       if (pending.debtorId !== payer.userId) throw new Error('Bu ödemeyi yalnızca borçlu oyuncu yapabilir.');
-      const ids = Array.isArray(payload?.instanceIds) ? [...new Set(payload.instanceIds.map(String))] : [];
-      const selected = [];
+      const requestedIds = Array.isArray(payload?.instanceIds) ? [...new Set(payload.instanceIds.map(String))] : [];
       const bankIds = payer.bank.map(card => card.instanceId);
+      const requestedSet = new Set(requestedIds);
+      const selected = [];
       const bankTotal = payer.bank.reduce((sum, card) => sum + Number(card.value ?? card.bankValue ?? 0), 0);
       const propertyIds = payer.properties.map(card => card.instanceId);
-      // Monopoly Deal payment priority: every bank card is paid before any deed.
-      // The client cannot hide cash by selecting only properties.
-      if (bankIds.some(id => !ids.includes(id))) {
-        throw new Error('Önce bankandaki bütün para kartlarını vermelisin.');
-      }
-      if (bankTotal >= pending.amount && ids.some(id => propertyIds.includes(id))) {
-        throw new Error('Bankandaki para borcu karşılıyor; tapu vermene gerek yok.');
+      // If the bank can cover the debt, the payer chooses a bank-card
+      // combination. If it cannot, every bank card is compulsory before deeds.
+      let ids;
+      if (bankTotal >= pending.amount) {
+        ids = requestedIds.filter(id => bankIds.includes(id));
+        if (requestedIds.some(id => propertyIds.includes(id))) {
+          throw new Error('Bankandaki para borcu karşılıyor; tapu veremezsin. Banka kartlarından seçim yap.');
+        }
+      } else {
+        if (bankIds.some(id => !requestedSet.has(id))) {
+          throw new Error('Bankandaki bütün para kartlarını vermelisin; kalan borcu tapularla tamamla.');
+        }
+        ids = [...new Set([...bankIds, ...requestedIds])];
       }
       if (!ids.length && [...payer.bank, ...payer.properties].length === 0) {
         const creditor = room.players.find(entry => entry.userId === pending.creditorId);
@@ -637,8 +657,8 @@ export function registerMonopolyDealHandlers(io, socket) {
       if (bankTotal < pending.amount && total < pending.amount && !allAssetsSelected) {
         throw new Error(`Bankandaki tüm para dahil seçimin ${total}M. Borç ${pending.amount}M; yeterli tapu ekle veya tüm varlıklarını ver.`);
       }
-      if (bankTotal >= pending.amount && total !== bankTotal) {
-        throw new Error('Bankandaki bütün para kartlarını vermelisin; tapuların korunur.');
+      if (bankTotal >= pending.amount && total < pending.amount) {
+        throw new Error(`Seçtiğin banka kartları ${total}M ediyor. ${pending.amount}M borcu karşılayacak kadar banka kartı seçmelisin.`);
       }
       const creditor = room.players.find(entry => entry.userId === pending.creditorId);
       if (!creditor) throw new Error('Kira isteyen oyuncu artık odada değil.');

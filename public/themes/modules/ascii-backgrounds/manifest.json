@@ -1,0 +1,74 @@
+[
+  {
+    "piece": "arctic-icebergs",
+    "name": "Arctic Icebergs",
+    "looks": [
+      "dots",
+      "ascii",
+      "blocks"
+    ]
+  },
+  {
+    "piece": "matrix-rain",
+    "name": "Matrix Rain",
+    "looks": [
+      "dots",
+      "binary",
+      "ascii"
+    ]
+  },
+  {
+    "piece": "spinning-torus",
+    "name": "Spinning Torus",
+    "looks": [
+      "dots",
+      "ascii",
+      "dense"
+    ]
+  },
+  {
+    "piece": "moonlit-sea",
+    "name": "Moonlit Sea",
+    "looks": [
+      "dots",
+      "ascii",
+      "lines"
+    ]
+  },
+  {
+    "piece": "starry-ridge",
+    "name": "Starry Ridge",
+    "looks": [
+      "dots",
+      "blocks",
+      "ascii"
+    ]
+  },
+  {
+    "piece": "ocean-sunset",
+    "name": "Ocean Sunset",
+    "looks": [
+      "dots",
+      "ascii",
+      "blocks"
+    ]
+  },
+  {
+    "piece": "heart-3d",
+    "name": "Heart 3D",
+    "looks": [
+      "dots",
+      "dense",
+      "ascii"
+    ]
+  },
+  {
+    "piece": "sleeping-cat",
+    "name": "Sleeping Cat",
+    "looks": [
+      "dots",
+      "ascii",
+      "blocks"
+    ]
+  }
+]
