@@ -4217,78 +4217,81 @@ ${!isLive
     // COMMENT HTML
     // ----------------------------------------------------
 
-    const commentHtml =
-      comments
-        .filter(c => !c.parent_comment_id)
-        .slice(0, 8)
-        .map(c => {
+    // Yorumları parent_comment_id üzerinden gerçek bir ağaç olarak oluştur.
+    // Böylece bir yoruma verilen yanıtın yanıtları da doğru yerde görünür.
+    const commentsByParent = new Map();
+    const commentIds = new Set(
+      comments.map(comment => String(feedValue(comment, 'id', 'comment_id', 'commentId') ?? ''))
+    );
 
-          const name =
-            feedValue(
-              c,
-              'username',
-              'name',
-              'display_name',
-              'user.username'
-            ) ||
-            'Kullanıcı';
+    comments.forEach(comment => {
+      const parentId = feedValue(comment, 'parent_comment_id', 'parentCommentId');
+      const parentKey = parentId === null || parentId === undefined || parentId === ''
+        ? ''
+        : String(parentId);
+      if (!commentsByParent.has(parentKey)) commentsByParent.set(parentKey, []);
+      commentsByParent.get(parentKey).push(comment);
+    });
 
-          const text =
-            feedValue(
-              c,
-              'text',
-              'comment',
-              'content',
-              'message'
-            ) ||
-            '';
+    // Parent kaydı response içinde yoksa yorumu kaybetme; kök seviyede göster.
+    const rootComments = [
+      ...(commentsByParent.get('') || []),
+      ...comments.filter(comment => {
+        const parentId = feedValue(comment, 'parent_comment_id', 'parentCommentId');
+        return parentId !== null && parentId !== undefined && parentId !== ''
+          && !commentIds.has(String(parentId));
+      })
+    ];
 
-          const time =
-            feedTimeLabel(
-              feedValue(
-                c,
-                'created_at',
-                'createdAt',
-                'timestamp'
-              )
-            );
+    const renderCommentNode = (comment, depth = 0, ancestry = new Set()) => {
+      const commentId = String(feedValue(comment, 'id', 'comment_id', 'commentId') ?? '');
+      if (!commentId || ancestry.has(commentId) || depth > 12) return '';
 
-          const av =
-            feedValue(
-              c,
-              'avatar',
-              'avatar_url',
-              'avatarUrl',
-              'user.avatar'
-            ) ||
-            `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(name).replace(/'/g, '%27')}`;
+      const nextAncestry = new Set(ancestry);
+      nextAncestry.add(commentId);
 
-          const moment = Number.isInteger(Number(c.timestamp_seconds)) && c.timestamp_seconds !== null
-            ? `<button class="comment-moment-chip" type="button" onclick="openCommentMoment('${escapeHtml(String(item.id))}', ${Number(c.timestamp_seconds)})"><i class="fa-solid fa-music"></i> ${escapeHtml(formatCommentMoment(Number(c.timestamp_seconds)))}</button>`
-            : '';
-          const replies = comments.filter(reply => String(reply.parent_comment_id) === String(c.id));
-          const repliesHtml = replies.map(reply => {
-            const replyName = feedValue(reply, 'username', 'name') || 'Kullanıcı';
-            const replyText = feedValue(reply, 'comment', 'text', 'content') || '';
-            const replyTime = feedTimeLabel(reply.created_at);
-            const replyAvatar = feedValue(reply, 'avatar', 'avatar_url') || `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(replyName)}`;
-            return `<div class="comment-bubble comment-reply"><img src="${escapeHtml(replyAvatar)}" class="c-avatar" alt="${escapeHtml(replyName)}"><div class="c-content"><div class="c-top"><strong>${escapeHtml(replyName)}</strong><span class="c-time">${escapeHtml(replyTime)}</span></div><p>${escapeHtml(replyText)}</p></div></div>`;
-          }).join('');
-          return `
-          <div class="comment-thread">
-            <div class="comment-bubble">
-              <img src="${escapeHtml(av)}" class="c-avatar" alt="${escapeHtml(name)}" onerror="this.src='https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(name).replace(/'/g, '%27')}'">
-              <div class="c-content">
-                <div class="c-top"><strong>${escapeHtml(name)}</strong><span class="c-time">${escapeHtml(time)}</span></div>
-                <p>${escapeHtml(text)}</p>
-                <div class="comment-inline-actions">${moment}<button type="button" class="comment-reply-trigger" onclick="replyToComment('${escapeHtml(String(item.id))}', '${escapeHtml(String(c.id))}')"><i class="fa-solid fa-reply"></i> Yanıtla</button></div>
+      const name = feedValue(comment, 'username', 'name', 'display_name', 'user.username') || 'Kullanıcı';
+      const text = feedValue(comment, 'text', 'comment', 'content', 'message') || '';
+      const time = feedTimeLabel(feedValue(comment, 'created_at', 'createdAt', 'timestamp'));
+      const avatar = feedValue(comment, 'avatar', 'avatar_url', 'avatarUrl', 'user.avatar')
+        || `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(name)}`;
+      const timestampSeconds = Number(feedValue(comment, 'timestamp_seconds', 'timestampSeconds'));
+      const moment = Number.isFinite(timestampSeconds) && timestampSeconds >= 0
+        && feedValue(comment, 'timestamp_seconds', 'timestampSeconds') !== null
+        && feedValue(comment, 'timestamp_seconds', 'timestampSeconds') !== undefined
+        ? `<button class="comment-moment-chip" type="button" onclick="openCommentMoment(${escapeHtml(JSON.stringify(String(item.id)))}, ${timestampSeconds})"><i class="fa-solid fa-music"></i> ${escapeHtml(formatCommentMoment(timestampSeconds))}</button>`
+        : '';
+
+      const replies = commentsByParent.get(commentId) || [];
+      const repliesHtml = replies
+        .map(reply => renderCommentNode(reply, depth + 1, nextAncestry))
+        .join('');
+
+      return `
+        <div class="comment-thread${depth > 0 ? ' comment-thread-nested' : ''}" data-comment-id="${escapeHtml(commentId)}">
+          <div class="comment-bubble${depth > 0 ? ' comment-reply' : ''}">
+            <img src="${escapeHtml(avatar)}" class="c-avatar" alt="${escapeHtml(name)}"
+              onerror="this.src='https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(name).replace(/'/g, '%27')}'">
+            <div class="c-content">
+              <div class="c-top"><strong>${escapeHtml(name)}</strong><span class="c-time">${escapeHtml(time)}</span></div>
+              <p>${escapeHtml(text)}</p>
+              <div class="comment-inline-actions">
+                ${moment}
+                <button type="button" class="comment-reply-trigger"
+                  onclick="replyToComment(${escapeHtml(JSON.stringify(String(item.id)))}, ${escapeHtml(JSON.stringify(commentId))})">
+                  <i class="fa-solid fa-reply"></i> Yanıtla
+                </button>
               </div>
             </div>
-            <div class="comment-replies">${repliesHtml}</div>
           </div>
-        `;
-        })
-        .join('');
+          ${repliesHtml ? `<div class="comment-replies">${repliesHtml}</div>` : ''}
+        </div>
+      `;
+    };
+
+    const commentHtml = rootComments
+      .map(comment => renderCommentNode(comment))
+      .join('');
 
     // ----------------------------------------------------
     // OWNER COMMENT
@@ -4790,7 +4793,6 @@ data-preview-rating="${Number(item.sharerRating || 0)}"
         <div
           class="comments-scroll-list"
           id="commentList-${escapeHtml(String(item.id))}"
-          style="display:none;"
         >
 
           ${commentHtml ||
@@ -4820,10 +4822,7 @@ data-preview-rating="${Number(item.sharerRating || 0)}"
             '
             id="btnMoreComments-${escapeHtml(String(item.id))}"
           >
-            ${comments.length > 8
-        ? 'Yorumları Gör'
-        : 'Yorumları Gör'
-      }
+            ${comments.length ? `Yorumları Gör (${comments.length})` : 'Yorumları Gör'}
           </button>
 
           <button
@@ -5304,54 +5303,26 @@ data-preview-rating="${Number(item.sharerRating || 0)}"
             'div'
           );
 
-        commentElement.className =
-          'comment-bubble';
-
+        commentElement.className = 'comment-thread';
+        const newCommentId = newComment.id ?? newComment.comment_id ?? newComment.commentId;
+        const replyAction = newCommentId
+          ? `<button type="button" class="comment-reply-trigger" onclick="replyToComment(${escapeHtml(JSON.stringify(String(songShareId)))}, ${escapeHtml(JSON.stringify(String(newCommentId)))})"><i class="fa-solid fa-reply"></i> Yanıtla</button>`
+          : '';
 
         commentElement.innerHTML = `
-        <img
-          src="${escapeHtml(
-          avatarUrl
-        )}"
-          class="c-avatar"
-          alt="${escapeHtml(
-          name
-        )}"
-          onerror="
-            this.src='https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(
-          name
-        )}'
-          "
-        >
-
-        <div
-          class="c-content"
-        >
-
-          <div
-            class="c-top"
-          >
-
-            <strong>
-              ${escapeHtml(name)}
-            </strong>
-
-            <span
-              class="c-time"
-            >
-              ${escapeHtml(time)}
-            </span>
-
+          <div class="comment-bubble">
+            <img src="${escapeHtml(avatarUrl)}" class="c-avatar" alt="${escapeHtml(name)}"
+              onerror="this.src='https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(name).replace(/'/g, '%27')}'">
+            <div class="c-content">
+              <div class="c-top">
+                <strong>${escapeHtml(name)}</strong>
+                <span class="c-time">${escapeHtml(time)}</span>
+              </div>
+              <p>${escapeHtml(newComment.comment || newComment.text || '')}</p>
+              <div class="comment-inline-actions">${replyAction}</div>
+            </div>
           </div>
-
-          <p>
-            ${escapeHtml(
-          newComment.comment || ''
-        )}
-          </p>
-
-        </div>
-      `;
+        `;
 
 
         list.appendChild(
@@ -5376,8 +5347,8 @@ data-preview-rating="${Number(item.sharerRating || 0)}"
 
         if (moreButton) {
 
-          moreButton.textContent =
-            'Yorumları Gizle';
+          const currentCount = Number((moreButton.textContent.match(/\d+/) || [0])[0]) + 1;
+          moreButton.textContent = `Yorumları Gizle (${currentCount})`;
         }
 
 

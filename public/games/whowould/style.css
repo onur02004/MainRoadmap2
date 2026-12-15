@@ -1785,3 +1785,61 @@ button.mode-card {
     transition-duration: .01ms !important;
   }
 }
+
+
+
+/* Voting/game screens use the available viewport; no outer document scroll. */
+body:has(#gameScreen:not([hidden])) { height:100dvh; min-height:0; overflow:hidden; }
+body:has(#gameScreen:not([hidden])) .topbar { height:42px; min-height:42px; }
+body:has(#gameScreen:not([hidden])) .app { height:calc(100dvh - 42px); overflow:hidden; padding:6px 10px; }
+body:has(#gameScreen:not([hidden])) .game-screen { max-width:1100px; height:100%; min-height:0; display:flex; flex-direction:column; justify-content:flex-start; }
+body:has(#gameScreen:not([hidden])) .game-top { flex:0 0 auto; gap:10px; margin-bottom:8px; }
+body:has(#gameScreen:not([hidden])) .question-card { flex:0 0 auto; padding:clamp(10px,2vh,20px) clamp(12px,2vw,24px); }
+body:has(#gameScreen:not([hidden])) .question-card h2 { font-size:clamp(20px,3.2vh,32px); margin:8px 0 5px; }
+body:has(#gameScreen:not([hidden])) .vote-section { flex:1; min-height:0; margin-top:10px; display:flex; flex-direction:column; }
+body:has(#gameScreen:not([hidden])) .vote-heading { flex:0 0 auto; margin-bottom:6px; }
+body:has(#gameScreen:not([hidden])) .swipe-area { flex:1; min-height:0; }
+body:has(#gameScreen:not([hidden])) .candidate-card { width:auto; height:100%; max-height: min(52dvh,520px); aspect-ratio: .82; }
+@media(max-width:700px) {
+ body:has(#gameScreen:not([hidden])) .topbar { height:36px; min-height:36px; }
+ body:has(#gameScreen:not([hidden])) .app { height:calc(100dvh - 36px); padding:4px 6px; }
+ body:has(#gameScreen:not([hidden])) .game-top { grid-template-columns:auto 1fr auto; margin-bottom:5px; }
+ body:has(#gameScreen:not([hidden])) .question-card { padding:8px 10px; }
+ body:has(#gameScreen:not([hidden])) .question-card h2 { font-size:clamp(17px,2.7vh,25px); margin:5px 0; }
+ body:has(#gameScreen:not([hidden])) .vote-section { margin-top:6px; }
+ body:has(#gameScreen:not([hidden])) .swipe-area { min-height:0; }
+ body:has(#gameScreen:not([hidden])) .candidate-card { max-height:48dvh; height:100%; width:auto; max-width:86vw; }
+ body:has(#gameScreen:not([hidden])) .vote-heading h3 { font-size:16px; }
+}
+
+
+/* Voting/game screens use the available viewport; no outer document scroll. */
+body:has(#gameScreen:not([hidden])) { height:100dvh; min-height:0; overflow:hidden; }
+body:has(#gameScreen:not([hidden])) .topbar { height:42px; min-height:42px; }
+body:has(#gameScreen:not([hidden])) .app { height:calc(100dvh - 42px); overflow:hidden; padding:6px 10px; }
+body:has(#gameScreen:not([hidden])) .game-screen { max-width:1100px; height:100%; min-height:0; display:flex; flex-direction:column; justify-content:flex-start; }
+body:has(#gameScreen:not([hidden])) .game-top { flex:0 0 auto; gap:10px; margin-bottom:8px; }
+body:has(#gameScreen:not([hidden])) .question-card { flex:0 0 auto; padding:clamp(10px,2vh,20px) clamp(12px,2vw,24px); }
+body:has(#gameScreen:not([hidden])) .question-card h2 { font-size:clamp(20px,3.2vh,32px); margin:8px 0 5px; }
+body:has(#gameScreen:not([hidden])) .vote-section { flex:1; min-height:0; margin-top:10px; display:flex; flex-direction:column; }
+body:has(#gameScreen:not([hidden])) .vote-heading { flex:0 0 auto; margin-bottom:6px; }
+body:has(#gameScreen:not([hidden])) .swipe-area { flex:1; min-height:0; }
+body:has(#gameScreen:not([hidden])) .candidate-card { width:auto; height:100%; max-height: min(52dvh,520px); aspect-ratio: .82; }
+@media(max-width:700px) {
+ body:has(#gameScreen:not([hidden])) .topbar { height:36px; min-height:36px; }
+ body:has(#gameScreen:not([hidden])) .app { height:calc(100dvh - 36px); padding:4px 6px; }
+ body:has(#gameScreen:not([hidden])) .game-top { grid-template-columns:auto 1fr auto; margin-bottom:5px; }
+ body:has(#gameScreen:not([hidden])) .question-card { padding:8px 10px; }
+ body:has(#gameScreen:not([hidden])) .question-card h2 { font-size:clamp(17px,2.7vh,25px); margin:5px 0; }
+ body:has(#gameScreen:not([hidden])) .vote-section { margin-top:6px; }
+ body:has(#gameScreen:not([hidden])) .swipe-area { min-height:0; }
+ body:has(#gameScreen:not([hidden])) .candidate-card { max-height:48dvh; height:100%; width:auto; max-width:86vw; }
+ body:has(#gameScreen:not([hidden])) .vote-heading h3 { font-size:16px; }
+}
+
+.game-lobby-button{justify-self:end;padding:8px 11px;border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.035);color:var(--muted);font:800 9px var(--sans);letter-spacing:.08em;cursor:pointer;transition:.18s}
+.game-lobby-button:hover{border-color:var(--pink);color:var(--text);background:#ff65a311}
+@media(max-width:700px){.game-lobby-button{padding:6px 8px;font-size:8px}}
+
+.game-top{grid-template-columns:minmax(110px,1fr) minmax(80px,2fr) auto auto}
+@media(max-width:700px){.game-top{grid-template-columns:auto 1fr auto;}.game-lobby-button{grid-column:3;grid-row:1}}

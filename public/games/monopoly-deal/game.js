@@ -1335,8 +1335,9 @@ import { cardCatalog, renderCard } from './card-renderer.js';
     socket.on('connect', () => {
       $('#connectionDot').parentElement.classList.add('online');
       $('#connectionText').textContent = 'Bağlı';
-      const code = sessionStorage.getItem('monopolyDealRoom');
-      if (code) send('monopoly:room:resume', { code });
+      const requestedRoom = new URLSearchParams(location.search).get('room');
+      const code = requestedRoom || sessionStorage.getItem('monopolyDealRoom');
+      if (code) { sessionStorage.setItem('monopolyDealRoom', code.toUpperCase()); send('monopoly:room:resume', { code }); }
       send('monopoly:rooms:list:request');
     });
     socket.on('disconnect', () => {

@@ -33,3 +33,47 @@
 .room-setup-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
 @media(max-width:900px){.room-setup-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #roomTrackPreview{width:100%;height:auto;max-height:340px;object-fit:contain}
+
+
+
+/* In-race mode owns the viewport; lobby remains naturally scrollable. */
+body:has(#game:not([hidden]) .canvas-wrap) { height:100dvh; min-height:0; overflow:hidden; background:#050806; }
+body:has(#game:not([hidden]) .canvas-wrap) .topbar,
+body:has(#game:not([hidden]) .canvas-wrap) .ambient { display:none !important; }
+body:has(#game:not([hidden]) .canvas-wrap) .shell { width:100%; height:100dvh; margin:0; padding:8px; display:flex; flex-direction:column; }
+body:has(#game:not([hidden]) .canvas-wrap) .game { flex:1; min-height:0; margin:0; padding:8px; display:flex; flex-direction:column; justify-content:center; overflow:hidden; }
+body:has(#game:not([hidden]) .canvas-wrap) .game > .section-head,
+body:has(#game:not([hidden]) .canvas-wrap) .game > .game-head { flex:0 0 auto; }
+body:has(#game:not([hidden]) .canvas-wrap) .canvas-wrap { flex:1; min-height:0; max-height:calc(100dvh - 170px); margin:8px 0; display:flex; align-items:center; justify-content:center; }
+body:has(#game:not([hidden]) .canvas-wrap) .canvas-wrap canvas { width:100%; height:100%; aspect-ratio:5/3; object-fit:contain; }
+body:has(#game:not([hidden]) .canvas-wrap) .dashboard,
+body:has(#game:not([hidden]) .canvas-wrap) .control-area { flex:0 0 auto; margin:5px 0; }
+@media(max-width:700px) {
+ body:has(#game:not([hidden]) .canvas-wrap) .shell { padding:4px; }
+ body:has(#game:not([hidden]) .canvas-wrap) .game { padding:4px; }
+ body:has(#game:not([hidden]) .canvas-wrap) .dashboard { gap:6px; }
+ body:has(#game:not([hidden]) .canvas-wrap) .speed { min-width:70px; padding:6px; }
+ body:has(#game:not([hidden]) .canvas-wrap) .crew { grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; }
+ body:has(#game:not([hidden]) .canvas-wrap) .crew-member { padding:5px; }
+}
+
+
+/* In-race mode owns the viewport; lobby remains naturally scrollable. */
+body:has(#game:not([hidden]) .canvas-wrap) { height:100dvh; min-height:0; overflow:hidden; background:#050806; }
+body:has(#game:not([hidden]) .canvas-wrap) .topbar,
+body:has(#game:not([hidden]) .canvas-wrap) .ambient { display:none !important; }
+body:has(#game:not([hidden]) .canvas-wrap) .shell { width:100%; height:100dvh; margin:0; padding:8px; display:flex; flex-direction:column; }
+body:has(#game:not([hidden]) .canvas-wrap) .game { flex:1; min-height:0; margin:0; padding:8px; display:flex; flex-direction:column; justify-content:center; overflow:hidden; }
+body:has(#game:not([hidden]) .canvas-wrap) .game > .race-head { flex:0 0 auto; margin:0; }
+body:has(#game:not([hidden]) .canvas-wrap) .canvas-wrap { flex:1; min-height:0; max-height:calc(100dvh - 170px); margin:8px 0; display:flex; align-items:center; justify-content:center; }
+body:has(#game:not([hidden]) .canvas-wrap) .canvas-wrap canvas { width:100%; height:100%; aspect-ratio:5/3; object-fit:contain; }
+body:has(#game:not([hidden]) .canvas-wrap) .dashboard,
+body:has(#game:not([hidden]) .canvas-wrap) .control-area { flex:0 0 auto; margin:5px 0; }
+@media(max-width:700px) {
+ body:has(#game:not([hidden]) .canvas-wrap) .shell { padding:4px; }
+ body:has(#game:not([hidden]) .canvas-wrap) .game { padding:4px; }
+ body:has(#game:not([hidden]) .canvas-wrap) .dashboard { gap:6px; }
+ body:has(#game:not([hidden]) .canvas-wrap) .speed { min-width:70px; padding:6px; }
+ body:has(#game:not([hidden]) .canvas-wrap) .crew { grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; }
+ body:has(#game:not([hidden]) .canvas-wrap) .crew-member { padding:5px; }
+}

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="supabase-dark">
+<html lang="en" data-theme="default-ascii-art">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -9,7 +9,13 @@
   <!-- FOUC Önleyici Hızlı Tema Yükleyici -->
   <script>
     (function() {
-      const activeTheme = localStorage.getItem('app-theme') || 'supabase-dark';
+      const savedTheme = localStorage.getItem('app-theme');
+      const activeTheme = (!savedTheme || savedTheme === 'supabase-dark')
+        ? 'default-ascii-art'
+        : savedTheme;
+      if (activeTheme === 'default-ascii-art' && savedTheme !== activeTheme) {
+        localStorage.setItem('app-theme', activeTheme);
+      }
       document.documentElement.setAttribute('data-theme', activeTheme);
       if (activeTheme !== 'supabase-dark' && activeTheme !== 'render-dark') {
         const link = document.createElement('link');
@@ -294,5 +300,6 @@
       alertBox.style.display = 'block';
     }
   </script>
+  <script src="/session-expiry-guard.js"></script>
 </body>
 </html>

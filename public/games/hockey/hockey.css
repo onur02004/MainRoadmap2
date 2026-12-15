@@ -124,3 +124,56 @@ footer{padding:12px 0 0}
  .panel-heading{margin-bottom:12px}
  .mode-meta{margin-top:7px}
 }
+
+
+
+/* Full-viewport match layout: quiet black stage, rink is the only focal point. */
+body:has(#gamePanel:not([hidden])) { height:100dvh; min-height:0; overflow:hidden; background:#030504; }
+body:has(#gamePanel:not([hidden])) .grain,
+body:has(#gamePanel:not([hidden])) .topbar,
+body:has(#gamePanel:not([hidden])) .shell > .intro { display:none !important; }
+body:has(#gamePanel:not([hidden])) .shell { width:100%; height:100dvh; max-width:none; margin:0; padding:clamp(8px,1.6vh,18px) clamp(8px,1.8vw,24px); display:flex; align-items:center; justify-content:center; }
+body:has(#gamePanel:not([hidden])) .game-panel { width:100%; height:100%; max-height:100%; margin:0; padding:0; border:0; background:transparent; box-shadow:none; display:flex; flex-direction:column; justify-content:center; gap:clamp(6px,1.4vh,14px); }
+body:has(#gamePanel:not([hidden])) .game-toolbar { flex:0 0 auto; padding:0 clamp(4px,1vw,12px); }
+body:has(#gamePanel:not([hidden])) .score-side strong { font-size:clamp(18px,3vh,28px); }
+body:has(#gamePanel:not([hidden])) .match-center span,
+body:has(#gamePanel:not([hidden])) .match-center small,
+body:has(#gamePanel:not([hidden])) .score-side small { font-size:clamp(6px,.9vh,8px); }
+body:has(#gamePanel:not([hidden])) .rink-wrap { width:min(100%, calc((100dvh - 150px) * 1.882)); height:auto; aspect-ratio:16 / 8.5; min-height:0; max-height:calc(100dvh - 130px); margin:auto; border:1px solid #29342e; border-radius:3px; background:#050806; box-shadow:none; }
+body:has(#gamePanel:not([hidden])) .rink-wrap:after { box-shadow:inset 0 0 25px #0005; }
+body:has(#gamePanel:not([hidden])) .game-bottom { flex:0 0 auto; min-height:30px; margin:0; padding:0 4px; gap:8px; }
+body:has(#gamePanel:not([hidden])) .controls { font-size:9px; }
+body:has(#gamePanel:not([hidden])) .game-actions button { min-height:30px; padding:5px 9px; font-size:8px; }
+@media (max-width:700px) {
+ body:has(#gamePanel:not([hidden])) .shell { padding: max(6px,env(safe-area-inset-top)) 6px max(6px,env(safe-area-inset-bottom)); }
+ body:has(#gamePanel:not([hidden])) .game-panel { gap:8px; }
+ body:has(#gamePanel:not([hidden])) .rink-wrap { width:100%; max-height:calc(100dvh - 118px); }
+ body:has(#gamePanel:not([hidden])) .game-bottom { justify-content:center; flex-wrap:wrap; }
+ body:has(#gamePanel:not([hidden])) .controls { display:none; }
+}
+
+
+/* Full-viewport match layout: quiet black stage, rink is the only focal point. */
+body:has(#gamePanel:not([hidden])) { height:100dvh; min-height:0; overflow:hidden; background:#030504; }
+body:has(#gamePanel:not([hidden])) .grain,
+body:has(#gamePanel:not([hidden])) .topbar,
+body:has(#gamePanel:not([hidden])) .shell > .intro { display:none !important; }
+body:has(#gamePanel:not([hidden])) .shell { width:100%; height:100dvh; max-width:none; margin:0; padding:clamp(8px,1.6vh,18px) clamp(8px,1.8vw,24px); display:flex; align-items:center; justify-content:center; }
+body:has(#gamePanel:not([hidden])) .game-panel { width:100%; height:100%; max-height:100%; margin:0; padding:0; border:0; background:transparent; box-shadow:none; display:flex; flex-direction:column; justify-content:center; gap:clamp(6px,1.4vh,14px); }
+body:has(#gamePanel:not([hidden])) .game-toolbar { flex:0 0 auto; padding:0 clamp(4px,1vw,12px); }
+body:has(#gamePanel:not([hidden])) .score-side strong { font-size:clamp(18px,3vh,28px); }
+body:has(#gamePanel:not([hidden])) .match-center span,
+body:has(#gamePanel:not([hidden])) .match-center small,
+body:has(#gamePanel:not([hidden])) .score-side small { font-size:clamp(6px,.9vh,8px); }
+body:has(#gamePanel:not([hidden])) .rink-wrap { width:min(100%, calc((100dvh - 150px) * 1.882)); height:auto; aspect-ratio:16 / 8.5; min-height:0; max-height:calc(100dvh - 130px); margin:auto; border:1px solid #29342e; border-radius:3px; background:#050806; box-shadow:none; }
+body:has(#gamePanel:not([hidden])) .rink-wrap:after { box-shadow:inset 0 0 25px #0005; }
+body:has(#gamePanel:not([hidden])) .game-bottom { flex:0 0 auto; min-height:30px; margin:0; padding:0 4px; gap:8px; }
+body:has(#gamePanel:not([hidden])) .controls { font-size:9px; }
+body:has(#gamePanel:not([hidden])) .game-actions button { min-height:30px; padding:5px 9px; font-size:8px; }
+@media (max-width:700px) {
+ body:has(#gamePanel:not([hidden])) .shell { padding: max(6px,env(safe-area-inset-top)) 6px max(6px,env(safe-area-inset-bottom)); }
+ body:has(#gamePanel:not([hidden])) .game-panel { gap:8px; }
+ body:has(#gamePanel:not([hidden])) .rink-wrap { width:100%; max-height:calc(100dvh - 118px); }
+ body:has(#gamePanel:not([hidden])) .game-bottom { justify-content:center; flex-wrap:wrap; }
+ body:has(#gamePanel:not([hidden])) .controls { display:none; }
+}

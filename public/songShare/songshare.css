@@ -10015,3 +10015,120 @@ body.companion-immersive-open .friends-listening-strip.is-docked-right {
 .account-spotify-mark img { width:100%; height:100%; object-fit:cover; border-radius:50%; }
 .account-profile-facts { display:flex; flex-wrap:wrap; gap:7px; margin-top:10px; }
 .account-profile-facts span { padding:4px 8px; border:1px solid var(--border-color); border-radius:99px; color:var(--text-main); font-size:.62rem; }
+
+/* SongShare fullscreen: complete, lazy-rendered ASCII artwork library */
+#fullscreenPlayerModal .fs-ascii-stage {
+  position:absolute; inset:0; z-index:0; display:grid; place-items:center;
+  overflow:hidden; pointer-events:none; opacity:.34;
+  mask-image:linear-gradient(180deg,rgba(0,0,0,.62),#000 24%,#000 76%,rgba(0,0,0,.58));
+}
+#fullscreenPlayerModal .fs-ascii-stage ascii-art {
+  display:block; max-width:100%; max-height:100%; overflow:hidden;
+  color:#dce4f2; filter:drop-shadow(0 0 16px rgba(175,195,230,.16));
+}
+#fullscreenPlayerModal .fs-ascii-stage ascii-art::part(pre) { opacity:.9; }
+#fullscreenPlayerModal .fullscreen-container { position:relative; z-index:2; }
+#fullscreenPlayerModal .fs-scene-trigger {
+  display:flex; align-items:center; gap:11px; min-height:46px; padding:8px 13px;
+  border:1px solid rgba(255,255,255,.16); border-radius:14px;
+  color:#f4f6fb; background:rgba(17,20,28,.62); cursor:pointer;
+  box-shadow:0 8px 26px rgba(0,0,0,.18); backdrop-filter:blur(16px);
+  transition:background .2s,border-color .2s,transform .2s;
+}
+#fullscreenPlayerModal .fs-scene-trigger:hover { background:rgba(35,40,52,.82); border-color:rgba(255,255,255,.3); transform:translateY(-1px); }
+#fullscreenPlayerModal .fs-scene-trigger-icon { display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:rgba(255,255,255,.09);font:700 16px/1 ui-monospace,monospace; }
+#fullscreenPlayerModal .fs-scene-trigger-copy { display:grid;gap:3px;text-align:left; }
+#fullscreenPlayerModal .fs-scene-trigger-copy small { color:rgba(229,234,244,.48);font:700 7px/1 ui-monospace,monospace;letter-spacing:.14em; }
+#fullscreenPlayerModal .fs-scene-trigger-copy strong { color:#f3f5f9;font:650 11px/1.1 system-ui,sans-serif; }
+#fullscreenPlayerModal .fs-scene-library { z-index:12; width:min(1160px,calc(100vw - 42px)); max-height:min(82vh,850px); }
+#fullscreenPlayerModal .fs-scene-library-backdrop { z-index:11; }
+#fullscreenPlayerModal .fs-scene-library-tools { display:flex;gap:10px;padding:13px 20px;border-bottom:1px solid rgba(255,255,255,.06);flex:0 0 auto; }
+#fullscreenPlayerModal .fs-scene-library-head,
+#fullscreenPlayerModal .fs-scene-library-meta,
+#fullscreenPlayerModal .fs-scene-library-foot { flex:0 0 auto; }
+#fullscreenPlayerModal .fs-scene-search-wrap { display:flex;align-items:center;gap:10px;flex:1;min-width:0;height:39px;padding:0 12px;border:1px solid rgba(255,255,255,.1);border-radius:11px;color:rgba(230,235,245,.45);background:rgba(255,255,255,.045); }
+#fullscreenPlayerModal .fs-scene-search-wrap input { width:100%;min-width:0;border:0;outline:0;color:#f5f6fa;background:transparent;font:400 11px system-ui,sans-serif; }
+#fullscreenPlayerModal .fs-scene-search-wrap input::placeholder { color:rgba(230,235,245,.34); }
+#fullscreenPlayerModal #fsSceneCategory { min-width:175px;height:39px;padding:0 32px 0 11px;border:1px solid rgba(255,255,255,.1);border-radius:11px;color:#e8ebf2;background:#171a22;font:500 10px system-ui,sans-serif; }
+#fullscreenPlayerModal .fs-scene-grid {
+  display:grid;flex:1 1 0;min-height:180px;height:0;
+  grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:max-content;
+  align-content:start;gap:11px;overflow-x:hidden;overflow-y:auto;
+  overscroll-behavior:contain;scrollbar-gutter:stable;
+}
+#fullscreenPlayerModal .fs-scene-card { min-height:0;min-width:0; }
+#fullscreenPlayerModal .fs-scene-card-preview { height:124px;min-height:124px; }
+#fullscreenPlayerModal .fs-scene-preview-mount { display:grid;place-items:center;width:100%;height:100%;overflow:hidden; }
+#fullscreenPlayerModal .fs-scene-preview-mount ascii-art {
+  display:block;width:100%;max-width:100%;max-height:100%;overflow:hidden;
+  opacity:.92;transform:scale(1.02);transform-origin:center;
+}
+#fullscreenPlayerModal .fs-scene-preview-mount ascii-art::part(pre) {
+  font-size:inherit;line-height:1!important;letter-spacing:0!important;
+}
+#fullscreenPlayerModal .fs-scene-card-info small { display:-webkit-box;overflow:hidden;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-height:25px; }
+#fullscreenPlayerModal .fs-scene-card.is-selected { border-color:rgba(193,211,246,.72);box-shadow:inset 0 0 0 1px rgba(193,211,246,.16),0 0 22px rgba(117,151,207,.12); }
+@media(max-width:1100px) { #fullscreenPlayerModal .fs-scene-grid { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+@media(max-width:760px) {
+  #fullscreenPlayerModal .fs-scene-library { top:82px;width:calc(100vw - 18px);max-height:calc(100dvh - 94px); }
+  #fullscreenPlayerModal .fs-scene-grid { flex:1 1 0;min-height:140px;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px; }
+  #fullscreenPlayerModal .fs-scene-card-preview { height:100px;min-height:100px; }
+  #fullscreenPlayerModal .fs-scene-library-tools { padding:10px; }
+  #fullscreenPlayerModal #fsSceneCategory { min-width:112px;max-width:42%; }
+  #fullscreenPlayerModal .fs-scene-library-foot span:last-child { display:none; }
+}
+@media(prefers-reduced-motion:reduce) {
+  #fullscreenPlayerModal .fs-scene-trigger,#fullscreenPlayerModal .fs-scene-card { transition:none!important; }
+}
+#fullscreenPlayerModal .fs-ascii-stage { z-index:3; }
+
+
+/* ASCII artwork picker: use the full available viewport */
+#fullscreenPlayerModal .fs-scene-library {
+  top: 12px !important;
+  left: 50% !important;
+  width: min(1600px, calc(100vw - 24px)) !important;
+  height: calc(100dvh - 24px) !important;
+  max-height: none !important;
+  min-height: 0 !important;
+  box-sizing: border-box;
+}
+#fullscreenPlayerModal .fs-scene-library-head {
+  padding: clamp(16px, 2.2vh, 26px) clamp(18px, 2.2vw, 30px) clamp(12px, 1.8vh, 20px);
+}
+#fullscreenPlayerModal .fs-scene-library-tools {
+  padding: clamp(10px, 1.6vh, 16px) clamp(18px, 2vw, 28px);
+}
+#fullscreenPlayerModal .fs-scene-library-meta,
+#fullscreenPlayerModal .fs-scene-library-foot {
+  padding: clamp(8px, 1.2vh, 13px) clamp(18px, 2vw, 28px);
+}
+#fullscreenPlayerModal .fs-scene-grid {
+  flex: 1 1 auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+  padding: clamp(12px, 1.7vh, 20px) clamp(14px, 1.8vw, 24px);
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  grid-auto-rows: max-content;
+  align-content: start;
+  overflow-y: auto !important;
+}
+#fullscreenPlayerModal .fs-scene-card-preview {
+  height: clamp(116px, 18vh, 190px) !important;
+  min-height: clamp(116px, 18vh, 190px) !important;
+}
+@media (max-width: 760px) {
+  #fullscreenPlayerModal .fs-scene-library {
+    top: 8px !important;
+    width: calc(100vw - 16px) !important;
+    height: calc(100dvh - 16px) !important;
+  }
+  #fullscreenPlayerModal .fs-scene-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 10px;
+  }
+  #fullscreenPlayerModal .fs-scene-card-preview {
+    height: clamp(105px, 16vh, 150px) !important;
+    min-height: clamp(105px, 16vh, 150px) !important;
+  }
+}

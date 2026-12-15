@@ -128,6 +128,12 @@
   $('#startGameButton').addEventListener('click', () => emit('whowould:room:start'));
   $('#nextRoundButton').addEventListener('click', () => emit('whowould:room:next'));
 
+  $('#gameLobbyButton')?.addEventListener('click', () => {
+    emit('whowould:room:leave');
+    state.room = null; state.players = []; state.voted = false; state.lastStatus = null; state.myId = null;
+    showScreen('homeScreen');
+  });
+
   $('#backHomeButton').addEventListener('click', () => {
     emit('whowould:room:leave');
     state.room = null;

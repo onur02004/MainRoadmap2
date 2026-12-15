@@ -114,28 +114,54 @@ function createLayer() {
   layer.setAttribute("aria-hidden", "true");
 
   const art = document.createElement("ascii-art");
-  art.setAttribute("speed", "0.85");
+  art.setAttribute("speed", "0.75");
   art.setAttribute("contrast", "12");
 
-  // Standardise halftone dot scale and spacing across pieces. Individual
-  // pieces still keep their own palettes and animation.
-  art.setAttribute("dot-size", "48");
-  art.setAttribute("density", "118");
+  // Keep the background lightweight, especially on mobile GPUs.
+  art.setAttribute("dot-size", "42");
+  art.setAttribute("density", "100");
 
   layer.appendChild(art);
-  document.body.prepend(layer);
   return { layer, art };
+}
+
+function applyRenderBudget(art) {
+  const mobile = window.matchMedia("(max-width: 700px)").matches;
+  const budget = mobile ? "mobile" : "desktop";
+  if (art.dataset.renderBudget === budget) return;
+  art.dataset.renderBudget = budget;
+  art.setAttribute("max-fps", mobile ? "18" : "24");
+  art.setAttribute("speed", mobile ? "0.62" : "0.75");
+  art.setAttribute("dot-size", mobile ? "36" : "42");
+  art.setAttribute("density", mobile ? "82" : "100");
+}
+
+function revealWhenRendered(art, layer, isDestroyed) {
+  let attempts = 0;
+  const check = () => {
+    if (isDestroyed()) return;
+    const canvas = art.shadowRoot?.querySelector("canvas");
+    if (canvas && canvas.width > 0 && canvas.height > 0) {
+      requestAnimationFrame(() => {
+        if (!isDestroyed()) layer.classList.add("is-ready");
+      });
+      return;
+    }
+    if (++attempts < 120) window.setTimeout(check, 50);
+    else layer.classList.add("is-ready"); // Keep the page usable if a piece has no canvas.
+  };
+  check();
 }
 
 export function init() {
   let destroyed = false;
   let pieceMeta = null;
-  let activePiece = null;
   const { layer, art } = createLayer();
 
   const resize = () => {
     if (!pieceMeta || destroyed) return;
     art.setAttribute("size", String(calculateFontSize(pieceMeta)));
+    applyRenderBudget(art);
   };
 
   window.addEventListener("resize", resize, { passive: true });
@@ -153,10 +179,14 @@ export function init() {
       await ensureRuntime();
       if (destroyed) return;
 
-      activePiece = scene.piece;
+      // Configure while detached so observed attributes do not restart the renderer
+      // several times during startup.
       art.setAttribute("piece", scene.piece);
       art.setAttribute("look", scene.look);
       art.setAttribute("size", String(calculateFontSize(pieceMeta)));
+      applyRenderBudget(art);
+      document.body.prepend(layer);
+      revealWhenRendered(art, layer, () => destroyed);
 
       layer.dataset.piece = scene.piece;
       layer.dataset.look = scene.look;

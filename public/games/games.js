@@ -183,7 +183,7 @@
     const grid = $('#activeRoomsGrid');
     const count = $('#activeRoomsCount');
     if (!grid) return;
-    const active = rooms.filter(room => ['hockey', 'roadtrip'].includes(room.gameKey) && ['waiting', 'playing'].includes(room.status));
+    const active = rooms.filter(room => ['hockey', 'roadtrip', 'monopoly-deal'].includes(room.gameKey) && ['waiting', 'playing'].includes(room.status));
     if (count) count.textContent = `${active.length} ${active.length === 1 ? 'ROOM' : 'ROOMS'}`;
     if (!active.length) {
       grid.innerHTML = '<div class="rooms-empty">No active rooms right now.</div>';
@@ -193,9 +193,10 @@
       const names = (room.players || []).map(player => escapeHTML(player.name)).join(' · ');
       const status = room.status === 'playing' ? 'IN GAME' : 'WAITING';
       const isRoadtrip = room.gameKey === 'roadtrip';
-      const gameName = isRoadtrip ? 'Co-Driver' : 'Air Hockey';
-      const meta = isRoadtrip ? (room.trackName || 'Track') : `FIRST TO ${room.target}`;
-      const href = isRoadtrip ? `/games/roadtrip/?room=${encodeURIComponent(room.code)}` : `/games/hockey/?room=${encodeURIComponent(room.code)}`;
+      const isMonopoly = room.gameKey === 'monopoly-deal';
+      const gameName = isMonopoly ? 'Monopoly Deal' : isRoadtrip ? 'Co-Driver' : 'Air Hockey';
+      const meta = isMonopoly ? 'PROPERTY & DEALS' : isRoadtrip ? (room.trackName || 'Track') : `FIRST TO ${room.target}`;
+      const href = isMonopoly ? `/games/monopoly-deal/?room=${encodeURIComponent(room.code)}` : isRoadtrip ? `/games/roadtrip/?room=${encodeURIComponent(room.code)}` : `/games/hockey/?room=${encodeURIComponent(room.code)}`;
       return `<article class="active-room-card">
         <div class="active-room-top"><strong>${gameName}</strong><span class="room-live ${room.status}">${status}</span></div>
         <div class="active-room-players">${escapeHTML(names || 'Room open')}</div>
@@ -206,10 +207,24 @@
   }
 
   // Global presence events update the Games live-activity rail.
-  let hockeyRooms = []; let roadtripRooms = [];
-  const updateRoomCards = () => renderActiveRooms([...hockeyRooms, ...roadtripRooms]);
+  let hockeyRooms = []; let roadtripRooms = []; let monopolyRooms = [];
+  const updateRoomCards = () => renderActiveRooms([...hockeyRooms, ...roadtripRooms, ...monopolyRooms]);
   window.addEventListener('hockey:rooms:list', event => { hockeyRooms = event.detail || []; updateRoomCards(); });
   window.addEventListener('roadtrip:rooms:list', event => { roadtripRooms = event.detail || []; updateRoomCards(); });
+  // Monopoly Deal publishes its live room list directly over the shared socket.
+  const requestMonopolyRooms = () => window.mainSocket?.emit('monopoly:rooms:list:request');
+  if (window.mainSocket) {
+    window.mainSocket.on('monopoly:rooms:list', rooms => { monopolyRooms = rooms || []; updateRoomCards(); });
+    if (window.mainSocket.connected) requestMonopolyRooms();
+    else window.mainSocket.once('connect', requestMonopolyRooms);
+  } else {
+    window.addEventListener('main-socket:ready', () => {
+      const socket = window.mainSocket;
+      if (!socket) return;
+      socket.on('monopoly:rooms:list', rooms => { monopolyRooms = rooms || []; updateRoomCards(); });
+      requestMonopolyRooms();
+    }, { once: true });
+  }
   window.addEventListener('presence:list', event => renderFriends(event.detail || []));
   window.addEventListener('presence:user-online', () => renderFriends(window.onlineUsers || []));
   window.addEventListener('presence:user-offline', () => renderFriends(window.onlineUsers || []));

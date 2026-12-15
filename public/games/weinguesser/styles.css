@@ -447,3 +447,105 @@ body { font-size: 15px; }
 
 .scene-skip { flex: 0 0 auto; border: 1px solid var(--line); border-radius: 7px; padding: 6px 10px; color: var(--muted); background: rgba(17,26,25,.9); font: inherit; font-size: 12px; cursor: pointer; }
 .scene-skip:hover { color: var(--text); border-color: var(--accent); }
+
+
+
+/* Active Street View round: fit the viewport without page scrolling. */
+body:has(#gameScreen:not(.hidden)) { height:100dvh; min-height:0; overflow:hidden; }
+body:has(#gameScreen:not(.hidden)) .topbar { height:48px; min-height:48px; }
+body:has(#gameScreen:not(.hidden)) .game-screen { width:100%; height:calc(100dvh - 48px); min-height:0; padding:6px clamp(6px,1vw,14px); overflow:hidden; }
+body:has(#gameScreen:not(.hidden)) .game-toolbar { min-height:42px; padding:0 0 6px; gap:10px; }
+body:has(#gameScreen:not(.hidden)) .game-layout { flex:1; min-height:0; overflow:hidden; }
+body:has(#gameScreen:not(.hidden)) .scene-column,
+body:has(#gameScreen:not(.hidden)) .map-column { min-height:0; }
+body:has(#gameScreen:not(.hidden)) .scene-frame { min-height:0; height:100%; border-radius:6px; }
+body:has(#gameScreen:not(.hidden)) .game-footer,
+body:has(#gameScreen:not(.hidden)) .provider-footer { flex:0 0 auto; padding-top:5px; }
+@media(max-width:760px) {
+ body:has(#gameScreen:not(.hidden)) .topbar { height:40px; min-height:40px; }
+ body:has(#gameScreen:not(.hidden)) .game-screen { height:calc(100dvh - 40px); padding:4px; }
+ body:has(#gameScreen:not(.hidden)) .game-toolbar { min-height:34px; }
+ body:has(#gameScreen:not(.hidden)) .game-layout { display:flex; flex-direction:column; gap:5px; }
+ body:has(#gameScreen:not(.hidden)) .scene-frame { flex:1 1 auto; min-height:0; }
+ body:has(#gameScreen:not(.hidden)) .map-column { flex:0 0 clamp(120px,24dvh,190px); min-height:0; }
+}
+
+
+/* Active Street View round: fit the viewport without page scrolling. */
+body:has(#gameScreen:not(.hidden)) { height:100dvh; min-height:0; overflow:hidden; }
+body:has(#gameScreen:not(.hidden)) .topbar { height:48px; min-height:48px; }
+body:has(#gameScreen:not(.hidden)) .game-screen { width:100%; height:calc(100dvh - 48px); min-height:0; padding:6px clamp(6px,1vw,14px); overflow:hidden; }
+body:has(#gameScreen:not(.hidden)) .game-toolbar { min-height:42px; padding:0 0 6px; gap:10px; }
+body:has(#gameScreen:not(.hidden)) .play-layout { flex:1; min-height:0; overflow:hidden; }
+body:has(#gameScreen:not(.hidden)) .scene-column,
+body:has(#gameScreen:not(.hidden)) .map-column { min-height:0; }
+body:has(#gameScreen:not(.hidden)) .scene-frame { min-height:0; height:100%; border-radius:6px; }
+body:has(#gameScreen:not(.hidden)) .game-footer,
+body:has(#gameScreen:not(.hidden)) .provider-footer { flex:0 0 auto; padding-top:5px; }
+@media(max-width:760px) {
+ body:has(#gameScreen:not(.hidden)) .topbar { height:40px; min-height:40px; }
+ body:has(#gameScreen:not(.hidden)) .game-screen { height:calc(100dvh - 40px); padding:4px; }
+ body:has(#gameScreen:not(.hidden)) .game-toolbar { min-height:34px; }
+ body:has(#gameScreen:not(.hidden)) .play-layout { display:flex; flex-direction:column; gap:5px; }
+ body:has(#gameScreen:not(.hidden)) .scene-frame { flex:1 1 auto; min-height:0; }
+ body:has(#gameScreen:not(.hidden)) .map-column { flex:0 0 clamp(120px,24dvh,190px); min-height:0; }
+}
+
+
+/* v2 responsive corrections: scroll the location menu, never trap it in a nested list. */
+html, body { min-height:100%; overflow-x:hidden; overflow-y:auto; }
+body:has(#homeScreen:not(.hidden)) { height:auto; min-height:100dvh; overflow-y:auto; }
+body:has(#homeScreen:not(.hidden)) .home-screen { min-height:calc(100dvh - 68px); height:auto; overflow:visible; align-items:start; }
+body:has(#homeScreen:not(.hidden)) .hero-copy { position:relative; top:auto; }
+body:has(#homeScreen:not(.hidden)) .location-list { max-height:none; overflow:visible; }
+body:has(#gameScreen:not(.hidden)) { height:100dvh; min-height:0; overflow:hidden; }
+body:has(#gameScreen:not(.hidden)) .topbar { height:42px; min-height:42px; }
+body:has(#gameScreen:not(.hidden)) .game-screen { width:100%; height:calc(100dvh - 42px); min-height:0; padding:4px clamp(5px,1vw,12px); overflow:hidden; }
+body:has(#gameScreen:not(.hidden)) .game-toolbar { min-height:36px; padding:0 0 4px; gap:8px; }
+body:has(#gameScreen:not(.hidden)) .play-layout { flex:1; min-height:0; grid-template-columns:minmax(0,1.35fr) minmax(270px,.9fr); gap:8px; padding:5px 0; overflow:hidden; }
+body:has(#gameScreen:not(.hidden)) .scene-column,
+body:has(#gameScreen:not(.hidden)) .guess-column { min-height:0; overflow:hidden; }
+body:has(#gameScreen:not(.hidden)) .scene-heading,
+body:has(#gameScreen:not(.hidden)) .map-heading { height:30px; min-height:30px; flex-basis:30px; }
+body:has(#gameScreen:not(.hidden)) .scene-frame,
+body:has(#gameScreen:not(.hidden)) .map-wrap,
+body:has(#gameScreen:not(.hidden)) #guessMap { min-height:0; }
+body:has(#gameScreen:not(.hidden)) .scene-frame,
+body:has(#gameScreen:not(.hidden)) .map-wrap { flex:1 1 0; }
+body:has(#gameScreen:not(.hidden)) .scene-caption { padding-top:4px; }
+body:has(#gameScreen:not(.hidden)) .helper-panel { margin-top:4px; padding:5px 8px; }
+body:has(#gameScreen:not(.hidden)) .guess-controls { gap:7px; padding-top:6px; }
+body:has(#gameScreen:not(.hidden)) .guess-status { font-size:8px; }
+body:has(#gameScreen:not(.hidden)) .guess-button { min-width:0; min-height:48px; padding:0 16px; flex:0 0 auto; border:1px solid #d6f39c; border-radius:9px; color:#142012; background:linear-gradient(135deg,#d9f3a5,#a8d66d); box-shadow:0 5px 18px #a8d66d35; font-size:10px; letter-spacing:.08em; }
+body:has(#gameScreen:not(.hidden)) .guess-button:disabled { opacity:.45; filter:saturate(.5); }
+body:has(#gameScreen:not(.hidden)) .result-panel { margin-top:6px; padding:8px 10px; }
+body:has(#gameScreen:not(.hidden)) .result-distance { display:inline-flex; align-items:center; padding:7px 10px; border-radius:7px; color:#e7f5d4; background:#34472d; border:1px solid #a8d66d66; font-size:clamp(10px,1.5vh,13px); font-weight:800; }
+body:has(#gameScreen:not(.hidden)) .result-main { margin:3px 0 5px; }
+body:has(#gameScreen:not(.hidden)) .result-main strong { font-size:clamp(22px,3vh,30px); }
+body:has(#gameScreen:not(.hidden)) .game-footer { padding-top:4px; }
+@media (max-width:760px) {
+ body:has(#homeScreen:not(.hidden)) .home-screen { display:flex; flex-direction:column; gap:24px; padding:24px 16px 40px; }
+ body:has(#homeScreen:not(.hidden)) .hero-copy { max-width:none; padding-top:0; }
+ body:has(#homeScreen:not(.hidden)) .builder-card { width:100%; }
+ body:has(#homeScreen:not(.hidden)) .location-list { grid-template-columns:1fr; }
+ body:has(#gameScreen:not(.hidden)) .topbar { height:36px; min-height:36px; padding-inline:10px; }
+ body:has(#gameScreen:not(.hidden)) .game-screen { height:calc(100dvh - 36px); padding:3px 5px; }
+ body:has(#gameScreen:not(.hidden)) .game-toolbar { min-height:32px; }
+ body:has(#gameScreen:not(.hidden)) .play-layout { display:flex; flex-direction:column; gap:5px; }
+ body:has(#gameScreen:not(.hidden)) .scene-column { flex:1 1 48%; min-height:0; }
+ body:has(#gameScreen:not(.hidden)) .guess-column { flex:1 1 52%; min-height:0; }
+ body:has(#gameScreen:not(.hidden)) .scene-heading,
+ body:has(#gameScreen:not(.hidden)) .map-heading { height:24px; min-height:24px; flex-basis:24px; }
+ body:has(#gameScreen:not(.hidden)) .scene-frame { min-height:0; }
+ body:has(#gameScreen:not(.hidden)) .map-wrap { min-height:0; }
+ body:has(#gameScreen:not(.hidden)) .guess-controls { padding-top:4px; }
+ body:has(#gameScreen:not(.hidden)) .guess-button { min-height:40px; }
+ body:has(#gameScreen:not(.hidden)) .helper-panel { display:none; }
+ body:has(#gameScreen:not(.hidden)) .result-panel { max-height:24dvh; overflow:auto; }
+}
+@media (max-height:620px) and (min-width:761px) {
+ body:has(#gameScreen:not(.hidden)) .scene-heading,
+ body:has(#gameScreen:not(.hidden)) .map-heading { height:23px; flex-basis:23px; }
+ body:has(#gameScreen:not(.hidden)) .helper-panel { display:none; }
+ body:has(#gameScreen:not(.hidden)) .game-toolbar { min-height:28px; }
+}

@@ -52,7 +52,14 @@ function showToast(message, type = 'success') {
 export class ThemeManager {
   constructor(onThemeChangeCallback) {
     this.themes = {};
-    this.currentThemeKey = localStorage.getItem('app-theme') || 'supabase-dark';
+    const savedTheme = localStorage.getItem('app-theme');
+    // ASCII Art is the new default. Preserve every explicit non-default user choice.
+    this.currentThemeKey = (!savedTheme || savedTheme === 'supabase-dark')
+      ? 'default-ascii-art'
+      : savedTheme;
+    if (this.currentThemeKey === 'default-ascii-art' && savedTheme !== 'default-ascii-art') {
+      localStorage.setItem('app-theme', 'default-ascii-art');
+    }
     this.activeCategory = 'all';
     this.searchTerm = '';
     this.isInspectMode = false;
@@ -94,6 +101,16 @@ export class ThemeManager {
       }
     } catch (err) {
       this.themes = {
+        'default-ascii-art': {
+          name: 'DEFAULT (ASCII ART)',
+          category: 'retro',
+          hasCli: false,
+          showGrid: false,
+          dotColor: '#8bd5ff',
+          statusText: 'ASCII BACKGROUND // RANDOM SCENE',
+          stylesheet: 'themes/default-ascii-art.css',
+          module: 'default-ascii-art.js'
+        },
         'supabase-dark': {
           name: 'SUPABASE EMERALD',
           category: 'cli',

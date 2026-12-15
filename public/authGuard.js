@@ -29,18 +29,22 @@ export async function verifyPageSecurity() {
 
       const result = await res.json();
 
-      if (!res.ok || result.status !== 'success') {
-        console.error('Doğrulama başarısız:', result);
+      if (res.status === 401) {
         localStorage.removeItem('token');
-        window.location.href = '/login';
+        window.location.replace('/login?reason=session-expired');
+        return null;
+      }
+
+      if (!res.ok || result.status !== 'success') {
+        // A server/permission error is not proof of an expired login.
+        console.error('Profil doğrulaması tamamlanamadı:', result);
         return null;
       }
 
       return result.data.user;
     } catch (err) {
-      console.error('Ağ hatası veya geçersiz token:', err);
-      localStorage.removeItem('token');
-      window.location.href = '/login';
+      // Keep the token during temporary network failures.
+      console.error('Profil doğrulaması için ağ hatası:', err);
       return null;
     }
   }

@@ -1,0 +1,290 @@
+/* PULSE product detail refresh — appended overrides */
+.pd-redesign{--pd-accent:#c5ff4a;max-width:1440px;margin:0 auto;padding:0 clamp(18px,5vw,76px) 90px;color:var(--text,#f3f4ef)}
+.pd-topbar-redesign{min-height:88px!important;border-bottom:1px solid var(--line,rgba(255,255,255,.13))!important;display:grid!important;grid-template-columns:1fr auto 1fr!important;align-items:center!important}
+.pd-topbar-redesign .product-stock{justify-self:end}
+.pd-logo-lockup{display:flex!important;align-items:center;gap:11px;text-decoration:none;color:inherit!important}
+.pd-logo-mark{font:800 38px/.8 "Space Grotesk",sans-serif!important;letter-spacing:-5px;color:#f4f5ef!important}
+.pd-logo-mark span{color:var(--pd-accent)}
+.pd-logo-caption{font-size:8px;line-height:1.45;letter-spacing:1.8px;color:var(--muted,#999d91)}
+.pd-hero-layout{display:grid!important;grid-template-columns:minmax(0,1.12fr) minmax(360px,.88fr)!important;gap:clamp(34px,7vw,108px)!important;align-items:start!important;padding:clamp(36px,6vw,84px) 0 100px!important}
+.pd-gallery-redesign{min-width:0}
+.pd-main-image-redesign{position:relative!important;aspect-ratio:1/1.04!important;min-height:440px;background:radial-gradient(circle at 50% 40%,#25291e 0,#171914 48%,#10110f 100%)!important;border:1px solid rgba(255,255,255,.08);overflow:hidden}
+.pd-main-image-redesign>img{width:100%;height:100%;object-fit:contain!important;padding:7%!important;position:relative;z-index:1}
+.pd-image-watermark{position:absolute;right:5%;bottom:-10%;font:800 clamp(170px,27vw,360px)/.8 "Space Grotesk",sans-serif;color:rgba(197,255,74,.055);letter-spacing:-.12em;pointer-events:none}
+.pd-main-image-redesign .product-detail-index{z-index:2;left:20px;bottom:18px}
+.pd-gallery-thumbs{display:flex;gap:10px;margin-top:12px;overflow-x:auto}
+.pd-gallery-thumbs button{width:76px;height:76px;flex:0 0 76px;padding:5px;background:#171914;border:1px solid rgba(255,255,255,.13);cursor:pointer}
+.pd-gallery-thumbs button.active{border-color:var(--pd-accent);box-shadow:inset 0 0 0 1px var(--pd-accent)}
+.pd-gallery-thumbs img{width:100%;height:100%;object-fit:contain}
+.pd-purchase-redesign{position:sticky;top:28px;padding-top:16px!important;max-width:540px}
+.pd-purchase-redesign .product-detail-eyebrow{font-size:10px;letter-spacing:1.8px;color:var(--muted,#a4a79c)}
+.pd-purchase-redesign .product-detail-eyebrow span{color:var(--pd-accent);padding:0 7px}
+.pd-purchase-redesign .pd-brand{margin:42px 0 12px;color:var(--pd-accent);font-size:10px;letter-spacing:2.5px;font-weight:700}
+.pd-purchase-redesign h1{font:600 clamp(36px,4.4vw,64px)/.98 "Space Grotesk",sans-serif;letter-spacing:-.065em;margin:0;max-width:620px}
+.pd-purchase-redesign .product-detail-subtitle{margin:20px 0;color:var(--muted,#a5a89d);font-size:14px;line-height:1.75}
+.pd-purchase-redesign .product-detail-price{display:flex;align-items:center;gap:16px;margin:32px 0 18px;padding:22px 0;border-top:1px solid var(--line,rgba(255,255,255,.14));border-bottom:1px solid var(--line,rgba(255,255,255,.14))}
+.pd-purchase-redesign .product-detail-price strong{font:600 32px "Space Grotesk",sans-serif;letter-spacing:-1px}
+.pd-purchase-redesign .product-detail-price>span{font-size:9px;letter-spacing:1px;color:var(--pd-accent);border:1px solid rgba(197,255,74,.4);padding:7px 9px}
+.pd-purchase-redesign .product-description-short{font-size:13px;line-height:1.8;color:var(--muted,#a5a89d);margin:20px 0 30px}
+.pd-purchase-redesign .pd-variant{display:grid;gap:10px;margin:24px 0}
+.pd-purchase-redesign .pd-variant span,.pd-purchase-redesign .product-quantity-control>span,.pd-purchase-redesign .product-line-total>span{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted,#a5a89d)}
+.pd-purchase-redesign .pd-variant select{min-height:48px;background:#171914;color:inherit;border:1px solid var(--line,rgba(255,255,255,.18));padding:0 14px}
+.pd-purchase-redesign .product-buy-row{display:flex;justify-content:space-between;align-items:end;gap:20px;margin:28px 0}
+.pd-purchase-redesign .product-quantity-control>div{display:flex;align-items:center;margin-top:9px;border:1px solid var(--line,rgba(255,255,255,.2));height:44px}
+.pd-purchase-redesign .product-quantity-control button{height:42px;width:42px;border:0;background:transparent;color:inherit;font-size:20px;cursor:pointer}
+.pd-purchase-redesign .product-quantity-control output{min-width:34px;text-align:center;font-size:13px}
+.pd-purchase-redesign .product-line-total{text-align:right;display:grid;gap:9px}
+.pd-purchase-redesign .product-line-total strong{font:600 20px "Space Grotesk",sans-serif}
+.pd-purchase-redesign .product-add-button{min-height:58px!important;width:100%;background:var(--pd-accent)!important;color:#111!important;border:0!important;font-weight:800!important;letter-spacing:1.5px!important;display:flex!important;align-items:center;justify-content:space-between;padding:0 22px!important;cursor:pointer;transition:transform .2s,filter .2s}
+.pd-purchase-redesign .product-add-button:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.05)}
+.pd-purchase-redesign .product-add-button:disabled{opacity:.4;cursor:not-allowed}
+.pd-purchase-redesign .product-secure-note{font-size:10px;color:var(--muted,#92968b);letter-spacing:.5px}
+.pd-information-redesign{display:grid!important;grid-template-columns:minmax(240px,.7fr) minmax(0,1.3fr)!important;gap:clamp(30px,8vw,130px)!important;border-top:1px solid var(--line,rgba(255,255,255,.14));padding-top:56px!important}
+.pd-information-redesign .product-information-heading{position:sticky;top:32px;align-self:start}
+.pd-information-redesign .product-information-heading h2{font:600 clamp(28px,3vw,44px)/1.05 "Space Grotesk",sans-serif;letter-spacing:-.05em;margin:20px 0}
+.pd-information-redesign .product-information-heading h2 span{color:var(--pd-accent)}
+.pd-information-redesign .pd-intro{color:var(--muted,#9da094);font-size:13px;line-height:1.8}
+.pd-dynamic-accordions{min-width:0}
+.pd-dynamic-accordions .product-accordion{border-top:1px solid var(--line,rgba(255,255,255,.14))}
+.pd-dynamic-accordions .product-accordion:last-child{border-bottom:1px solid var(--line,rgba(255,255,255,.14))}
+.pd-dynamic-accordions .product-accordion>button{width:100%;min-height:68px;display:flex;justify-content:space-between;align-items:center;gap:20px;text-align:left;background:transparent;border:0;color:inherit;padding:12px 4px;cursor:pointer;font-size:12px;letter-spacing:.2px}
+.pd-dynamic-accordions .product-accordion>button b{font-size:20px;color:var(--pd-accent);font-weight:400}
+.pd-dynamic-accordions .product-accordion-content{padding:8px 4px 28px;color:var(--muted,#aeb1a6);font-size:13px;line-height:1.85}
+.pd-api-fields .pd-facts{display:grid;grid-template-columns:1fr;gap:0;margin:0}
+.pd-api-fields .pd-facts>div{display:grid;grid-template-columns:minmax(120px,.65fr) minmax(0,1.35fr);gap:20px;padding:13px 0;border-bottom:1px solid var(--line,rgba(255,255,255,.09))}
+.pd-api-fields .pd-facts>div:last-child{border-bottom:0}
+.pd-api-fields dt{color:var(--muted,#8f9487);font-size:11px}
+.pd-api-fields dd{margin:0;color:var(--text,#f3f4ef);font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.pd-no-details{padding:24px 4px;color:var(--muted,#9da094);font-size:13px}
+@media(max-width:850px){.pd-hero-layout{grid-template-columns:1fr!important;gap:32px!important;padding-top:28px!important}.pd-purchase-redesign{position:static;max-width:none}.pd-purchase-redesign .pd-brand{margin-top:28px}.pd-information-redesign{grid-template-columns:1fr!important;gap:24px!important}.pd-information-redesign .product-information-heading{position:static}.pd-main-image-redesign{min-height:0}.pd-main-image-redesign{aspect-ratio:1/1!important}}
+@media(max-width:520px){.pd-redesign{padding-left:16px;padding-right:16px}.pd-topbar-redesign{min-height:70px!important}.pd-topbar-redesign .product-back span{font-size:9px}.pd-logo-mark{font-size:31px!important}.pd-logo-caption{font-size:7px}.pd-topbar-redesign .product-stock{font-size:9px}.pd-purchase-redesign h1{font-size:42px}.pd-api-fields .pd-facts>div{grid-template-columns:1fr;gap:5px}.pd-purchase-redesign .product-detail-price strong{font-size:28px}}
+
+/* Larger typography and a more readable product information hierarchy. */
+.pd-logo-lockup { min-width: 0; justify-content: center; }
+.pd-logo-image {
+  display: block;
+  width: clamp(150px, 14vw, 184px);
+  height: 62px;
+  object-fit: contain;
+  object-position: center;
+}
+.app-shell.dark .pd-logo-image { filter: invert(1) brightness(1.12); }
+.app-shell.light .pd-logo-image { filter: none; }
+.pd-purchase-redesign h1 { font-size: clamp(40px, 4.8vw, 68px); line-height: 1.02; }
+.pd-purchase-redesign .product-detail-subtitle { font-size: 16px; line-height: 1.85; }
+.pd-purchase-redesign .product-detail-price strong { font-size: 36px; }
+.pd-dynamic-accordions .product-accordion > button { min-height: 76px; font-size: 15px; font-weight: 650; }
+.pd-dynamic-accordions .product-accordion-content { font-size: 16px; line-height: 1.9; }
+.pd-api-fields .pd-facts > div { padding: 17px 0; grid-template-columns: minmax(150px,.65fr) minmax(0,1.35fr); }
+.pd-api-fields dt { font-size: 14px; font-weight: 650; }
+.pd-api-fields dd { font-size: 15px; line-height: 1.8; }
+.pd-information-redesign .pd-intro { font-size: 15px; }
+.pd-no-details { font-size: 15px; }
+.pd-description-below {
+  display: grid;
+  grid-template-columns: minmax(180px,.55fr) minmax(0,1.45fr);
+  gap: clamp(24px,6vw,90px);
+  padding: 34px 0 56px;
+  border-top: 1px solid var(--line,rgba(255,255,255,.14));
+  border-bottom: 1px solid var(--line,rgba(255,255,255,.14));
+}
+.pd-description-label { color: var(--accent,#c5ff4a); font-size: 11px; font-weight: 750; letter-spacing: 1.7px; text-transform: uppercase; }
+.pd-description-below p { margin: 0; color: var(--text,#f4f5ef); font-size: 16px; line-height: 1.9; white-space: pre-wrap; }
+.app-shell.light .pd-description-below p { color: #181a15; }
+.app-shell.light .pd-description-label { color: #567d00; }
+.app-shell.light .pd-api-fields dt { color: #555b4d; }
+.app-shell.light .pd-api-fields dd,
+.app-shell.light .pd-dynamic-accordions .product-accordion-content,
+.app-shell.light .pd-no-details { color: #22251e; }
+.app-shell.light .pd-dynamic-accordions .product-accordion > button { color: #181a15; }
+@media (max-width: 700px) {
+  .pd-logo-image { width: 100px; height: 44px; }
+  .pd-description-below { grid-template-columns: 1fr; gap: 12px; padding: 26px 0 36px; }
+  .pd-description-below p { font-size: 15px; }
+  .pd-dynamic-accordions .product-accordion-content { font-size: 15px; }
+  .pd-api-fields .pd-facts > div { grid-template-columns: 1fr; gap: 5px; }
+}
+
+.pd-product-meta{display:flex;align-items:center;flex-wrap:wrap;gap:9px 14px;margin-top:14px;padding:13px 0;border-top:1px solid var(--line);font-size:11px}.pd-product-meta>span{color:var(--muted)}.pd-product-meta>strong{font-family:monospace;letter-spacing:.4px}.pd-product-meta>button{margin-left:auto;border:1px solid var(--line);background:transparent;color:var(--text);padding:9px 12px;font:inherit;cursor:pointer}.pd-product-meta>button:hover{border-color:var(--accent);color:var(--accent)}
+
+/* Product purchase actions and WhatsApp contact dialog */
+.pd-action-stack{display:grid;gap:10px;margin-top:18px}
+.pd-action-stack .product-add-button{margin-top:0}
+.pd-buy-now{min-height:58px;font-size:13px;letter-spacing:.08em}
+.pd-whatsapp-button{width:100%;min-height:54px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 20px;border:1px solid var(--accent);background:transparent;color:var(--text);font-size:12px;font-weight:800;letter-spacing:.055em;cursor:pointer;transition:background .18s ease,color .18s ease}
+.pd-whatsapp-button:hover{background:var(--accent);color:#14160f}
+.pd-contact-overlay{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.76);backdrop-filter:blur(9px)}
+.pd-contact-dialog{position:relative;width:min(100%,440px);padding:34px 30px 30px;border:1px solid var(--line);background:var(--surface,#171815);color:var(--text);text-align:center;box-shadow:0 28px 90px rgba(0,0,0,.4)}
+.pd-contact-close{position:absolute;top:12px;right:14px;width:36px;height:36px;border:1px solid var(--line);background:transparent;color:var(--text);font-size:25px;cursor:pointer}
+.pd-contact-dialog h2{margin:12px 0;font:600 27px "Space Grotesk",sans-serif}
+.pd-contact-dialog>p:not(.product-detail-eyebrow){color:var(--muted);font-size:14px;line-height:1.7}
+.pd-contact-qr{display:block;width:220px;height:220px;object-fit:contain;margin:22px auto 12px;padding:10px;background:#fff}
+.pd-contact-phone{display:block;font-size:19px;letter-spacing:.04em}
+.pd-contact-sku{display:flex;justify-content:space-between;gap:16px;margin:18px 0;padding:13px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);text-align:left}
+.pd-contact-sku span{color:var(--muted);font-size:10px;letter-spacing:.08em}
+.pd-contact-sku strong{font-size:13px}
+.pd-contact-link{display:flex;min-height:50px;align-items:center;justify-content:center;padding:0 16px;background:var(--accent);color:#14160f;text-decoration:none;font-size:12px;font-weight:800;letter-spacing:.06em}
+.pd-contact-missing{padding:18px;background:rgba(255,180,70,.08)}
+@media(max-width:520px){.pd-contact-dialog{padding:30px 20px 22px}.pd-contact-dialog h2{font-size:23px}.pd-contact-qr{width:190px;height:190px}}
+
+/* Live inventory state beside the purchase action. */
+.pd-stock-status{display:flex;align-items:center;gap:12px;min-height:58px;margin:24px 0 0;padding:12px 15px;border:1px solid rgba(157,220,84,.28);background:rgba(157,220,84,.075);color:var(--text,#f3f4ef)}
+.pd-stock-status-dot{width:10px;height:10px;flex:0 0 10px;border-radius:50%;background:#9ddc54;box-shadow:0 0 0 4px rgba(157,220,84,.12)}
+.pd-stock-status-copy{display:flex;flex:1;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+.pd-stock-status-copy strong{font-size:12px;font-weight:700;line-height:1.5}
+.pd-stock-status-copy small{flex:0 0 auto;color:var(--muted,#a5a89d);font-size:11px}
+.pd-stock-status.is-low{border-color:rgba(230,174,75,.35);background:rgba(230,174,75,.08)}
+.pd-stock-status.is-low .pd-stock-status-dot{background:#e6ae4b;box-shadow:0 0 0 4px rgba(230,174,75,.13)}
+.pd-stock-status.is-waiting{border-color:rgba(232,112,98,.35);background:rgba(232,112,98,.08)}
+.pd-stock-status.is-waiting .pd-stock-status-dot{background:#e87868;box-shadow:0 0 0 4px rgba(232,120,104,.13)}
+.pd-purchase-redesign .product-quantity-control button:disabled{opacity:.35;cursor:not-allowed}
+@media(max-width:520px){.pd-stock-status{margin-top:20px;padding:11px 12px}.pd-stock-status-copy{align-items:flex-start;flex-direction:column;gap:2px}.pd-stock-status-copy strong{font-size:11px}}
+
+@media(max-width:520px){.pd-logo-image{width:104px;height:44px}}
+
+/* Larger, tightly-cropped logo in the product page header. */
+.pd-logo-image { width: clamp(180px, 17vw, 220px); height: 72px; }
+@media (max-width: 700px) { .pd-logo-image { width: 142px; height: 54px; } }
+
+/* Product detail favorite action, aligned with the product category line. */
+.pd-title-tools{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
+.pd-title-tools .product-detail-eyebrow{margin:0;min-width:0}
+.pd-favorite-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:38px;padding:0 12px;border:1px solid var(--line);background:transparent;color:var(--text);font:700 9px/1 "DM Sans",sans-serif;letter-spacing:.07em;cursor:pointer;transition:border-color .18s ease,color .18s ease,background .18s ease}
+.pd-favorite-button>span:first-child{font-size:18px;line-height:1}
+.pd-favorite-button:hover,.pd-favorite-button.is-favorite{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.pd-favorite-button:disabled{opacity:.6;cursor:wait}
+@media(max-width:520px){.pd-title-tools{align-items:flex-start;flex-direction:column;gap:12px}.pd-favorite-button{min-height:42px}}
+
+.pd-stock-notify-button{width:100%;min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:0 18px;border:1px solid var(--accent);background:transparent;color:var(--accent);font-size:11px;font-weight:800;letter-spacing:.8px;cursor:pointer;transition:background .2s ease,color .2s ease,border-color .2s ease}
+.pd-stock-notify-button:hover:not(:disabled){background:var(--accent);color:var(--accent-ink)}
+.pd-stock-notify-button:disabled{opacity:.68;cursor:default}
+.pd-stock-notify-message{margin:0;color:#e28a83;font-size:12px;line-height:1.55}
+.pd-stock-notify-message.is-success{color:var(--accent)}
+.pd-contact-username{display:grid;gap:8px;padding:13px 16px;border:1px solid var(--line-color);background:var(--surface-raised);text-align:center}
+.pd-contact-username>span{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:1px}
+.pd-contact-username>strong{color:var(--text);font-size:20px;letter-spacing:.4px}
+.pd-contact-username button{justify-self:center;border:1px solid var(--line-color);background:transparent;color:var(--text);padding:9px 12px;font-size:10px;font-weight:800;letter-spacing:.7px;cursor:pointer}
+
+
+/* WhatsApp dialog is portaled to body so transformed product-page ancestors
+   cannot constrain or clip the fixed overlay, especially on mobile. */
+.pd-contact-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: max(20px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
+  background: rgba(0, 0, 0, .82);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.pd-contact-dialog {
+  width: min(100%, 520px);
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  margin: auto;
+  padding: 42px clamp(20px, 5vw, 36px) 30px;
+  flex: 0 0 auto;
+}
+.pd-contact-qr {
+  width: min( min( min(100%, 320px), 58vw), 320px);
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  margin: 22px auto 16px;
+  padding: 12px;
+  background: #fff;
+}
+@media (max-width: 600px) {
+  .pd-contact-overlay {
+    align-items: stretch;
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  }
+  .pd-contact-dialog {
+    width: 100%;
+    min-height: 100%;
+    max-height: none;
+    border: 0;
+    padding: 64px 22px max(28px, env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .pd-contact-qr {
+    width: min(72vw, 300px);
+    max-width: 100%;
+    margin: 24px auto 18px;
+  }
+  .pd-contact-close {
+    position: fixed;
+    top: max(14px, env(safe-area-inset-top));
+    right: 16px;
+    z-index: 2;
+  }
+}
+
+
+/* Product gallery: clear left/right navigation on desktop and mobile. */
+.pd-main-image-redesign { touch-action: pan-y; }
+.pd-gallery-arrow {
+  position: absolute;
+  z-index: 4;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255,255,255,.28);
+  border-radius: 50%;
+  background: rgba(12,14,10,.62);
+  color: #fff;
+  font: 300 32px/1 Arial,sans-serif;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: background .18s ease, border-color .18s ease, transform .18s ease;
+}
+.pd-gallery-arrow:hover { background: var(--pd-accent); border-color: var(--pd-accent); color: #111; }
+.pd-gallery-arrow-prev { left: 14px; }
+.pd-gallery-arrow-next { right: 14px; }
+.pd-gallery-count {
+  position: absolute;
+  z-index: 4;
+  right: 16px;
+  bottom: 16px;
+  padding: 7px 10px;
+  border: 1px solid rgba(255,255,255,.18);
+  background: rgba(12,14,10,.68);
+  color: #fff;
+  font: 600 10px/1 "DM Sans",sans-serif;
+  letter-spacing: .08em;
+}
+@media (max-width: 600px) {
+  .pd-gallery-arrow { width: 36px; height: 36px; font-size: 28px; }
+  .pd-gallery-arrow-prev { left: 9px; }
+  .pd-gallery-arrow-next { right: 9px; }
+  .pd-gallery-count { right: 10px; bottom: 10px; }
+}
+
+
+/* Soft Apple-like gallery transition: gentle blur, fade and a subtle scale settle. */
+.pd-main-image-redesign .pd-gallery-image-transition {
+  animation: pd-gallery-image-reveal 720ms cubic-bezier(.22,.72,.18,1) both;
+  will-change: opacity, filter, transform;
+}
+@keyframes pd-gallery-image-reveal {
+  from { opacity: 0; filter: blur(13px); transform: scale(1.018); }
+  55% { opacity: .78; filter: blur(3px); transform: scale(1.006); }
+  to { opacity: 1; filter: blur(0); transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pd-main-image-redesign .pd-gallery-image-transition { animation: none; }
+}

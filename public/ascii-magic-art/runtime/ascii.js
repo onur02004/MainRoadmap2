@@ -23,7 +23,7 @@ import { play, withParams } from "./player.js";
 const BASE = new URL(/\/runtime\/[^/]*$/.test(new URL(import.meta.url).pathname) ? "../" : ".", import.meta.url).href;
 
 class AsciiArt extends HTMLElement {
-  static get observedAttributes() { return ["piece", "speed", "still", "size", "bg", "look", "chars", "mono", "contrast", "dot-size", "steps", "density", "all"]; }
+  static get observedAttributes() { return ["piece", "speed", "still", "size", "bg", "look", "chars", "mono", "contrast", "dot-size", "steps", "density", "all", "max-fps"]; }
   connectedCallback() { this.start(); }
   disconnectedCallback() { this.stop?.(); }
   attributeChangedCallback() { if (this.isConnected) this.start(); }
@@ -50,6 +50,7 @@ class AsciiArt extends HTMLElement {
       for (const k of Object.keys(P)) if (this.hasAttribute(k)) values[k] = this.getAttribute(k);
       this.stop = play(this.pre, withParams(mod, values), {
         speed: parseFloat(this.getAttribute("speed")) || 1,
+        maxFps: Math.max(8, Math.min(60, parseInt(this.getAttribute("max-fps"), 10) || 60)),
         still: this.hasAttribute("still") || undefined,
         look: {
           look: this.getAttribute("look") || undefined,

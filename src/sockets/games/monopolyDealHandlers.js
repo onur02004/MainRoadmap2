@@ -126,13 +126,14 @@ function publicPlayers(room) {
 
 function publicRoomList() {
   return [...rooms.values()]
-    .filter(room => room.status === 'waiting')
+    .filter(room => ['waiting', 'playing'].includes(room.status))
     .map(room => ({
       code: room.code,
       gameKey: GAME_KEY,
       status: room.status,
       playerCount: room.players.length,
       maxPlayers: MAX_PLAYERS,
+      roomName: room.name || null,
       players: room.players.map(player => ({ name: player.name, connected: player.connected }))
     }));
 }

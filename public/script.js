@@ -717,13 +717,15 @@ function initTimestamps() {
 
 function initScrollOpacityController() {
   const bgLayer = document.getElementById("bgGridLayer");
+  if (!bgLayer) return;
+  let wasScrolled = false;
+
   window.addEventListener("scroll", () => {
-    if (window.scrollY > 80) {
-      bgLayer?.classList.add("scrolled-down");
-    } else {
-      bgLayer?.classList.remove("scrolled-down");
-    }
-  });
+    const isScrolled = window.scrollY > 80;
+    if (isScrolled === wasScrolled) return;
+    wasScrolled = isScrolled;
+    bgLayer.classList.toggle("scrolled-down", isScrolled);
+  }, { passive: true });
 }
 
 function scrollToTerminalBottom() {
@@ -873,6 +875,9 @@ export function appendTerminalLog(text, isHighlight = false) {
 }
 
 function initLiveTelemetrySimulation() {
+  // Decorative telemetry adds no value on narrow screens and only causes DOM churn.
+  if (window.matchMedia("(max-width: 700px)").matches) return;
+
   const restEl = document.getElementById("metricRest");
   const poolEl = document.getElementById("metricPool");
   const poolBar = document.getElementById("poolBar");
@@ -902,8 +907,11 @@ function initLiveTelemetrySimulation() {
 // Spotify Arkadaş Aktivitesi Canlı Takip Motoru
 function startLiveFriendsSpotifySync() {
   if (friendActivityPollTimer) clearInterval(friendActivityPollTimer);
+  // The Spotify tile grid is hidden on mobile; do not poll or rebuild it there.
+  if (window.matchMedia("(max-width: 700px)").matches) return;
 
   const fetchActivity = async () => {
+    if (document.hidden) return;
     const token = localStorage.getItem("token");
     if (!token) return;
 
@@ -933,7 +941,7 @@ function startLiveFriendsSpotifySync() {
   };
 
   fetchActivity();
-  friendActivityPollTimer = setInterval(fetchActivity, 15000);
+  friendActivityPollTimer = setInterval(fetchActivity, 30000);
 }
 
 function renderCurrentGrid() {
