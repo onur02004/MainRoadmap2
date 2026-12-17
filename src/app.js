@@ -47,6 +47,7 @@ app.get('/account.html', protect, (req, res) => res.sendFile(path.join(privatePa
 app.get('/spotifyStatus.html', protect, (req, res) => res.sendFile(path.join(privatePagePath, 'spotifyStatus.html')));
 app.get('/admin/admin.html', protect, restrictTo('ADMIN'), (req, res) => res.sendFile(path.join(privatePagePath, 'admin/admin.html')));
 app.get('/games/games.html', protect, (req, res) => res.sendFile(path.join(privatePagePath, 'games/games.html')));
+app.get(['/games/music', '/games/music/'], protect, (req, res) => res.sendFile(path.join(privatePagePath, 'games/music/index.html')));
 
 // Playable game bundles are public static assets. The games catalogue above stays protected.
 app.use('/games', createGameStaticMiddleware(privatePagePath, {
