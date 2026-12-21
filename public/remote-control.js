@@ -16,13 +16,25 @@ let toastTimer;
 const diagnostics = [];
 
 function tokenHeaders() {
+  // The application stores this compatibility marker after cookie-based login.
+  // It is NOT a JWT and must never be sent as a Bearer token.
   const token = localStorage.getItem('token');
-  return token ? { Authorization: `Bearer ${token}` } : {};
+  if (!token || ['null', 'undefined', 'cookie-session'].includes(token.trim().toLowerCase())) {
+    return {};
+  }
+  return { Authorization: `Bearer ${token.trim()}` };
 }
+
 async function api(path, options = {}) {
   const response = await fetch(`${API}${path}`, {
     ...options,
-    headers: { ...tokenHeaders(), ...(options.body ? {'Content-Type':'application/json'} : {}), ...(options.headers || {}) },
+    // The real JWT is HttpOnly, so the browser must attach the session cookie.
+    credentials: 'same-origin',
+    headers: {
+      ...tokenHeaders(),
+      ...(options.body ? {'Content-Type':'application/json'} : {}),
+      ...(options.headers || {})
+    },
     cache: 'no-store'
   });
   const payload = await response.json().catch(() => ({}));
