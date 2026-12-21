@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="tr" data-protected>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0d12">
+  <title>Remote LED Control</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/remote-control.css">
+  <script type="module" src="/remote-control.js"></script>
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <main class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="/account" aria-label="Hesaba dön"><span class="brand-mark"><span></span><span></span><span></span></span><span>REMOTE<span class="brand-muted"> / LIGHT</span></span></a>
+      <div class="connection-pill" id="connectionPill"><i></i><span id="connectionText">Bağlanıyor</span></div>
+    </header>
+
+    <section class="intro">
+      <p class="eyebrow">PERSONAL DEVICE · PI 5 / GPIO 13</p>
+      <h1>Light, <em>your way.</em></h1>
+      <p class="intro-copy">Ortamın ışığını tek dokunuşla değiştir.</p>
+    </section>
+
+    <section class="control-card power-card" aria-label="Güç kontrolü">
+      <div class="card-heading"><div><span class="section-kicker">01 / POWER</span><h2>LED şeridi</h2></div><span class="power-state" id="powerState">KAPALI</span></div>
+      <div class="power-row">
+        <div class="power-orb" id="powerOrb"><span class="power-glyph">⏻</span></div>
+        <div class="power-copy"><strong id="powerTitle">Işıklar kapalı</strong><span id="powerSubtitle">Hazır olduğunda açabilirsin.</span></div>
+        <button class="power-toggle" id="powerToggle" type="button" aria-label="LED ışıklarını aç veya kapat"><span></span></button>
+      </div>
+      <div class="power-actions"><button class="primary-button" id="onButton" type="button">Aç</button><button class="secondary-button" id="offButton" type="button">Kapat</button></div>
+    </section>
+
+    <section class="control-card brightness-card">
+      <div class="card-heading"><div><span class="section-kicker">02 / INTENSITY</span><h2>Parlaklık</h2></div><output id="brightnessValue">15%</output></div>
+      <input id="brightnessSlider" class="brightness-slider" type="range" min="1" max="20" value="15" step="1" aria-label="Parlaklık">
+      <div class="range-labels"><span>Yumuşak</span><span>Güvenli üst sınır · 20%</span></div>
+    </section>
+
+    <section class="control-card color-card">
+      <div class="card-heading"><div><span class="section-kicker">03 / COLOR</span><h2>Rengini seç</h2></div><span class="rgb-label" id="rgbLabel">255 · 147 · 65</span></div>
+      <div class="color-preview" id="colorPreview"><div class="preview-glow"></div><div class="preview-meta"><span>ŞU ANKİ RENK</span><strong id="colorName">Warm Amber</strong></div></div>
+      <div class="preset-grid" id="presetGrid">
+        <button class="preset active" data-name="Warm Amber" data-color="#ff9341" type="button"><i style="--swatch:#ff9341"></i><span>Warm amber</span></button>
+        <button class="preset" data-name="Candlelight" data-color="#ffb45f" type="button"><i style="--swatch:#ffb45f"></i><span>Candlelight</span></button>
+        <button class="preset" data-name="Soft White" data-color="#ffd28c" type="button"><i style="--swatch:#ffd28c"></i><span>Soft white</span></button>
+        <button class="preset" data-name="Ice Blue" data-color="#508cff" type="button"><i style="--swatch:#508cff"></i><span>Ice blue</span></button>
+        <button class="preset" data-name="Lavender" data-color="#a032ff" type="button"><i style="--swatch:#a032ff"></i><span>Lavender</span></button>
+        <button class="preset" data-name="Rose" data-color="#ff468c" type="button"><i style="--swatch:#ff468c"></i><span>Rose</span></button>
+      </div>
+      <div class="custom-color-row"><label for="customColor">Özel renk</label><input id="customColor" type="color" value="#ff9341"><button id="applyCustomColor" class="small-button" type="button">Uygula</button></div>
+      <div class="history-block"><div class="history-heading"><span>SON KULLANILANLAR</span><button id="clearHistory" type="button">Temizle</button></div><div id="colorHistory" class="history-swatches"><span class="empty-history">Henüz renk geçmişi yok.</span></div></div>
+    </section>
+
+    <section class="status-section" id="systemStatus">
+      <div class="status-intro"><span class="section-kicker">04 / SYSTEM MONITOR</span><h2>Her şey yolunda mı?</h2><p>Durum otomatik olarak yenilenir.</p></div>
+      <div class="status-grid">
+        <article class="status-tile"><span class="tile-icon">◉</span><span class="tile-label">LED agent</span><strong id="agentStatus">Kontrol ediliyor</strong><small id="agentDetail">Pi üzerindeki servis</small></article>
+        <article class="status-tile"><span class="tile-icon">⌁</span><span class="tile-label">GPIO pin 13</span><strong id="gpioStatus">Kontrol ediliyor</strong><small id="gpioDetail">Fiziksel pin 33</small></article>
+        <article class="status-tile"><span class="tile-icon">▦</span><span class="tile-label">LED şeridi</span><strong id="ledStatus">—</strong><small id="ledDetail">200 toplam · 168 aktif</small></article>
+        <article class="status-tile"><span class="tile-icon">◷</span><span class="tile-label">Son yanıt</span><strong id="lastSeen">—</strong><small id="pollDetail">Otomatik kontrol</small></article>
+      </div>
+      <div class="diagnostics-card"><div class="diagnostics-heading"><div><span class="section-kicker">DIAGNOSTICS</span><h3>Sistem günlükleri</h3></div><span class="log-count" id="logCount">0</span></div><div id="diagnosticsList" class="diagnostics-list"><div class="log-empty">Henüz hata veya uyarı yok.</div></div></div>
+      <p class="footnote">GPIO durumu yazılımsal olarak okunur. LED'lerin fiziksel ışık çıkışı ayrıca ölçülmez.</p>
+    </section>
+    <footer><span>REMOTE LIGHT CONTROL</span><span>PRIVATE SESSION · 330NUR</span></footer>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

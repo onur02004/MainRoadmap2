@@ -4365,6 +4365,8 @@ data-preview-url="${spotify}"
 data-preview-uri="${escapeHtml(item.uri || '')}"
 data-preview-comment="${escapeHtml(item.comment || '')}"
 data-preview-rating="${Number(item.sharerRating || 0)}"
+data-community-rating="${Number(item.communityRating || 0)}"
+data-community-rating-count="${Number(item.communityRatingCount || 0)}"
       data-preview-genres="${escapeHtml(artistGenres)}"
       data-preview-bio="${escapeHtml(String(artistDescription))}"
     >
@@ -4625,7 +4627,7 @@ data-preview-rating="${Number(item.sharerRating || 0)}"
 
           <!-- RATING -->
 
-          <div class="compact-rating-badge">
+          <div class="compact-rating-badge" role="button" tabindex="0" data-open-rating-detail="true" data-no-preview="true" aria-label="Kullanıcı puanlarını ve şarkı detaylarını göster">
 
             <!-- PAYLAŞANIN KENDİ PUANI -->
 
@@ -4692,7 +4694,7 @@ data-preview-rating="${Number(item.sharerRating || 0)}"
                   <span class="rating-popup-eyebrow">YOUR TAKE</span>
                   <span class="mini-popup-title">Rate this song</span>
                 </div>
-                <span class="rating-popup-outof">/ 1-0</span>
+                <span class="rating-popup-outof">/ 100</span>
               </div>
 
               <div class="rating-score-stage" id="ratingStage-${escapeHtml(String(item.id))}">
@@ -6101,6 +6103,135 @@ function prepareImage(img) {
     img.classList.add("image-loaded");
   }, { once: true });
 }
+
+
+
+/* =========================================================
+   COMMUNITY RATING DETAIL
+   Opens independently from the full song-preview modal.
+   ========================================================= */
+(() => {
+  const backdrop = document.getElementById('ratingDetailBackdrop');
+  if (!backdrop || backdrop.dataset.initialized === 'true') return;
+  backdrop.dataset.initialized = 'true';
+
+  const byId = id => document.getElementById(id);
+  const closeButton = byId('ratingDetailClose');
+  const cover = byId('ratingDetailCover');
+  const title = byId('ratingDetailTitle');
+  const artist = byId('ratingDetailArtist');
+  const average = byId('ratingDetailAverage');
+  const count = byId('ratingDetailCount');
+  const total = byId('ratingDetailTotal');
+  const spotify = byId('ratingDetailSpotify');
+  const list = byId('ratingDetailList');
+
+  function close() {
+    backdrop.classList.remove('is-open');
+    backdrop.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('rating-detail-open');
+    spotify.replaceChildren();
+  }
+
+  function open(card) {
+    if (!card) return;
+    title.textContent = card.dataset.previewTitle || 'Bilinmeyen Şarkı';
+    artist.textContent = card.dataset.previewArtist || 'Bilinmeyen Sanatçı';
+    cover.src = card.dataset.previewCover || '';
+    cover.alt = `${title.textContent} albüm kapağı`;
+    cover.style.display = card.dataset.previewCover ? 'block' : 'none';
+
+    const avg = Number(card.dataset.communityRating || 0);
+    const votes = Number(card.dataset.communityRatingCount || 0);
+    average.textContent = avg > 0 ? avg.toFixed(1) : '—';
+    count.textContent = votes ? `${votes} topluluk oyu` : 'Henüz oy yok';
+
+    const trackUri = card.dataset.previewUri || card.dataset.previewUrl || '';
+    const match = trackUri.match(/(?:spotify:track:|open\.spotify\.com\/track\/)([a-zA-Z0-9]+)/);
+    spotify.replaceChildren();
+    if (match) {
+      const iframe = document.createElement('iframe');
+      iframe.title = `${title.textContent} Spotify oynatıcı`;
+      iframe.src = `https://open.spotify.com/embed/track/${match[1]}?theme=0`;
+      iframe.loading = 'lazy';
+      iframe.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
+      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+      iframe.style.width = '100%';
+      iframe.style.height = '152px';
+      iframe.style.border = '0';
+      iframe.style.borderRadius = '12px';
+      spotify.appendChild(iframe);
+    } else {
+      const empty = document.createElement('div');
+      empty.className = 'rating-detail-player-empty';
+      empty.textContent = 'Bu paylaşım için Spotify parça bağlantısı bulunamadı.';
+      spotify.appendChild(empty);
+    }
+
+    const sourceList = card.querySelector('.rating-voters-list');
+    const rows = sourceList ? Array.from(sourceList.querySelectorAll('.rating-voter-row')) : [];
+    list.replaceChildren();
+    if (!rows.length) {
+      const empty = document.createElement('div');
+      empty.className = 'rating-detail-empty';
+      empty.textContent = 'Henüz bu parçaya puan verilmemiş.';
+      list.appendChild(empty);
+    } else {
+      rows.forEach(row => {
+        const name = row.querySelector('.rating-voter-name')?.textContent?.trim() || 'Kullanıcı';
+        const scoreText = row.querySelector('.rating-voter-score')?.textContent?.trim() || '—';
+        const initial = name.trim().charAt(0).toLocaleUpperCase('tr-TR') || 'U';
+        const entry = document.createElement('div');
+        entry.className = 'rating-detail-person';
+        const avatar = document.createElement('div');
+        avatar.className = 'rating-detail-avatar';
+        avatar.textContent = initial;
+        const identity = document.createElement('div');
+        identity.className = 'rating-detail-person-copy';
+        const personName = document.createElement('strong');
+        personName.textContent = name;
+        const caption = document.createElement('span');
+        caption.textContent = 'Topluluk puanı';
+        identity.append(personName, caption);
+        const score = document.createElement('strong');
+        score.className = 'rating-detail-person-score';
+        score.textContent = scoreText.replace('/100', '').trim();
+        const unit = document.createElement('small');
+        unit.textContent = '/100';
+        score.appendChild(unit);
+        entry.append(avatar, identity, score);
+        list.appendChild(entry);
+      });
+    }
+    total.textContent = `${rows.length} kişi`;
+    backdrop.classList.add('is-open');
+    backdrop.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('rating-detail-open');
+    closeButton?.focus();
+  }
+
+  document.addEventListener('click', event => {
+    const trigger = event.target.closest('[data-open-rating-detail]');
+    if (trigger) {
+      event.preventDefault();
+      event.stopPropagation();
+      open(trigger.closest('.feed-card'));
+      return;
+    }
+    if (event.target === backdrop || event.target.closest('#ratingDetailClose')) close();
+  });
+
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && backdrop.classList.contains('is-open')) close();
+    if ((event.key === 'Enter' || event.key === ' ') &&
+        event.target.closest('[data-open-rating-detail]')) {
+      event.preventDefault();
+      open(event.target.closest('[data-open-rating-detail]').closest('.feed-card'));
+    }
+  });
+
+  closeButton?.addEventListener('click', close);
+})();
 
 
 /* =========================================================

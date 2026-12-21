@@ -1,0 +1,21 @@
+[Unit]
+Description=Private Raspberry Pi 5 WS2812B LED control agent
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/remote-led-agent
+EnvironmentFile=/etc/remote-led-agent.env
+ExecStart=/usr/bin/python3 /opt/remote-led-agent/led_agent.py
+Restart=always
+RestartSec=2
+StartLimitIntervalSec=0
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/remote-led
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

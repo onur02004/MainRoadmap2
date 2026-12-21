@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#fff9ed">
+  <title>Music Arcade · Song Manager</title>
+  <link rel="stylesheet" href="/games/music/admin/admin.css">
+  <script src="/games/music/admin/admin.js" defer></script>
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <a class="brand" href="/games/music/"><span class="brand-mark">♫</span><span>MAINROADMAP <small>MUSIC ARCADE</small></span></a>
+    <div class="top-actions"><span class="admin-pill"><i></i> ADMIN MODE</span><a class="back-link" href="/games/music/">← Oyuna dön</a></div>
+  </header>
+  <main class="page-shell">
+    <section class="intro">
+      <div><div class="eyebrow">MUSIC ARCADE / CONTROL ROOM</div><h1>Şarkı <em>kataloğu.</em></h1><p>Oyunlarda kullanılacak parçaları ekle, düzenle ve yönet.</p></div>
+      <button class="add-button" id="newTrackBtn" type="button"><span>＋</span> Yeni şarkı ekle</button>
+    </section>
+    <section class="summary-row">
+      <article class="summary-card"><span>KATALOGDAKİ ŞARKILAR</span><strong id="totalCount">—</strong><small>Toplam kayıt</small></article>
+      <article class="summary-card"><span>AKTİF ŞARKILAR</span><strong id="activeCount">—</strong><small>Oyunlarda kullanılabilir</small></article>
+      <article class="summary-card summary-note"><span>İPUCU</span><strong>♫</strong><small>Spotify ve YouTube linklerini ekle. Oyun modları bu bilgileri kullanabilir.</small></article>
+    </section>
+    <section class="workspace">
+      <div class="catalog-panel">
+        <div class="panel-head"><div><div class="eyebrow">YOUR COLLECTION</div><h2>Şarkıların</h2></div><label class="search-wrap"><span>⌕</span><input id="searchInput" type="search" placeholder="Şarkı veya sanatçı ara…"></label></div>
+        <div id="trackList" class="track-list"><div class="loading">Katalog yükleniyor…</div></div>
+      </div>
+      <aside class="editor-panel" id="editorPanel">
+        <div class="editor-head"><div><div class="eyebrow" id="editorEyebrow">NEW TRACK</div><h2 id="editorTitle">Yeni şarkı</h2></div><button class="close-button" id="closeEditor" type="button" aria-label="Kapat">×</button></div>
+        <form id="trackForm">
+          <input type="hidden" id="trackId">
+          <div class="cover-field">
+            <div class="cover-preview" id="coverPreview"><span>♫</span></div>
+            <div class="cover-controls"><b>Albüm kapağı</b><small>JPG, PNG veya WEBP · Maks. 4 MB</small><label class="upload-button" for="coverFile">Görsel yükle</label><input id="coverFile" type="file" accept="image/jpeg,image/png,image/webp" hidden><div class="cover-url-wrap"><input id="coverUrl" type="url" placeholder="veya kapak görseli URL'si"></div></div>
+          </div>
+          <div class="field-grid">
+            <label class="field"><span>ŞARKI ADI <i>*</i></span><input id="title" required maxlength="240" placeholder="Örn. Blinding Lights"></label>
+            <label class="field"><span>SANATÇI <i>*</i></span><input id="artist" required maxlength="240" placeholder="Örn. The Weeknd"></label>
+          </div>
+          <div class="field genre-admin-field"><span>MÜZİK TÜRLERİ <i>*</i></span><small>Bir şarkıya birden fazla tür atayabilirsin. Oyuncular bu türlerden seçim yapabilecek.</small><div class="genre-admin-grid" id="adminGenreGrid"><span class="loading">Türler yükleniyor…</span></div></div>
+          <label class="field"><span>YOUTUBE LİNKİ</span><input id="youtubeUrl" type="url" placeholder="https://www.youtube.com/watch?v=..."></label>
+          <label class="field"><span>SPOTIFY LİNKİ</span><input id="spotifyUrl" type="url" placeholder="https://open.spotify.com/track/..."></label>
+          <label class="field"><span>LYRICS / ŞARKI SÖZLERİ</span><textarea id="lyrics" rows="5" placeholder="Şarkı sözlerini buraya ekle…"></textarea><small>Bu metin Guess Lyrics ve Finish Lyrics gibi modlarda kullanılabilir.</small></label>
+          <div class="field-grid timing-grid">
+            <label class="field"><span>BAŞLANGIÇ SANİYESİ</span><div class="number-field"><input id="startSeconds" type="number" min="0" max="3600" value="0"><span>sec</span></div><small>Intro / başlangıç noktası</small></label>
+            <label class="field"><span>NAKARAT SANİYESİ</span><div class="number-field"><input id="chorusSeconds" type="number" min="0" max="3600" value="0"><span>sec</span></div><small>Nakaratın başladığı nokta</small></label>
+          </div>
+          <label class="active-toggle"><input id="isActive" type="checkbox" checked><span class="toggle-ui"></span><span><b>Oyunda aktif</b><small>Kapalıysa oyuncuların kataloğunda görünmez.</small></span></label>
+          <div class="form-error" id="formError" hidden></div>
+          <div class="form-actions"><button class="cancel-button" id="cancelEdit" type="button">Vazgeç</button><button class="save-button" id="saveTrack" type="submit">Şarkıyı kaydet <span>↗</span></button></div>
+        </form>
+      </aside>
+    </section>
+    <footer><span>MAINROADMAP2 · MUSIC ARCADE</span><span>CURATE THE SOUNDTRACK.</span><a href="/games/music/">OYUNA DÖN ↗</a></footer>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

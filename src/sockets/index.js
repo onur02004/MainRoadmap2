@@ -14,6 +14,7 @@ import { registerDeviceHandlers } from './devices/deviceHandlers.js';
 import { registerWhoWouldHandlers } from './games/whoWouldHandlers.js';
 import { registerWorldHandlers } from './world/worldHandlers.js';
 import { registerMonopolyDealHandlers } from './games/monopolyDealHandlers.js';
+import { registerMusicHandlers } from './games/musicHandlers.js';
 
 let ioInstance = null;
 
@@ -42,6 +43,7 @@ export const initializeSocket = (httpServer) => {
     registerWhoWouldHandlers(io, socket);
     registerWorldHandlers(io, socket);
     registerMonopolyDealHandlers(io, socket);
+    registerMusicHandlers(io, socket);
   });
 
   startPresenceMonitor(io);

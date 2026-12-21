@@ -1,76 +1,32 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#090b0d">
-  <title>Music Games · MainRoadmap2</title>
-  <meta name="description" content="A collection of music games. Pick a mode, gather your friends and test your music knowledge.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#fff9ed">
+  <title>Music Arcade · MainRoadmap2</title>
+  <meta name="description" content="A playful music party. Pick a challenge, bring your favourite tracks and play together.">
   <link rel="stylesheet" href="/games/music/music.css">
+  <script src="/socket.io/socket.io.js" defer></script><script src="/js/socket/socket-client.js" defer></script><script src="/js/socket/game-presence.js" defer></script>
   <script src="/games/music/music.js" defer></script>
 </head>
 <body>
-  <div class="ambient ambient-one" aria-hidden="true"></div>
-  <div class="ambient ambient-two" aria-hidden="true"></div>
-  <header class="topbar">
-    <a class="brand" href="/games"><span class="brand-icon">♪</span><span>MAINROADMAP<span class="brand-dim"> / MUSIC</span></span></a>
-    <nav aria-label="Main navigation"><a href="/">Home</a><a href="/games">Games</a><a class="active" href="/games/music">Music games</a></nav>
-    <a class="back-link" href="/games">ALL GAMES <span>↗</span></a>
-  </header>
-
+  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+  <header class="topbar"><a class="brand" href="/games"><span class="brand-icon">♫</span><span>MAINROADMAP<span class="brand-dim"> · MUSIC PARTY</span></span></a><a href="/games" class="back-link">← ALL GAMES</a></header>
   <main class="shell">
-    <section class="hero">
-      <div class="hero-copy">
-        <div class="eyebrow"><span class="live-dot"></span> THE MUSIC ARCADE <span class="eyebrow-line"></span> <span>01 / 01</span></div>
-        <h1>How well do<br>you <span>know music?</span></h1>
-        <p class="hero-description">From the first second to the final lyric. Pick your challenge, choose how you play, and prove that your music taste goes deeper.</p>
-        <a class="hero-cta" href="#modes">EXPLORE GAME MODES <span>↓</span></a>
-      </div>
-      <div class="hero-art" aria-label="Abstract music artwork">
-        <div class="art-orbit orbit-a"></div><div class="art-orbit orbit-b"></div>
-        <div class="art-disc"><div class="disc-label"><span>MR</span><small>MUSIC<br>ARCADE</small></div></div>
-        <div class="art-wave wave-one"></div><div class="art-wave wave-two"></div>
-        <div class="art-note note-one">♪</div><div class="art-note note-two">♫</div>
-        <div class="art-caption"><span>LISTEN</span><i></i><span>GUESS</span><i></i><span>REPEAT</span></div>
-      </div>
-      <div class="hero-bottom"><span>ONE MUSIC LIBRARY. MANY WAYS TO PLAY.</span><span>BUILT FOR YOUR NEXT GAME NIGHT ↘</span></div>
+    <section class="hero"><div class="hero-copy"><div class="eyebrow"><i></i> THE MUSIC PARTY</div><h1>Ready to<br>play <em>music?</em></h1><p>Pick a challenge, bring your favourite songs, and see who knows the music best.</p><div class="hero-actions"><button class="primary" id="exploreBtn">Pick a game <span>↘</span></button><span class="hero-note">15 LITTLE CHALLENGES · BIG MUSIC ENERGY</span></div></div><div class="hero-art" aria-hidden="true"><div class="vinyl"><div class="vinyl-label">MR<br><small>♫</small></div></div><div class="equalizer"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="art-caption">♫ LET’S PLAY! ♫</div><div class="hero-sticker sticker-star">✦</div><div class="hero-sticker sticker-note">♪</div><div class="hero-sticker sticker-smile">☺</div></div></section>
+    <section class="quick-stats"><div><strong>15</strong><span>GAME MODES</span></div><div><strong>03</strong><span>WAYS TO PLAY</span></div><div><strong>∞</strong><span>YOUR MUSIC</span></div><div class="spotify-state" id="spotifyState"><span class="spotify-dot"></span><span>Checking Spotify…</span></div></section>
+    <section class="play-section" id="modes"><div class="section-top"><div><div class="eyebrow">WHAT ARE WE PLAYING?</div><h2>Pick your game<span>!</span></h2></div><div class="mode-filters" id="modeFilters"><button class="filter active" data-filter="all">All modes</button><button class="filter" data-filter="audio">Audio</button><button class="filter" data-filter="visual">Visual</button><button class="filter" data-filter="text">Text</button></div></div>
+      <div class="mode-grid" id="modeGrid"></div>
     </section>
-
-    <section class="play-styles" aria-labelledby="play-heading">
-      <div class="section-topline"><span class="section-index">01 — PLAY YOUR WAY</span><span class="section-hint">CHOOSE A FORMAT</span></div>
-      <div class="play-heading-row"><h2 id="play-heading">One game night.<br><em>Three ways to play.</em></h2><p>Every game mode is designed to work across different play styles. Pick what fits your setup.</p></div>
-      <div class="style-grid">
-        <article class="style-card solo"><div class="style-icon">◉</div><div><span class="style-kicker">01 / PERSONAL BEST</span><h3>Singleplayer</h3><p>Just you, your music library and a new high score to chase.</p></div><span class="style-arrow">↗</span></article>
-        <article class="style-card local"><div class="style-icon">▣</div><div><span class="style-kicker">02 / SAME ROOM</span><h3>Local multiplayer</h3><p>Pass the turn or race to the buzzer on one shared screen.</p></div><span class="style-arrow">↗</span></article>
-        <article class="style-card online"><div class="style-icon">◎</div><div><span class="style-kicker">03 / ANYWHERE</span><h3>Online multiplayer</h3><p>Create a room, invite friends and compete from anywhere.</p></div><span class="style-arrow">↗</span></article>
-      </div>
-    </section>
-
-    <section class="modes-section" id="modes" aria-labelledby="modes-heading">
-      <div class="section-topline"><span class="section-index">02 — THE COLLECTION</span><span class="section-hint" id="mode-count">15 MODES</span></div>
-      <div class="modes-heading-row"><div><h2 id="modes-heading">Find your <em>frequency.</em></h2><p class="section-description">Different clues. Different instincts. Same question: do you know this track?</p></div><div class="mode-search"><span>⌕</span><input id="mode-search" type="search" placeholder="Find a mode..." autocomplete="off"></div></div>
-      <div class="filters" role="group" aria-label="Filter game modes">
-        <button class="filter active" data-filter="all">ALL MODES <span>15</span></button>
-        <button class="filter" data-filter="audio">AUDIO</button>
-        <button class="filter" data-filter="visual">VISUAL</button>
-        <button class="filter" data-filter="text">TEXT & CLUES</button>
-      </div>
-      <div class="mode-grid" id="mode-grid" aria-live="polite"></div>
-      <div class="empty-state" id="empty-state" hidden>No modes match that search. Try another name.
-      </div>
-      <div class="collection-note"><span class="note-symbol">✳</span><p><strong>This is just the beginning.</strong> More modes can be added to the collection without changing how players enter a game.</p><span class="note-count">MORE<br>TO COME</span></div>
-    </section>
-
-    <section class="library-strip">
-      <div class="library-symbol">♫</div><div><span class="section-index">03 — YOUR MUSIC</span><h2>Your library.<br><em>Your rules.</em></h2></div>
-      <p>Build a game from your own picks or use music from your connected Spotify library. The same music pool can power every mode.</p>
-      <span class="library-tag">SPOTIFY + CURATED TRACKS</span>
-    </section>
-  </main>
-
-  <footer><a class="brand" href="/games"><span class="brand-icon">♪</span><span>MAINROADMAP</span></a><span>MUSIC ARCADE / A MAINROADMAP2 GAME</span><a href="/games">BACK TO GAMES ↗</a></footer>
-</body>
-</html>
+    <section class="setup" id="setup" hidden><div class="setup-head"><button class="back-button" id="backToModes">← COLLECTION</button><span class="eyebrow">LET’S SET IT UP</span></div><div class="setup-layout"><div class="setup-main"><div class="eyebrow" id="setupCategory">AUDIO CHALLENGE</div><h2 id="setupTitle">Guess the Song</h2><p id="setupDescription"></p><div class="setup-block"><label>WHO’S PLAYING?</label><div class="play-types" id="playTypes"><button class="play-type active" data-play="single"><span>◉</span><b>Solo</b><small>Beat your own score</small></button><button class="play-type" data-play="local"><span>◎</span><b>Local party</b><small>Pass the device around</small></button><button class="play-type" data-play="online"><span>⌘</span><b>Online room</b><small>Play with friends</small></button></div></div>
+      <div class="setup-block chorus-difficulty" id="chorusDifficulty" hidden><label>CHOOSE YOUR DIFFICULTY</label><p class="difficulty-hint">Nakarat başlar başlamaz süre işlemeye başlar. Süre azaldıkça iş zorlaşır.</p><div class="difficulty-grid" id="difficultyGrid"><button type="button" class="difficulty-option active" data-difficulty="very-easy"><b>Çok Kolay</b><small>20 saniye</small></button><button type="button" class="difficulty-option" data-difficulty="easy"><b>Kolay</b><small>15 saniye</small></button><button type="button" class="difficulty-option" data-difficulty="medium"><b>Orta</b><small>10 saniye</small></button><button type="button" class="difficulty-option" data-difficulty="hard"><b>Zor</b><small>7 saniye</small></button><button type="button" class="difficulty-option hell-mode" data-difficulty="hell"><b>Alla Modu</b><small>8 saniye · Spotify önerilerinden seç</small></button><button type="button" class="difficulty-option daha-alla-mode" data-difficulty="daha-alla"><b>Daha Alla</b><small>8 saniye · Sadece kendin yaz</small></button></div><div class="catalog-auto-note" id="chorusCatalogNote">Our catalog sekmesinde eklediğin tüm aktif şarkılar görünür. İstediklerini + ile playlist’ine ekleyebilirsin.</div></div>
+      <div class="setup-block genre-preferences" id="genrePreferencesBlock"><div class="genre-heading"><div><label>MUSIC TASTE</label><p>Sevdiğin türleri seç. Oyun çoğunlukla favorilerinden, ara sıra da sürprizlerden şarkı seçsin.</p></div><span class="genre-balance-pill">80% FAVORİ · 20% SÜRPRİZ</span></div><div class="genre-grid" id="genreGrid"><div class="track-empty">Müzik türleri yükleniyor…</div></div><div class="genre-selection-note" id="genreSelectionNote" aria-live="polite">Tür seçmezsen tüm katalog kullanılacak.</div></div>
+      <div class="setup-block"><label>PICK YOUR SONGS</label><div class="source-tabs"><button class="source-tab active" data-source="search">Choose tracks</button><button class="source-tab" data-source="saved">Liked Songs</button><button class="source-tab" data-source="catalog">Our catalog</button></div><div class="track-search" id="spotifySearchRow"><input id="trackSearch" type="search" placeholder="Search Spotify — artist, song, album..."><button id="searchTracks">SEARCH</button></div><button type="button" class="secondary select-all-catalog" id="selectAllCatalog" hidden>☑ TÜM KATALOĞU SEÇ</button><div id="trackResults" class="track-results"><div class="track-empty">Search for tracks to build your game playlist.</div></div><div class="selected-head"><span>YOUR PLAYLIST</span><span id="selectedCount">0 TRACKS</span></div><div id="selectedTracks" class="selected-tracks"><div class="track-empty">No tracks selected yet.</div></div></div>
+      <div class="setup-block local-names" id="localNames" hidden><label>PLAYER NAMES</label><div class="name-row"><input id="playerNames" placeholder="Alex, Sam, Jordan" value="Player 1, Player 2"></div><small>Separate names with commas. Local party supports 2–8 players.</small></div>
+      <div class="setup-block online-setup" id="onlineSetup" hidden><label>ONLINE ROOM</label><div class="room-actions"><button class="secondary" id="createRoom">CREATE ROOM</button><div class="join-row"><input id="roomCode" maxlength="6" placeholder="ROOM CODE"><button class="secondary" id="joinRoom">JOIN</button></div></div><div id="roomStatus" class="room-status">Create a room or enter a friend's code.</div></div>
+      <div class="setup-bottom"><div class="round-setting"><label for="roundCount">ROUNDS</label><select id="roundCount"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></div><button class="primary" id="startGame">Start game <span>↗</span></button></div>
+    </div><aside class="setup-aside"><div class="aside-art" id="asideArt"><span>♫</span></div><div class="aside-meta"><span id="asideTag">AUDIO</span><span>01 / 15</span></div><h3 id="asideName">Guess the Song</h3><p id="asideBlurb">Identify the track from what you hear.</p><div class="aside-rule"><b>HOW IT WORKS</b><p id="asideRule">Listen closely, then choose the correct answer.</p></div></aside></div></section>
+    <section class="game-view" id="gameView" hidden><div class="game-top"><button class="back-button" id="quitGame">← EXIT GAME</button><div class="game-progress"><span id="roundLabel">ROUND 1 / 10</span><div class="progress-track"><i id="progressBar"></i></div></div><div class="game-score-cluster"><div class="streak-label" id="streakValue">🔥 STREAK 0</div><div class="score-label">SCORE <b id="scoreValue">0</b></div></div></div><div class="game-card"><div class="eyebrow" id="gameModeLabel">GUESS THE SONG</div><div id="questionContent" class="question-content"></div><div id="answerArea" class="answer-area"></div><div id="feedback" class="feedback" aria-live="polite"></div><section id="chorusReveal" class="chorus-reveal" hidden aria-live="polite"></section><button class="primary next-button" id="nextRound" hidden>Devam et <span>→</span></button></div><div class="game-footer"><span>MAINROADMAP · MUSIC PARTY</span><span id="gamePlayerLabel">SOLO SESSION</span></div></section>
+    <section class="results" id="results" hidden><div class="eyebrow">SESSION COMPLETE</div><h2>That's a wrap<span>.</span></h2><div class="result-score"><strong id="finalScore">0</strong><span>POINTS</span></div><p id="resultSummary"></p><div id="leaderboard" class="leaderboard"></div><button class="primary" id="playAgain">Play again <span>↗</span></button><button class="text-button" id="returnModes">Back to the collection</button></section>
+    <footer><span>MAINROADMAP2</span><span>GOOD SONGS. GREAT FRIENDS. ONE MORE ROUND.</span><a href="/games">BACK TO GAMES ↗</a></footer>
+  </main><script src="/session-expiry-guard.js"></script>
+</body></html>

@@ -227,6 +227,7 @@ export const getSavedTracks = catchAsync(async (req, res, next) => {
       title: track?.name || 'Bilinmeyen parça',
       artist: track?.artists?.map(artist => artist.name).join(', ') || 'Bilinmeyen sanatçı',
       album: track?.album?.name || '',
+      releaseDate: track?.album?.release_date || '',
       albumArt: track?.album?.images?.[0]?.url || '',
       url: track?.external_urls?.spotify || ''
     })).filter(track => track.id);
@@ -532,6 +533,7 @@ export const searchSpotifyTracks = catchAsync(async (req, res, next) => {
     title: item.name,
     artist: item.artists.map(a => a.name).join(', '),
     album: item.album.name,
+    releaseDate: item.album.release_date || '',
     coverUrl: item.album.images?.[0]?.url || '',
     spotifyUri: item.uri,
     externalUrl: item.external_urls.spotify

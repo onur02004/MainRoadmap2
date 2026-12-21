@@ -921,52 +921,40 @@
     </section>
   </div>
 
-  <!-- 5. RATING MODAL -->
-  <div class="rating-modal-backdrop" id="ratingModalBackdrop">
-    <div class="rating-modal-card glass-panel">
-      <div class="modal-header-row">
-        <div class="modal-title-wrap">
-          <h3 id="modalSongTitle">Track Rating</h3>
-          <span id="modalSongMeta">Friends Reviews & Breakdown</span>
-        </div>
-        <button class="btn-close-modal" id="btnCloseRatingModal">&times;</button>
-      </div>
-
-      <div class="modal-score-banner">
-        <div class="big-score" id="modalBigScore">93</div>
-        <div class="big-score-meta">
-          <strong>Overall Rating</strong>
-          <span id="modalTotalVotes">Based on 4 friend ratings</span>
-        </div>
-      </div>
-
-      <div class="modal-reviews-list" id="modalReviewsList">
-        <div class="review-row">
-          <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=80" alt="Onur" />
-          <div class="rev-info">
-            <span class="rev-name">Onur Dönmez</span>
-            <span class="rev-tag">🔥 Masterpiece</span>
+  <!-- COMMUNITY RATING DETAIL -->
+  <div class="rating-detail-backdrop" id="ratingDetailBackdrop" aria-hidden="true">
+    <section class="rating-detail-window" role="dialog" aria-modal="true" aria-labelledby="ratingDetailTitle">
+      <button class="rating-detail-close" type="button" id="ratingDetailClose" aria-label="Kapat">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="rating-detail-layout">
+        <div class="rating-detail-track">
+          <div class="rating-detail-cover-wrap"><img id="ratingDetailCover" src="" alt="Albüm kapağı"></div>
+          <div class="rating-detail-track-copy">
+            <span class="rating-detail-eyebrow">SONG SHARE · COMMUNITY</span>
+            <h2 id="ratingDetailTitle">Şarkı adı</h2>
+            <p id="ratingDetailArtist">Sanatçı</p>
           </div>
-          <span class="rev-score">98</span>
-        </div>
-        <div class="review-row">
-          <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80" alt="Alex" />
-          <div class="rev-info">
-            <span class="rev-name">Alex V.</span>
-            <span class="rev-tag">⚡ Enerjik</span>
+          <div class="rating-detail-score">
+            <div><strong id="ratingDetailAverage">—</strong><span>/ 10</span></div>
+            <p id="ratingDetailCount">Henüz oy yok</p>
           </div>
-          <span class="rev-score">90</span>
-        </div>
-        <div class="review-row">
-          <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=80" alt="Sarah" />
-          <div class="rev-info">
-            <span class="rev-name">Sarah K.</span>
-            <span class="rev-tag">🌊 Fena Değil</span>
+          <div class="rating-detail-player">
+            <div class="rating-detail-player-label"><i class="fa-brands fa-spotify"></i> Spotify dinleme</div>
+            <div id="ratingDetailSpotify"><div class="rating-detail-player-empty">Spotify önizlemesi yükleniyor…</div></div>
           </div>
-          <span class="rev-score">75</span>
+        </div>
+        <div class="rating-detail-reviews">
+          <div class="rating-detail-reviews-head">
+            <div><span class="rating-detail-eyebrow">THE COMMUNITY</span><h3>Dinleyenlerin puanları</h3></div>
+            <span class="rating-detail-total" id="ratingDetailTotal">0 kişi</span>
+          </div>
+          <div class="rating-detail-list" id="ratingDetailList">
+            <div class="rating-detail-empty">Henüz bu parçaya puan verilmemiş.</div>
+          </div>
         </div>
       </div>
-    </div>
+    </section>
   </div>
 
   <!-- BAŞARI TOAST ANİMASYON MODALI -->

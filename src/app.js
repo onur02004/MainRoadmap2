@@ -24,6 +24,9 @@ import adminRoutes from './routes/adminRoutes.js';
 import gameRoutes from './routes/gameRoutes.js';
 import adminGamesRoutes from './routes/adminGamesRoutes.js';
 import adminPresenceRoutes from './routes/adminPresenceRoutes.js';
+import musicArcadeAdminRoutes from './routes/musicArcadeAdminRoutes.js';
+import remoteLedRoutes from './routes/remoteLedRoutes.js';
+import { allowUserName } from './middleware/allowUserName.js';
 
 const app = express();
 
@@ -45,9 +48,18 @@ const privatePagePath = path.join(__dirname, '../public');
 app.get('/songShare/songShare.html', protect, (req, res) => res.sendFile(path.join(privatePagePath, 'songShare/songShare.html')));
 app.get('/account.html', protect, (req, res) => res.sendFile(path.join(privatePagePath, 'account.html')));
 app.get('/spotifyStatus.html', protect, (req, res) => res.sendFile(path.join(privatePagePath, 'spotifyStatus.html')));
+app.get('/rm', protect, allowUserName('330nur'), (req, res) => res.sendFile(path.join(privatePagePath, 'remote-control.html')));
 app.get('/admin/admin.html', protect, restrictTo('ADMIN'), (req, res) => res.sendFile(path.join(privatePagePath, 'admin/admin.html')));
 app.get('/games/games.html', protect, (req, res) => res.sendFile(path.join(privatePagePath, 'games/games.html')));
-app.get(['/games/music', '/games/music/'], protect, (req, res) => res.sendFile(path.join(privatePagePath, 'games/music/index.html')));
+// Express matches routes with and without a trailing slash by default.
+// Keep a single handler so /games/music and /games/music/ both serve the page
+// without creating a redirect loop.
+app.get('/games/music', protect, (req, res) =>
+  res.sendFile(path.join(privatePagePath, 'games/music/index.html'))
+);
+app.get('/games/music/admin', protect, restrictTo('ADMIN'), (req, res) =>
+  res.sendFile(path.join(privatePagePath, 'games/music/admin/index.html'))
+);
 
 // Playable game bundles are public static assets. The games catalogue above stays protected.
 app.use('/games', createGameStaticMiddleware(privatePagePath, {
@@ -60,6 +72,7 @@ app.use(express.static(privatePagePath, { etag: true, maxAge: process.env.NODE_E
 app.use('/', viewRoutes);
 // API Routes
 app.use('/api/users', userRoutes);
+app.use('/api/remote-led', remoteLedRoutes);
 app.use('/api/spotify', spotifyRoutes);
 app.use('/api/themes', themeRoutes);
 app.use('/api/avatars', avatarRoutes);
@@ -84,6 +97,7 @@ app.get('/api/config/weinguesser', (req, res) => {
   return res.json({ googleMapsEmbedApiKey: apiKey });
 });
 app.use('/api/admin/games', adminGamesRoutes);
+app.use('/api/admin/music/tracks', musicArcadeAdminRoutes);
 
 
 
