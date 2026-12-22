@@ -1,305 +1,338 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en" data-theme="default-ascii-art">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Main Roadmap | Login
-  </title>
-  
-  <!-- FOUC Önleyici Hızlı Tema Yükleyici -->
-  <script>
-    (function() {
-      const savedTheme = localStorage.getItem('app-theme');
-      const activeTheme = (!savedTheme || savedTheme === 'supabase-dark')
-        ? 'default-ascii-art'
-        : savedTheme;
-      if (activeTheme === 'default-ascii-art' && savedTheme !== activeTheme) {
-        localStorage.setItem('app-theme', activeTheme);
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Main Roadmap | Login</title>
+
+    <!-- FOUC Önleyici Hızlı Tema Yükleyici -->
+    <script>
+      (function () {
+        const savedTheme = localStorage.getItem("app-theme");
+        const activeTheme =
+          !savedTheme || savedTheme === "supabase-dark"
+            ? "default-ascii-art"
+            : savedTheme;
+        if (activeTheme === "default-ascii-art" && savedTheme !== activeTheme) {
+          localStorage.setItem("app-theme", activeTheme);
+        }
+        document.documentElement.setAttribute("data-theme", activeTheme);
+        if (activeTheme !== "supabase-dark" && activeTheme !== "render-dark") {
+          const link = document.createElement("link");
+          link.id = "dynamicThemeStyle";
+          link.rel = "stylesheet";
+          link.href = `themes/${activeTheme}.css`;
+          document.head.appendChild(link);
+        }
+      })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+
+    <style>
+      .login-wrapper {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        position: relative;
+        z-index: 2;
       }
-      document.documentElement.setAttribute('data-theme', activeTheme);
-      if (activeTheme !== 'supabase-dark' && activeTheme !== 'render-dark') {
-        const link = document.createElement('link');
-        link.id = 'dynamicThemeStyle';
-        link.rel = 'stylesheet';
-        link.href = `themes/${activeTheme}.css`;
-        document.head.appendChild(link);
+
+      .login-terminal-card {
+        width: 100%;
+        max-width: 440px;
+        background: var(--panel-bg);
+        border: 1px solid var(--border-color);
+        border-radius: var(--app-radius, 8px);
+        box-shadow:
+          0 24px 60px rgba(0, 0, 0, 0.8),
+          0 0 30px var(--box-glow);
+        overflow: hidden;
       }
-    })();
-  </script>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css" />
+      .card-top-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 18px;
+        background: rgba(0, 0, 0, 0.35);
+        border-bottom: 1px solid var(--border-subtle);
+      }
 
-  <style>
-    .login-wrapper {
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      position: relative;
-      z-index: 2;
-    }
+      .card-badge {
+        font-size: 0.65rem;
+        font-weight: 700;
+        color: var(--accent-action);
+        letter-spacing: 0.8px;
+      }
 
-    .login-terminal-card {
-      width: 100%;
-      max-width: 440px;
-      background: var(--panel-bg);
-      border: 1px solid var(--border-color);
-      border-radius: var(--app-radius, 8px);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8), 0 0 30px var(--box-glow);
-      overflow: hidden;
-    }
+      .status-ping {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--status-ok);
+        box-shadow: 0 0 6px var(--status-ok);
+      }
 
-    .card-top-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 18px;
-      background: rgba(0, 0, 0, 0.35);
-      border-bottom: 1px solid var(--border-subtle);
-    }
+      .login-body {
+        padding: 28px 24px;
+      }
 
-    .card-badge {
-      font-size: 0.65rem;
-      font-weight: 700;
-      color: var(--accent-action);
-      letter-spacing: 0.8px;
-    }
+      .login-title {
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--text-bright);
+        margin-bottom: 4px;
+      }
 
-    .status-ping {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--status-ok);
-      box-shadow: 0 0 6px var(--status-ok);
-    }
+      .login-sub {
+        font-size: 0.72rem;
+        color: var(--text-dim);
+        margin-bottom: 24px;
+      }
 
-    .login-body {
-      padding: 28px 24px;
-    }
+      .form-group {
+        margin-bottom: 18px;
+      }
 
-    .login-title {
-      font-size: 1rem;
-      font-weight: 700;
-      color: var(--text-bright);
-      margin-bottom: 4px;
-    }
+      .form-group label {
+        display: block;
+        font-size: 0.68rem;
+        font-weight: 700;
+        color: var(--text-dim);
+        margin-bottom: 6px;
+        letter-spacing: 0.5px;
+      }
 
-    .login-sub {
-      font-size: 0.72rem;
-      color: var(--text-dim);
-      margin-bottom: 24px;
-    }
+      .form-group input {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: var(--app-radius, 4px);
+        background: rgba(0, 0, 0, 0.35);
+        border: 1px solid var(--border-color);
+        color: var(--text-bright);
+        font-family: inherit;
+        font-size: 0.8rem;
+        outline: none;
+        transition:
+          border-color 0.2s ease,
+          box-shadow 0.2s ease;
+      }
 
-    .form-group {
-      margin-bottom: 18px;
-    }
+      .form-group input:focus {
+        border-color: var(--accent-action);
+        box-shadow: 0 0 10px var(--accent-glow);
+      }
 
-    .form-group label {
-      display: block;
-      font-size: 0.68rem;
-      font-weight: 700;
-      color: var(--text-dim);
-      margin-bottom: 6px;
-      letter-spacing: 0.5px;
-    }
+      .btn-handshake {
+        width: 100%;
+        padding: 12px;
+        background: var(--accent-action);
+        color: #000000;
+        border: none;
+        border-radius: var(--app-radius, 4px);
+        font-family: inherit;
+        font-size: 0.8rem;
+        font-weight: 700;
+        cursor: pointer;
+        margin-top: 10px;
+        transition:
+          filter 0.2s ease,
+          transform 0.1s ease;
+      }
 
-    .form-group input {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: var(--app-radius, 4px);
-      background: rgba(0, 0, 0, 0.35);
-      border: 1px solid var(--border-color);
-      color: var(--text-bright);
-      font-family: inherit;
-      font-size: 0.8rem;
-      outline: none;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    }
+      .btn-handshake:hover {
+        filter: brightness(1.1);
+      }
+      .btn-handshake:active {
+        transform: scale(0.98);
+      }
+      .btn-handshake:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
 
-    .form-group input:focus {
-      border-color: var(--accent-action);
-      box-shadow: 0 0 10px var(--accent-glow);
-    }
+      .alert-panel {
+        padding: 10px 12px;
+        border-radius: 4px;
+        font-size: 0.72rem;
+        margin-bottom: 18px;
+        display: none;
+        border: 1px solid transparent;
+      }
 
-    .btn-handshake {
-      width: 100%;
-      padding: 12px;
-      background: var(--accent-action);
-      color: #000000;
-      border: none;
-      border-radius: var(--app-radius, 4px);
-      font-family: inherit;
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
-      margin-top: 10px;
-      transition: filter 0.2s ease, transform 0.1s ease;
-    }
+      .alert-panel.err {
+        background: rgba(248, 81, 73, 0.1);
+        border-color: var(--status-err);
+        color: var(--status-err);
+      }
 
-    .btn-handshake:hover { filter: brightness(1.1); }
-    .btn-handshake:active { transform: scale(0.98); }
-    .btn-handshake:disabled { opacity: 0.5; cursor: not-allowed; }
+      .alert-panel.ok {
+        background: rgba(62, 207, 142, 0.1);
+        border-color: var(--status-ok);
+        color: var(--status-ok);
+      }
 
-    .alert-panel {
-      padding: 10px 12px;
-      border-radius: 4px;
-      font-size: 0.72rem;
-      margin-bottom: 18px;
-      display: none;
-      border: 1px solid transparent;
-    }
+      .login-footer {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 24px;
+        padding-top: 14px;
+        border-top: 1px dashed var(--border-subtle);
+        font-size: 0.68rem;
+      }
 
-    .alert-panel.err {
-      background: rgba(248, 81, 73, 0.1);
-      border-color: var(--status-err);
-      color: var(--status-err);
-    }
+      .login-footer a {
+        color: var(--text-dim);
+        text-decoration: none;
+      }
+      .login-footer a:hover {
+        color: var(--accent-action);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="fixed-background-grid-layer" id="bgGridLayer">
+      <div class="render-corner-grid" id="cornerGrid"></div>
+    </div>
 
-    .alert-panel.ok {
-      background: rgba(62, 207, 142, 0.1);
-      border-color: var(--status-ok);
-      color: var(--status-ok);
-    }
+    <main class="login-wrapper">
+      <div class="login-terminal-card" id="loginCard">
+        <div class="card-top-bar">
+          <span class="card-badge">// VERSION IDK HOW MANY</span>
+          <span class="status-ping"></span>
+        </div>
 
-    .login-footer {
-      display: flex;
-      justify-content: space-between;
-      margin-top: 24px;
-      padding-top: 14px;
-      border-top: 1px dashed var(--border-subtle);
-      font-size: 0.68rem;
-    }
+        <div class="login-body">
+          <h1 class="login-title">&gt; LOGIN_SCREEN</h1>
+          <p class="login-sub">Just login idk tbh.</p>
 
-    .login-footer a {
-      color: var(--text-dim);
-      text-decoration: none;
-    }
-    .login-footer a:hover { color: var(--accent-action); }
-  </style>
-</head>
-<body>
+          <div id="alertBox" class="alert-panel"></div>
 
-  <div class="fixed-background-grid-layer" id="bgGridLayer">
-    <div class="render-corner-grid" id="cornerGrid"></div>
-  </div>
+          <form id="loginForm">
+            <div class="form-group">
+              <label for="identifier">USERNAME OR EMAIL</label>
+              <input
+                type="text"
+                id="identifier"
+                placeholder="e.g. onur or onur@sys.local"
+                autocomplete="username"
+                required
+              />
+            </div>
 
-  <main class="login-wrapper">
-    <div class="login-terminal-card" id="loginCard">
-      
-      <div class="card-top-bar">
-        <span class="card-badge">// VERSION IDK HOW MANY</span>
-        <span class="status-ping"></span>
-      </div>
+            <div class="form-group">
+              <label for="password">UR PASSWORD</label>
+              <input
+                type="password"
+                id="password"
+                placeholder="••••••••••••"
+                autocomplete="current-password"
+                required
+              />
+            </div>
 
-      <div class="login-body">
-        <h1 class="login-title">&gt; LOGIN_SCREEN</h1>
-        <p class="login-sub">Just login idk tbh.</p>
+            <button type="submit" id="submitBtn" class="btn-handshake">
+              LOGIN
+            </button>
+          </form>
 
-        <div id="alertBox" class="alert-panel"></div>
-
-        <form id="loginForm">
-          <div class="form-group">
-            <label for="identifier">USERNAME OR EMAIL</label>
-            <input type="text" id="identifier" placeholder="e.g. onur or onur@sys.local" autocomplete="username" required />
+          <div class="login-footer">
+            <a href="/">&larr; Return to Main Roadmap</a>
+            <span style="color: var(--text-dim)">MADE BY: ONUR</span>
           </div>
-
-          <div class="form-group">
-            <label for="password">UR PASSWORD</label>
-            <input type="password" id="password" placeholder="••••••••••••" autocomplete="current-password" required />
-          </div>
-
-          <button type="submit" id="submitBtn" class="btn-handshake">
-            LOGIN
-          </button>
-        </form>
-
-        <div class="login-footer">
-          <a href="/">&larr; Return to Main Roadmap</a>
-          <span style="color: var(--text-dim);">MADE BY: ONUR</span>
         </div>
       </div>
+    </main>
 
-    </div>
-  </main>
+    <script type="module">
+      import { ThemeManager } from "./themes/theme-registry.js";
+      new ThemeManager();
 
-  <script type="module">
-    import { ThemeManager } from './themes/theme-registry.js';
-    new ThemeManager();
+      // 1. Zaten oturum açılmışsa /account'a aktar
+      const activeToken = localStorage.getItem("token");
 
-    // 1. Zaten oturum açılmışsa /account'a aktar
-    const activeToken = localStorage.getItem('token');
-    if (activeToken) {
-      try {
-        const res = await fetch('/api/users/profile', {
-          headers: { 'Authorization': `Bearer ${activeToken}` }, credentials: 'include'
-        });
-        const data = await res.json();
-        if (res.ok && data.status === 'success') {
-          window.location.replace('/account');
-        } else {
-          localStorage.removeItem('token');
+      if (activeToken && activeToken !== "cookie-session") {
+        // Eski gerçek JWT varsa eski uyumluluk akışı kullanılabilir.
+      } else if (activeToken === "cookie-session") {
+        try {
+          const res = await fetch("/api/users/profile", {
+            credentials: "same-origin",
+            cache: "no-store",
+          });
+
+          if (res.ok) {
+            window.location.replace("/account");
+          }
+        } catch (err) {
+          console.error("Session check failed:", err);
         }
-      } catch (err) {
-        localStorage.removeItem('token');
       }
-    }
 
-    // 2. Form Giriş İşlemi
-    const form = document.getElementById('loginForm');
-    const alertBox = document.getElementById('alertBox');
-    const submitBtn = document.getElementById('submitBtn');
+      // 2. Form Giriş İşlemi
+      const form = document.getElementById("loginForm");
+      const alertBox = document.getElementById("alertBox");
+      const submitBtn = document.getElementById("submitBtn");
 
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const identifier = document.getElementById('identifier').value.trim();
-      const password = document.getElementById('password').value;
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const identifier = document.getElementById("identifier").value.trim();
+        const password = document.getElementById("password").value;
 
-      submitBtn.disabled = true;
-      submitBtn.innerText = 'AUTHENTICATING...';
-      showAlert('', false);
+        submitBtn.disabled = true;
+        submitBtn.innerText = "AUTHENTICATING...";
+        showAlert("", false);
 
-      try {
-        const response = await fetch('/api/users/login', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ identifier, password }),
-          credentials: 'include',
-        });
+        try {
+          const response = await fetch("/api/users/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ identifier, password }),
+            credentials: "include",
+          });
 
-        const data = await response.json();
+          const data = await response.json();
 
-        if (response.ok && data.status === 'success') {
-          localStorage.setItem('token', data.data.token);
-          showAlert('[SUCESS] Forwarding...', true, 'ok');
-          setTimeout(() => {
-            window.location.replace('/');
-          }, 600);
-        } else {
-          showAlert(`[ERR] ${data.message || 'Invalid credentials.'}`, true, 'err');
+          if (response.ok && data.status === "success") {
+            localStorage.setItem("token", data.data.token);
+            showAlert("[SUCESS] Forwarding...", true, "ok");
+            setTimeout(() => {
+              window.location.replace("/");
+            }, 600);
+          } else {
+            showAlert(
+              `[ERR] ${data.message || "Invalid credentials."}`,
+              true,
+              "err",
+            );
+          }
+        } catch (error) {
+          showAlert("[SYS_ERR] Connection to gateway refused.", true, "err");
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.innerText = "INITIATE HANDSHAKE";
         }
-      } catch (error) {
-        showAlert('[SYS_ERR] Connection to gateway refused.', true, 'err');
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.innerText = 'INITIATE HANDSHAKE';
-      }
-    });
+      });
 
-    function showAlert(msg, show, type = 'err') {
-      if (!show) {
-        alertBox.style.display = 'none';
-        return;
+      function showAlert(msg, show, type = "err") {
+        if (!show) {
+          alertBox.style.display = "none";
+          return;
+        }
+        alertBox.textContent = msg;
+        alertBox.className = `alert-panel ${type}`;
+        alertBox.style.display = "block";
       }
-      alertBox.textContent = msg;
-      alertBox.className = `alert-panel ${type}`;
-      alertBox.style.display = 'block';
-    }
-  </script>
-  <script src="/session-expiry-guard.js"></script>
-</body>
+    </script>
+    <script src="/session-expiry-guard.js"></script>
+  </body>
 </html>
