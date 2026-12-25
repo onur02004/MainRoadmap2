@@ -1,5 +1,8 @@
 const $ = (id) => document.getElementById(id);
-const API = "/api/remote-led";
+// Opened through the secret link (/q/<key>), API calls stay under that link.
+const API = location.pathname.startsWith("/q/")
+  ? location.pathname.replace(/\/+$/, "")
+  : "/api/remote-led";
 const MAX_BRIGHTNESS = 20;
 const HISTORY_KEY = "remoteLedColorHistory.v1";
 const PRESETS = [
